@@ -198,8 +198,38 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {},
-                "examples": {}
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status_code": {
+                      "type": "integer"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "received_time": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "response-accepted": {
+                    "summary": "Response — Accepted",
+                    "value": {
+                      "status_code": 200,
+                      "status": "SUCCESS",
+                      "request_id": "1796021427313040000",
+                      "received_time": "2026-11-30T12:20:27",
+                      "description": "Message submitted successfully"
+                    }
+                  }
+                }
               }
             },
             "description": "OK"
@@ -307,30 +337,19 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "status_code": {
+                      "type": "integer"
+                    },
                     "status": {
                       "type": "string"
                     },
-                    "requestId": {
+                    "request_id": {
                       "type": "string"
                     },
-                    "messages": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "status": {
-                            "type": "string"
-                          },
-                          "recipient": {
-                            "type": "string"
-                          },
-                          "messageId": {
-                            "type": "string"
-                          }
-                        }
-                      }
+                    "received_time": {
+                      "type": "string"
                     },
-                    "campaignName": {
+                    "description": {
                       "type": "string"
                     }
                   }
@@ -339,16 +358,11 @@
                   "response-accepted": {
                     "summary": "Response — Accepted",
                     "value": {
+                      "status_code": 200,
                       "status": "SUCCESS",
-                      "requestId": "3LEHfngZVkPpKMuOLeNg8a9svwE",
-                      "messages": [
-                        {
-                          "status": "SENT",
-                          "recipient": "919999999999",
-                          "messageId": "3LEHfn7qH426KqtcrpkEMn6vigq"
-                        }
-                      ],
-                      "campaignName": "SMS2026"
+                      "request_id": "1796021427313040000",
+                      "received_time": "2026-11-30T12:20:27",
+                      "description": "Message submitted successfully"
                     }
                   }
                 }
