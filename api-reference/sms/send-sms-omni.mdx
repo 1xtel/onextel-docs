@@ -251,39 +251,46 @@ to your own endpoint if you've configured one — see the
 
 ## Response
 
-A request with a valid API key returns **HTTP 200**, with one entry per message inside
-`smslist.sms[]`. The wrapper key is lowercase `smslist`.
+A request with a valid API key returns **HTTP 200**. This same response shape covers one-to-one,
+one-to-many, and many-to-many sends alike — it reports the request as a whole, not one entry per
+message:
 
 ```json Accepted
 {
-  "smslist": {
-    "sms": [
-      {
-        "description": "Message submitted with tracking id ( UID )",
-        "messageid": "3JLkExampleMessageId0000000",
-        "status": 200
-      }
-    ]
-  }
+  "status_code": 200,
+  "status": "SUCCESS",
+  "request_id": "1796021427313040000",
+  "received_time": "2026-11-30T12:20:27",
+  "description": "Message submitted successfully"
 }
 ```
 
-<ResponseField name="smslist.sms[].status" type="integer">
-  Per-message result. `200` means the message was accepted for processing.
+<ResponseField name="status_code" type="integer">
+  `200` means the request was accepted for processing.
 </ResponseField>
 
-<ResponseField name="smslist.sms[].description" type="string">
-  Outcome text — for an accepted message, the tracking-id confirmation.
+<ResponseField name="status" type="string">
+  Submission result for the request — for example `SUCCESS`.
 </ResponseField>
 
-<ResponseField name="smslist.sms[].messageid" type="string">
-  Tracking ID for the accepted message.
+<ResponseField name="request_id" type="string">
+  Identifier for this submission request.
+</ResponseField>
+
+<ResponseField name="received_time" type="string">
+  When the platform received the request, in ISO 8601 format.
+</ResponseField>
+
+<ResponseField name="description" type="string">
+  Outcome text for the request.
 </ResponseField>
 
 <Warning>
-**Accepted is not delivered.** A `200` entry means OneXtel accepted the message for processing —
-not that it reached the handset, and not that the recipient number is valid. Confirm the outcome
-from the [delivery report](/api-reference/sms/dlr-callback).
+**Accepted is not delivered.** `status: "SUCCESS"` means OneXtel accepted the request for
+processing — not that it reached the handset, and not that any recipient number is valid. This
+response doesn't break results out by message, so for a one-to-many or many-to-many send, confirm
+each recipient's individual outcome from the
+[delivery report](/api-reference/sms/dlr-callback).
 </Warning>
 
 ### Authentication errors
@@ -378,44 +385,7 @@ curl --location 'https://api.onexaura.com/send_sms?apikey=YOUR_API_KEY&sender=ON
 
 ### Response
 
-The GET response uses a different shape from the POST response above:
-
-```json Accepted
-{
-  "status": "SUCCESS",
-  "requestId": "3LEHfngZVkPpKMuOLeNg8a9svwE",
-  "messages": [
-    {
-      "status": "SENT",
-      "recipient": "919999999999",
-      "messageId": "3LEHfn7qH426KqtcrpkEMn6vigq",
-      "description": "Message submitted successfully"
-    }
-  ],
-  "campaignName": "SMS2026"
-}
-```
-
-<ResponseField name="status" type="string">
-  Submission result for the request as a whole — for example `SUCCESS`.
-</ResponseField>
-
-<ResponseField name="requestId" type="string">
-  Identifier for this submission request.
-</ResponseField>
-
-<ResponseField name="messages[].status" type="string">
-  Per-message result — for example `SENT`.
-</ResponseField>
-
-<ResponseField name="messages[].messageId" type="string">
-  Tracking ID for the message — the same ID that appears on the
-  [delivery report](/api-reference/sms/dlr-callback).
-</ResponseField>
-
-<ResponseField name="messages[].description" type="string">
-  Outcome text for the message.
-</ResponseField>
+GET returns the same response shape as POST — see [Response](#response) above.
 
 ### Request errors on GET
 
