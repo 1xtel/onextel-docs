@@ -293,6 +293,14 @@ each recipient's individual outcome from the
 [delivery report](/api-reference/sms/dlr-callback).
 </Warning>
 
+<Note>
+**`request_id` is one value per request, not per message.** Every recipient's
+[delivery report](/api-reference/sms/dlr-callback#identity-and-routing) for a one-to-many or
+many-to-many send carries this same `request_id`, alongside its own message-specific `uuid` — use
+`request_id` to group the receipts back to this submission, and `uuid` to look up or reference one
+specific message.
+</Note>
+
 ### Authentication errors
 
 A request with an invalid API key is rejected with **HTTP 401**, before any message is read:
