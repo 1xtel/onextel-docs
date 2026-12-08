@@ -41,8 +41,7 @@ to [RCS](#setup-rcs), [SMS](#setup-sms) or [WhatsApp](#setup-whatsapp) setup.
     templates imported into CleverTap.
   </Card>
   <Card title="WhatsApp fallback" icon="shuffle" href="#whatsapp-fallback">
-    A WhatsApp message that cannot be delivered is retried over RCS or SMS, in the order your
-    OneXtel Fallback ID sets.
+    A WhatsApp message that cannot be delivered is retried over RCS.
   </Card>
 </CardGroup>
 
@@ -60,13 +59,12 @@ Have these ready:
   approved WhatsApp templates. The same API key must own the WhatsApp sender, any fallback
   senders, and every callback.
 - **For WhatsApp fallback:** a Fallback ID from the OneXtel portal — see
-  [Configure fallback](/guides/omnichannel/configure-fallback) — plus an RCS sender and template,
-  or a DLT-registered SMS sender and template.
+  [Configure fallback](/guides/omnichannel/configure-fallback) — plus an RCS sender and template.
 
 ### Connector endpoints
 
 Every URL for this connector sits on one host, WhatsApp included. Copy them from here as you go.
-A WhatsApp campaign's RCS and SMS fallback reports use the RCS and SMS delivery routes.
+A WhatsApp campaign's RCS fallback reports use the RCS delivery route.
 
 | Channel | Purpose | URL |
 | --- | --- | --- |
@@ -817,20 +815,18 @@ campaign sends WhatsApp only.
 | `fallback_rcs_sender` | For an RCS leg | Your OneXtel RCS sender profile — a name, not a phone number |
 | `fallback_rcs_template` | For an RCS leg | The OneXtel RCS template code to send |
 | `fallback_rcs_message_type` | No | `Promotional` or `Transactional`. Default `Promotional` |
-| `fallback_sms_sender` | For an SMS leg | Your DLT sender ID, for example `ONEXTL` |
-| `fallback_sms_body` | For an SMS leg | The SMS text. Must match the DLT template word for word |
-| `fallback_sms_templateId` | With `fallback_sms_entityId` | The DLT template ID |
-| `fallback_sms_entityId` | With `fallback_sms_templateId` | Your DLT entity ID |
-| `fallback_sms_type` | No | The DLT category. Default `SI` |
 
-Set the RCS keys, the SMS keys, or both. With both, the Fallback ID's channel order decides which
-leg OneXtel tries first.
+Set the RCS keys. RCS is the only fallback leg available on the WhatsApp channel.
 
 <Warning>
 **Check the Fallback ID character for character.** OneXtel accepts an unknown Fallback ID without
 an error, and the campaign then goes out as WhatsApp only. Nothing in CleverTap shows that the
 fallback is missing — confirm it with a test send to a number that is not on WhatsApp.
 </Warning>
+
+<Note>
+  **SMS is not available as a fallback leg on the WhatsApp channel.** RCS is the only supported leg. A WhatsApp campaign carrying SMS fallback keys is rejected at the connector, so configure the Fallback ID with an RCS leg. SMS fallback for WhatsApp is planned as a separate release; RCS campaigns are unaffected and keep their own SMS fallback.
+</Note>
 
 **Example — WhatsApp with RCS fallback:**
 
@@ -841,17 +837,6 @@ fallback is missing — confirm it with a test send to a number that is not on W
 | `fallback_rcs_template` | `order_update_rcs` |
 | `fallback_rcs_message_type` | `Transactional` |
 | `fallback_waittime` | `60` |
-
-**Example — WhatsApp with SMS fallback:**
-
-| Key | Value |
-| --- | --- |
-| `fallback_id` | `4f2005fa-…` |
-| `fallback_sms_sender` | `ONEXTL` |
-| `fallback_sms_body` | Your DLT-approved text |
-| `fallback_sms_templateId` | Your DLT template ID |
-| `fallback_sms_entityId` | Your DLT entity ID |
-| `fallback_sms_type` | `SI` |
 
 #### Create the RCS fallback template
 
@@ -950,17 +935,9 @@ check that the RCS message arrives with every placeholder filled. The fallback l
 the OneXtel portal's fallback report.
 </Tip>
 
-#### The SMS leg carries its own text
-
-The SMS fallback does not reuse the WhatsApp template's text. It sends `fallback_sms_body`
-exactly as you enter it, so every recipient of the campaign gets the same SMS.
-
-Send `fallback_sms_templateId` and `fallback_sms_entityId` together, or leave both out when your
-API key has DLT template auto-match enabled. A send with only one of the two is refused.
-
 #### What a fallback campaign cannot contain
 
-A fallback must be renderable on RCS or SMS, so some WhatsApp content is refused when a
+A fallback must be renderable on RCS, so some WhatsApp content is refused when a
 `fallback_id` is present. The send is answered with code `2001` and a reason naming the
 component:
 
@@ -1255,14 +1232,8 @@ WhatsApp-only send.
 | `fallback_rcs_sender` | For an RCS leg | Your OneXtel RCS sender profile — a name, not a phone number |
 | `fallback_rcs_template` | For an RCS leg | The OneXtel RCS template code to send |
 | `fallback_rcs_message_type` | No | `Promotional` or `Transactional`. Default `Promotional` |
-| `fallback_sms_sender` | For an SMS leg | Your DLT sender ID, for example `ONEXTL` |
-| `fallback_sms_body` | For an SMS leg | The SMS text. Must match the DLT template word for word |
-| `fallback_sms_templateId` | With `fallback_sms_entityId` | The DLT template ID |
-| `fallback_sms_entityId` | With `fallback_sms_templateId` | Your DLT entity ID |
-| `fallback_sms_type` | No | The DLT category. Default `SI` |
 
-Set the RCS keys, the SMS keys, or both. With both, the Fallback ID's channel order decides which
-leg OneXtel tries first.
+Set the RCS keys. RCS is the only fallback leg available on the WhatsApp channel.
 
 <Warning>
 **Check the Fallback ID character for character.** OneXtel accepts an unknown Fallback ID without
@@ -1329,9 +1300,8 @@ they are here for troubleshooting.
 
 - **India only.** Recipients must be Indian mobile numbers — 10 digits in the 6–9 series, with or
   without `91`.
-- **The SMS fallback text is the same for every recipient.** `fallback_sms_body` is sent as
-  entered; campaign variables are not substituted into it.
-- **Failed fallbacks report a single code.** Every failed RCS or SMS fallback reaches CleverTap as
+- **SMS is not a fallback leg on this channel.** RCS is the only supported fallback; SMS fallback keys are rejected.
+- **Failed fallbacks report a single code.** Every failed RCS fallback reaches CleverTap as
   `1009`; the operator's reason is in the failure title and in OneXtel reporting.
 - **Carousels cannot fall back to RCS.**
 - **Freeform messages need an open conversation.** Outside the 24-hour window, WhatsApp fails
