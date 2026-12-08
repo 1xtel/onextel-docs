@@ -119,10 +119,11 @@ send.
 | SMS | Delivery reports — plain SMS, and the SMS leg of an RCS fallback | OneXtel callback — Callback URL, header `callback` | `https://mo.onexaura.com/moengage/sms/dlr` |
 
 <Note>
-The WhatsApp **delivery notification** callback is the exception — on a sender without RCS
-fallback it takes the callback URL MoEngage generates for you and goes straight to MoEngage. A
-sender with RCS fallback sends it through the connector instead, so the connector can hold a
-WhatsApp failure while the RCS leg runs. Every RCS and SMS callback goes through
+The WhatsApp **delivery notification** callback is the exception. On an API key whose senders
+all go without RCS fallback, it can take the callback URL MoEngage generates for you and go
+straight to MoEngage. Once any sender on the key has RCS fallback, it goes through the connector
+instead, so the connector can hold a WhatsApp failure while the RCS leg runs; receipts of that
+key's senders without fallback pass through unchanged. Every RCS and SMS callback goes through
 the connector, with MoEngage's URL in the `callback` header. That puts every receipt in the
 connector's logs, which is the only way to tell later whether OneXtel sent a report that MoEngage
 did not count.
@@ -265,7 +266,8 @@ of any other WhatsApp provider.
 MoEngage WhatsApp campaigns have no fallback setting of their own, so the fallback is set once per
 WhatsApp sender and run by OneXtel's fallback engine. If the WhatsApp message fails, or no
 delivery report arrives within the wait time, OneXtel sends an RCS message instead. Every
-campaign on that sender gets the fallback; senders without it work exactly as above.
+campaign on that sender gets the fallback; senders without it work exactly as above. To use the
+fallback on some campaigns only, see [Fallback on some campaigns only](#fallback-on-some-campaigns-only).
 
 <Steps>
   <Step title="Create a WhatsApp → RCS Fallback ID in OneXtel">
@@ -391,6 +393,23 @@ The connector holds back WhatsApp's `failed` while the RCS leg runs, then report
 
 Statuses always reach MoEngage in order, `sent` → `delivered` → `read`, each once, even when
 OneXtel's receipts arrive out of order.
+
+#### Fallback on some campaigns only
+
+The fallback belongs to the sender, so to choose it campaign by campaign, set up two OneXtel
+WhatsApp senders in MoEngage for the same WABA:
+
+| Sender | Authorization value | Campaigns and journeys that pick it |
+| --- | --- | --- |
+| With fallback | `<apikey>~<wabaId>~<fallbackId>~<waitTime>~<rcsSenderProfile>_<messageType>~<rcsBotId>` | WhatsApp, then RCS if WhatsApp fails or does not report in time |
+| Without fallback | `<apikey>~<wabaId>` | WhatsApp only |
+
+Both senders can use the same OneXtel API key and the same two callbacks from the previous steps.
+Every send carries MoEngage's `msg_id` in `custref1`, and the connector passes a receipt from the
+sender without fallback straight to MoEngage, so nothing else changes.
+
+Some sends go out on WhatsApp only even on a sender with fallback: templates with a document
+header, and templates whose RCS version is not yet approved.
 
 </Tab>
 <Tab title="RCS" id="setup-rcs">
