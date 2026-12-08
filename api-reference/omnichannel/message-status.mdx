@@ -176,7 +176,9 @@ curl --request POST \
 ### Record fields
 
 <ResponseField name="uuid" type="string">
-  Unique message identifier — the same value returned when the message was sent.
+  Unique message identifier — the same value returned when the message was sent. **For SMS sent
+  through `/send_sms`**, this value is not in the submission response — the
+  [delivery report](/api-reference/sms/dlr-callback) is the first place it appears.
 </ResponseField>
 
 <ResponseField name="mobileNumber" type="string">
