@@ -307,6 +307,7 @@
           },
           {
             "group": "Truecaller",
+            "tag": "Beta",
             "pages": [
               "api-reference/truecaller/overview",
               "api-reference/truecaller/rich-messages",

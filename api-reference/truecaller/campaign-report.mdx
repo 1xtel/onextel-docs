@@ -4,6 +4,10 @@ description: "Funnel, rates, timings, clicks and failure reasons for a campaign.
 openapi: "/api-reference/truecaller/openapi.yaml GET /v1/campaigns/{id}/report"
 ---
 
+import TruecallerBeta from '/snippets/truecaller-beta.mdx';
+
+<TruecallerBeta />
+
 - **`timing`**: average and median seconds to deliver, read and click, measured from when
   Truecaller accepted each message.
 - **`clicks.by_button`**: taps per button and on links in the text. Taps on link buttons and quick
