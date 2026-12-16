@@ -89,8 +89,8 @@ Choosing a tab in any section switches every section on the page to that channel
   approved OneXtel template — see [RCS templates](/api-reference/rcs/templates) and
   [WhatsApp templates](/api-reference/whatsapp/templates-create). SMS templates must be
   DLT-registered — see [DLT registration](/guides/sms/dlt).
-- **The WebEngage tokens for delivery reports**, which WebEngage issues per channel and data
-  centre. OneXtel cannot issue them on your behalf.
+- **The WebEngage tokens for RCS and SMS delivery reports**, which WebEngage issues per channel
+  and data centre. OneXtel cannot issue them on your behalf. WhatsApp needs no token from you.
 - **Your WebEngage data centre** — India, KSA or US. Delivery reports must go to the data centre
   your account lives in.
 
@@ -184,12 +184,6 @@ a header, add one named `callback` with the callback URL as its value — the co
 
     The connector maps each report and forwards it to WebEngage's tracking endpoint for that
     data centre.
-  </Step>
-  <Step title="Hand the WebEngage WhatsApp token to OneXtel">
-    Send [omni.tech@onextel.com](mailto:omni.tech@onextel.com) the WhatsApp delivery-report
-    token WebEngage issued for your account and data centre. OneXtel configures it on the
-    connector. WebEngage refuses WhatsApp reports without it, so nothing reaches WebEngage until
-    it is in place.
   </Step>
   <Step title="Create a matching template">
     On the WhatsApp integration page, scroll to the **Template** section and create a template
@@ -587,8 +581,6 @@ expiry, throttling or invalid number — and failing that by the report's delive
 - **Variable ordering is assigned by the connector.** WebEngage does not send a variable index,
   so the connector assigns positions when building the OneXtel payload. Verify order-sensitive
   templates with a test send before going live.
-- **Reports need WebEngage's WhatsApp token.** Until OneXtel has it, WhatsApp reports are held
-  back.
 
 </Tab>
 <Tab title="RCS" id="limits-rcs">
