@@ -53,7 +53,20 @@ live:
   `WhatsApp Voice`, `Connectors`, `API`, `Portal`.
 - **Only what customers notice**: new features, connectors, API changes, removals and changes
   they must act on. Docs edits, fixes to our own wording and internal releases stay out.
-- **Every entry links** to the page that explains it, so the entry stays short.
+- **Every entry links** to the page that explains it, so the entry stays short. If there is no
+  page yet, say so in the pull request so one gets written.
+
+**Every pull request answers the release-note question.** The pull request template asks whether
+the change needs an entry. Tick **Added** and add the entry, or tick **Not needed** and give the
+reason, for example a wording fix with nothing shipped. Until one is done, the **Release note**
+check fails and asks the author: the product manager who knows whether the change has gone live.
+The check labels the pull request `release note` or `no release note`. A pull request that changes
+no pages, such as styling, scripts or workflows, passes without asking.
+
+**The monthly product update goes here too.** When the month's product update goes out, its
+items that customers notice are added in one pull request, dated with the release date it gives.
+Internal notes, sales guidance, internal tools and anything not yet promised to customers stay
+out.
 
 ## The site's look
 

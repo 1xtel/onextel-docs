@@ -1,0 +1,91 @@
+name: Release note
+
+# Every pull request that changes pages says whether it needs a release note. If the description
+# answers neither way, this check fails and asks the author, the product manager who knows whether
+# the change has shipped. It reruns when the description is edited.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  release-note:
+    name: Release note
+    runs-on: ubuntu-latest
+    steps:
+      - name: Look for a release note entry, or a reason it isn't needed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          set -euo pipefail
+          files=$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[].filename')
+
+          # Labels mark every pull request one way or the other. A fork's token can't write, so
+          # labelling and commenting never fail the check on their own.
+          label() {
+            gh label create "release note" --repo "$REPO" --color 0E8A16 --force \
+              --description "Adds an entry to the release notes" >/dev/null 2>&1 || true
+            gh label create "no release note" --repo "$REPO" --color BFD4F2 --force \
+              --description "Needs no release note" >/dev/null 2>&1 || true
+            other="release note"; [ "$1" = "release note" ] && other="no release note"
+            gh pr edit "$PR" --repo "$REPO" --add-label "$1" --remove-label "$other" >/dev/null 2>&1 || true
+          }
+
+          if ! grep -qE '^(guides|api-reference|plugins|legacy)/|^index\.mdx$' <<<"$files"; then
+            echo "No pages changed, so no release note is needed."
+            label "no release note"
+            exit 0
+          fi
+
+          if grep -qx 'guides/release-notes.mdx' <<<"$files"; then
+            echo "This pull request adds to guides/release-notes.mdx."
+            label "release note"
+            exit 0
+          fi
+
+          # "- [x] Not needed. Reason: <something>" in the description, with something after it.
+          tick='^[[:space:]]*-[[:space:]]*\[[xX]\][[:space:]]*'
+          reason=$(grep -iE "${tick}not needed" <<<"$BODY" | head -1 \
+            | sed -E "s/${tick}[Nn]ot needed[[:punct:][:space:]]*([Rr]eason[[:punct:][:space:]]*)?//" \
+            | tr -d '[:space:][:punct:]' || true)
+          if [ -n "$reason" ]; then
+            echo "Release note not needed, and the description says why."
+            label "no release note"
+            exit 0
+          fi
+
+          if grep -qiE "${tick}not needed" <<<"$BODY"; then
+            msg="**Not needed** is ticked, but the description doesn't say why."
+          elif grep -qiE "${tick}added" <<<"$BODY"; then
+            msg="The description says a release note was added, but \`guides/release-notes.mdx\` isn't changed in this pull request."
+          else
+            msg="Does this change need a release note?"
+          fi
+
+          case "$AUTHOR" in
+            *"[bot]") who="Whoever owns this change" ;;
+            *) who="@$AUTHOR" ;;
+          esac
+
+          marker="<!-- release-note-check -->"
+          if ! gh api --paginate "repos/$REPO/issues/$PR/comments" --jq '.[].body' | grep -qF "$marker"; then
+            gh pr comment "$PR" --repo "$REPO" --body "$marker
+          $who, $msg
+
+          - **If it changes something customers notice** (a new feature, connector or API change, a removal, or something they must act on), add an entry at the top of \`guides/release-notes.mdx\` with the date it went live in production, then tick **Added** in the description.
+          - **If it doesn't**, tick **Not needed** in the description and give the reason after **Reason:**, for example \"wording fix, nothing shipped\".
+
+          See **Release notes** in CONTRIBUTING.md. This check passes once one of them is done." >/dev/null 2>&1 || true
+          fi
+
+          echo "::error::$msg Add an entry to guides/release-notes.mdx, or tick 'Not needed' in the description and give the reason."
+          exit 1
