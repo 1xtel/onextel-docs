@@ -571,10 +571,11 @@ const PvText = ({ text }) => (
     ? <code key={i}>{part.slice(1, -1)}</code> : <span key={i}>{part}</span>))}</>
 );
 
+// Severity colours come from the OneXtel design system, in brand.css.
 const PV_SEV = {
-  error: "bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-300",
-  warning: "bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300",
-  info: "bg-sky-50 text-sky-800 dark:bg-sky-500/15 dark:text-sky-300",
+  error: "ox-pv-sev--error",
+  warning: "ox-pv-sev--warning",
+  info: "ox-pv-sev--info",
 };
 
 export const PayloadValidator = () => {
@@ -597,55 +598,53 @@ export const PayloadValidator = () => {
   const verdict = res.empty ? "Nothing to check"
     : counts.error ? `${counts.error === 1 ? "1 problem" : counts.error + " problems"} to fix`
     : counts.warning ? "Valid, with warnings" : "Valid";
-  const verdictTone = res.empty ? "text-gray-500" : counts.error ? "text-red-600 dark:text-red-400" : counts.warning ? "text-amber-700 dark:text-amber-300" : "text-emerald-700 dark:text-emerald-400";
+  const verdictTone = res.empty ? "ox-pv-verdict--empty" : counts.error ? "ox-pv-verdict--error" : counts.warning ? "ox-pv-verdict--warning" : "ox-pv-verdict--ok";
 
   return (
-    <div className="not-prose my-6 rounded-xl border border-gray-200 dark:border-white/10 overflow-hidden">
-      <div className="flex flex-wrap items-center gap-2 px-4 py-3 border-b border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/5">
-        <label htmlFor="pv-api" className="text-sm text-gray-600 dark:text-gray-300">API</label>
-        <select id="pv-api" value={hint} onChange={(e) => setHint(e.target.value)}
-          className="text-sm rounded-md border border-gray-300 dark:border-white/15 bg-white dark:bg-gray-900 px-2 py-1 text-gray-900 dark:text-gray-100">
+    <div className="not-prose my-6 ox-pv">
+      <div className="ox-pv-bar">
+        <label htmlFor="pv-api" className="ox-pv-label">API</label>
+        <select id="pv-api" value={hint} onChange={(e) => setHint(e.target.value)} className="ox-pv-select">
           <option value="auto">Detect from the payload</option>
           {Object.keys(PV_LABEL).map((k) => <option key={k} value={k}>{PV_LABEL[k]}</option>)}
         </select>
-        <button type="button" onClick={format}
-          className="text-sm rounded-md border border-gray-300 dark:border-white/15 px-3 py-1 text-gray-800 dark:text-gray-100 hover:border-gray-500">Format</button>
-        <span className="ml-auto text-xs text-gray-500 dark:text-gray-400">Samples:</span>
+        <button type="button" onClick={format} className="ox-pv-btn">Format</button>
+      </div>
+      <div className="ox-pv-samples">
+        <span className="ox-pv-samples-label">Samples</span>
         {["sms", "intl", "wa-template", "wa-session", "rcs-template", "rcs-message", "rcs-fallback"].map((k) => (
-          <button key={k} type="button" onClick={() => load(k)}
-            className="text-xs rounded-md border border-gray-300 dark:border-white/15 px-2 py-1 text-gray-700 dark:text-gray-200 hover:border-gray-500">{k === "rcs-fallback" ? "RCS with SMS fallback" : PV_LABEL[k]}</button>
+          <button key={k} type="button" onClick={() => load(k)} className="ox-pv-chip">{k === "rcs-fallback" ? "RCS with SMS fallback" : PV_LABEL[k]}</button>
         ))}
       </div>
       {example && (
-        <p className="m-0 px-4 py-2 text-xs text-amber-800 bg-amber-50 dark:text-amber-300 dark:bg-amber-500/10 border-b border-gray-200 dark:border-white/10">
+        <p className="ox-pv-notice">
           Example payload with deliberate mistakes. Paste your own to replace it.
         </p>
       )}
-      <div className="flex flex-col">
+      <div>
         <textarea id="pv-body" aria-label="Request body JSON" spellCheck={false} wrap="off" value={raw}
-          onChange={(e) => { setRaw(e.target.value); setExample(false); }}
-          className="w-full min-h-[340px] p-4 font-mono text-[13px] leading-6 bg-white dark:bg-gray-950 text-gray-900 dark:text-gray-100 border-0 border-b border-gray-200 dark:border-white/10 resize-y focus:outline-none overflow-x-auto" />
-        <div className="min-w-0" aria-live="polite">
-          <div className="flex flex-wrap items-center gap-2 px-4 py-3 border-b border-gray-200 dark:border-white/10">
-            <span className={`font-semibold ${verdictTone}`}>{verdict}</span>
-            {counts.error > 0 && <span className={`text-xs font-semibold rounded-full px-2 py-0.5 ${PV_SEV.error}`}>{counts.error} error{counts.error > 1 ? "s" : ""}</span>}
-            {counts.warning > 0 && <span className={`text-xs font-semibold rounded-full px-2 py-0.5 ${PV_SEV.warning}`}>{counts.warning} warning{counts.warning > 1 ? "s" : ""}</span>}
-            {counts.info > 0 && <span className={`text-xs font-semibold rounded-full px-2 py-0.5 ${PV_SEV.info}`}>{counts.info} note{counts.info > 1 ? "s" : ""}</span>}
-            {res.channel && <span className="ml-auto text-xs text-gray-500 dark:text-gray-400">Checked as {PV_LABEL[res.channel]}{res.withFallback ? ", with fallback" : ""}</span>}
+          onChange={(e) => { setRaw(e.target.value); setExample(false); }} className="ox-pv-code" />
+        <div aria-live="polite">
+          <div className="ox-pv-verdict-row">
+            <span className={`ox-pv-verdict ${verdictTone}`}>{verdict}</span>
+            {counts.error > 0 && <span className={`ox-pv-pill ${PV_SEV.error}`}>{counts.error} error{counts.error > 1 ? "s" : ""}</span>}
+            {counts.warning > 0 && <span className={`ox-pv-pill ${PV_SEV.warning}`}>{counts.warning} warning{counts.warning > 1 ? "s" : ""}</span>}
+            {counts.info > 0 && <span className={`ox-pv-pill ${PV_SEV.info}`}>{counts.info} note{counts.info > 1 ? "s" : ""}</span>}
+            {res.channel && <span className="ox-pv-checked">Checked as {PV_LABEL[res.channel]}{res.withFallback ? ", with fallback" : ""}</span>}
           </div>
-          {res.empty && <p className="m-0 px-4 py-6 text-sm text-gray-500 dark:text-gray-400">Paste a request body, or load a sample.</p>}
+          {res.empty && <p className="ox-pv-msg ox-pv-msg--empty">Paste a request body, or load a sample.</p>}
           {!res.empty && res.f.length === 0 && (
-            <p className="m-0 px-4 py-6 text-sm text-gray-700 dark:text-gray-300"><strong className="text-emerald-700 dark:text-emerald-400">No problems found.</strong> The body matches the API reference and passes the checks the live API applies.</p>
+            <p className="ox-pv-msg"><strong>No problems found.</strong> The body matches the API reference and passes the checks the live API applies.</p>
           )}
-          <ol className="m-0 p-0 list-none">
+          <ol className="ox-pv-list">
             {res.f.map((x, i) => (
-              <li key={i} className="grid grid-cols-[68px_minmax(0,1fr)] gap-3 px-4 py-3 border-b last:border-b-0 border-gray-100 dark:border-white/5">
-                <span className={`self-start text-center text-[10px] font-bold uppercase tracking-wider rounded px-1 py-0.5 ${PV_SEV[x.sev]}`}>{x.sev}</span>
-                <div className="min-w-0 flex flex-col gap-1">
-                  <span className="font-mono text-xs text-indigo-700 dark:text-indigo-300 break-all">{x.path}</span>
-                  <span className="text-sm text-gray-900 dark:text-gray-100"><PvText text={x.msg} /></span>
-                  {x.api && <span className="text-xs text-gray-500 dark:text-gray-400"><PvText text={x.api} /></span>}
-                  {x.doc && <a href={x.doc} className="text-xs text-indigo-700 dark:text-indigo-300 underline">API reference</a>}
+              <li key={i} className="ox-pv-item">
+                <span className={`ox-pv-tag ${PV_SEV[x.sev]}`}>{x.sev}</span>
+                <div className="ox-pv-detail">
+                  <span className="ox-pv-path">{x.path}</span>
+                  <span className="ox-pv-text"><PvText text={x.msg} /></span>
+                  {x.api && <span className="ox-pv-api"><PvText text={x.api} /></span>}
+                  {x.doc && <a href={x.doc} className="ox-pv-link">API reference</a>}
                 </div>
               </li>
             ))}

@@ -1,4 +1,4 @@
-/* The beta notice at the top of every page, in OneXtel red. */
+/* The beta notice at the top of every page, in OneXtel red (design system red-700, which keeps white text readable). */
 #banner {
-  background-color: #d72327 !important;
+  background-color: #b81d21 !important;
 }

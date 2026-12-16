@@ -2,7 +2,7 @@
 
 .oxf {
   --oxf-navy: #252e6a;
-  --oxf-red: #d72327;
+  --oxf-red: #b81d21;
   --oxf-sky: #dae6f1;
   --oxf-grey: #e6e7e8;
   --oxf-ink: #231f20;
@@ -216,7 +216,7 @@ html.oxf-picking main {
 }
 
 .oxf-pick-target {
-  outline: 2px solid #d72327;
+  outline: 2px solid #b81d21;
   outline-offset: 3px;
   border-radius: 4px;
 }
