@@ -55,6 +55,13 @@ live:
   they must act on. Docs edits, fixes to our own wording and internal releases stay out.
 - **Every entry links** to the page that explains it, so the entry stays short.
 
+## The site's look
+
+The site follows the OneXtel design system (version 1.0.0, Navy Blue theme). The brand colour,
+fonts (Open Sans, with Gotham for headings where it is installed) and page background are set in
+`docs.json`; `brand.css` styles cards, callouts, tables, tabs and the payload validator with the
+design system's values. Change colours there, not in individual pages.
+
 ## The PDF
 
 `scripts/pdf/build.mjs` prints every page in the navigation, in order, except the archived

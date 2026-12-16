@@ -3,9 +3,18 @@
   "theme": "mint",
   "name": "OneXtel",
   "colors": {
-    "primary": "#242C6A",
-    "light": "#242C6A",
-    "dark": "#242C6A"
+    "primary": "#252E6A",
+    "light": "#252E6A",
+    "dark": "#252E6A"
+  },
+  "fonts": {
+    "heading": {
+      "family": "Open Sans",
+      "weight": 600
+    },
+    "body": {
+      "family": "Open Sans"
+    }
   },
   "favicon": {
     "light": "/images/Xsymbol.png",
@@ -529,8 +538,8 @@
   ],
   "background": {
     "color": {
-      "light": "#ffffff",
-      "dark": "#ffffff"
+      "light": "#F5F6F8",
+      "dark": "#F5F6F8"
     },
     "decoration": "grid"
   },

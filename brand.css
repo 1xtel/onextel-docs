@@ -1,0 +1,405 @@
+/* OneXtel design system 1.0.0 (Navy Blue theme), applied to the docs.
+   Colours, fonts and the page background are set in docs.json; this file styles the parts
+   docs.json can't reach. Values come from the design system's tokens (dist/css/tokens.css).
+   The docs are light-only, like the design system. */
+
+:root {
+  --ox-navy-900: #252e6a;
+  --ox-navy-950: #181e4a;
+  --ox-red-600: #ed1c24;
+  --ox-red-700: #b81d21;
+  --ox-sky-25: #f6f9fc;
+  --ox-sky-50: #edf3f9;
+  --ox-sky-100: #dae6f1;
+  --ox-sky-200: #c5d6e8;
+  --ox-gold-600: #a87a22;
+  --ox-text: #2a3050;
+  --ox-text-strong: #141832;
+  --ox-text-muted: #555c7c;
+  --ox-text-subtle: #666c89;
+  --ox-heading: #181e4a;
+  --ox-border: #e3e8ef;
+  --ox-border-panel: #e6eaf0;
+  --ox-border-strong: #cdd5e0;
+  --ox-panel: #ffffff;
+  --ox-success-bg: #e5f4ec;
+  --ox-success-text: #17663f;
+  --ox-success-border: #bce0ca;
+  --ox-warning-bg: #fff1d6;
+  --ox-warning-text: #8a5300;
+  --ox-warning-border: #f0d49b;
+  --ox-critical-bg: #fef2f2;
+  --ox-critical-text: #b91c1c;
+  --ox-critical-border: #fecaca;
+  --ox-radius: 4px;
+  --ox-radius-lg: 8px;
+  --ox-shadow-soft: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.03);
+  --ox-shadow-hover: 0 4px 12px rgba(24, 30, 74, 0.16);
+  --ox-font-heading: "Gotham", var(--font-family-headings-custom, "Open Sans"), "Open Sans", system-ui, sans-serif;
+  --ox-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+/* Gotham is the brand heading font. It is paid, so it draws only where it is installed;
+   everywhere else Open Sans stands in, as in the design system. */
+@font-face { font-family: "Gotham"; font-weight: 400; src: local("Gotham Book"), local("Gotham-Book"), local("Gotham"); }
+@font-face { font-family: "Gotham"; font-weight: 500; src: local("Gotham Medium"), local("Gotham-Medium"); }
+@font-face { font-family: "Gotham"; font-weight: 600; src: local("Gotham Medium"), local("Gotham-Medium"); }
+@font-face { font-family: "Gotham"; font-weight: 700; src: local("Gotham Bold"), local("Gotham-Bold"); }
+
+/* ---------- Type ---------- */
+#content {
+  color: var(--ox-text);
+}
+
+#page-title,
+#content h1,
+#content h2,
+#content h3,
+#content h4 {
+  font-family: var(--ox-font-heading);
+  color: var(--ox-heading);
+  letter-spacing: -0.015em;
+}
+
+#content a:not(.card):not([class*="ox-"]) {
+  color: var(--ox-navy-900);
+  text-decoration-color: var(--ox-sky-200);
+  text-underline-offset: 3px;
+}
+
+#content a:not(.card):not([class*="ox-"]):hover {
+  text-decoration-color: var(--ox-navy-900);
+}
+
+/* ---------- Cards: white panel, 8px corners, gold line on hover ---------- */
+#content .card {
+  background: var(--ox-panel);
+  border: 1px solid var(--ox-border-panel);
+  border-radius: var(--ox-radius-lg);
+  box-shadow: var(--ox-shadow-soft);
+}
+
+#content a.card:hover {
+  border-color: var(--ox-gold-600);
+  box-shadow: var(--ox-shadow-hover);
+}
+
+#content .card [data-component-part="card-title"] {
+  font-family: var(--ox-font-heading);
+  color: var(--ox-text-strong);
+}
+
+#content .card [data-component-part="card-icon"] svg {
+  color: var(--ox-navy-900);
+  background-color: var(--ox-navy-900);
+}
+
+/* ---------- Callouts: the design system's status colours ---------- */
+#content .callout {
+  border-radius: var(--ox-radius-lg);
+  color: var(--ox-text);
+}
+
+#content .callout[data-callout-type="note"],
+#content .callout[data-callout-type="info"],
+#content .callout[data-callout-type="callout"] {
+  background: var(--ox-sky-50);
+  border-color: var(--ox-sky-200);
+}
+
+#content .callout[data-callout-type="tip"],
+#content .callout[data-callout-type="check"] {
+  background: var(--ox-success-bg);
+  border-color: var(--ox-success-border);
+}
+
+#content .callout[data-callout-type="warning"] {
+  background: var(--ox-warning-bg);
+  border-color: var(--ox-warning-border);
+}
+
+#content .callout[data-callout-type="danger"] {
+  background: var(--ox-critical-bg);
+  border-color: var(--ox-critical-border);
+}
+
+#content .callout [data-component-part="callout-content"] {
+  color: var(--ox-text);
+}
+
+#content .callout[data-callout-type="note"] [data-component-part="callout-icon"] svg,
+#content .callout[data-callout-type="info"] [data-component-part="callout-icon"] svg {
+  color: var(--ox-navy-900);
+}
+#content .callout[data-callout-type="tip"] [data-component-part="callout-icon"] svg,
+#content .callout[data-callout-type="check"] [data-component-part="callout-icon"] svg {
+  color: var(--ox-success-text);
+}
+#content .callout[data-callout-type="warning"] [data-component-part="callout-icon"] svg {
+  color: var(--ox-warning-text);
+}
+#content .callout[data-callout-type="danger"] [data-component-part="callout-icon"] svg {
+  color: var(--ox-critical-text);
+}
+
+/* ---------- Tables: tinted header, quiet rules ---------- */
+#content table th {
+  background: var(--ox-sky-25);
+  color: var(--ox-text-subtle);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border-bottom: 1px solid var(--ox-border);
+}
+
+#content table td {
+  border-bottom: 1px solid var(--ox-border);
+}
+
+/* ---------- Tabs: navy text, red underline on the selected tab ---------- */
+#content [data-component-part="tab-button"][data-active="true"] {
+  color: var(--ox-navy-900);
+  border-bottom-color: var(--ox-red-600);
+}
+
+/* ---------- Developer tools: the navy page header ---------- */
+html[data-current-path="/api-reference/payload-validator"] [data-layout-item="page-header"] {
+  background: var(--ox-navy-900);
+  border-radius: var(--ox-radius-lg);
+  padding: 28px 32px 30px;
+  margin-bottom: 24px;
+}
+
+/* The section label becomes the design system's eyebrow: "OneXtel · Developer tools". */
+html[data-current-path="/api-reference/payload-validator"] [data-layout-item="page-header"] .eyebrow {
+  font-size: 0;
+}
+
+html[data-current-path="/api-reference/payload-validator"] [data-layout-item="page-header"] .eyebrow::before {
+  content: "OneXtel · Developer tools";
+  font: 600 12px/20px var(--ox-font-heading);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+html[data-current-path="/api-reference/payload-validator"] #page-title,
+html[data-current-path="/api-reference/payload-validator"] [data-layout-item="page-header"] .prose,
+html[data-current-path="/api-reference/payload-validator"] [data-layout-item="page-header"] .prose * {
+  color: #ffffff;
+}
+
+/* The page menu stays a white button on the navy band. */
+html[data-current-path="/api-reference/payload-validator"] #page-context-menu {
+  background: #ffffff;
+  border-radius: 12px;
+}
+
+/* ---------- Payload validator (snippets/payload-validator.jsx) ---------- */
+.ox-pv {
+  border: 1px solid var(--ox-border-panel);
+  border-radius: var(--ox-radius-lg);
+  overflow: hidden;
+  background: var(--ox-panel);
+  box-shadow: var(--ox-shadow-soft);
+  color: var(--ox-text);
+}
+
+.ox-pv-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--ox-border);
+}
+
+.ox-pv-samples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: var(--ox-sky-100);
+  border-bottom: 1px solid var(--ox-border);
+}
+
+.ox-pv-label {
+  font-size: 13px;
+  color: var(--ox-text-muted);
+}
+
+.ox-pv-select {
+  font-size: 13px;
+  height: 32px;
+  padding: 0 8px;
+  color: var(--ox-text-strong);
+  background: var(--ox-panel);
+  border: 1px solid var(--ox-border-strong);
+  border-radius: var(--ox-radius);
+}
+
+.ox-pv-btn {
+  font-size: 13px;
+  font-weight: 600;
+  height: 32px;
+  padding: 0 14px;
+  color: var(--ox-navy-900);
+  background: var(--ox-panel);
+  border: 1px solid var(--ox-border-strong);
+  border-radius: var(--ox-radius);
+  cursor: pointer;
+}
+
+.ox-pv-btn:hover {
+  border-color: var(--ox-navy-900);
+  background: var(--ox-sky-25);
+}
+
+.ox-pv-chip {
+  font-size: 12px;
+  height: 28px;
+  padding: 0 10px;
+  color: var(--ox-navy-900);
+  background: var(--ox-panel);
+  border: 1px solid var(--ox-sky-200);
+  border-radius: var(--ox-radius);
+  cursor: pointer;
+}
+
+.ox-pv-chip:hover {
+  border-color: var(--ox-navy-900);
+}
+
+.ox-pv-samples-label {
+  font-size: 12px;
+  color: var(--ox-text-muted);
+}
+
+.ox-pv-notice {
+  margin: 0;
+  padding: 8px 16px;
+  font-size: 12px;
+  color: var(--ox-warning-text);
+  background: var(--ox-warning-bg);
+  border-bottom: 1px solid var(--ox-border);
+}
+
+.ox-pv-code {
+  display: block;
+  width: 100%;
+  min-height: 340px;
+  padding: 16px;
+  font: 13px/1.85 var(--ox-font-mono);
+  color: var(--ox-text-strong);
+  background: var(--ox-sky-25);
+  border: 0;
+  border-bottom: 1px solid var(--ox-border);
+  resize: vertical;
+  overflow-x: auto;
+}
+
+.ox-pv-code:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 2px rgba(37, 46, 106, 0.65);
+}
+
+.ox-pv-verdict-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--ox-border);
+}
+
+.ox-pv-verdict { font-weight: 600; }
+.ox-pv-verdict--empty { color: var(--ox-text-subtle); }
+.ox-pv-verdict--error { color: var(--ox-critical-text); }
+.ox-pv-verdict--warning { color: var(--ox-warning-text); }
+.ox-pv-verdict--ok { color: var(--ox-success-text); }
+
+.ox-pv-pill {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+}
+
+.ox-pv-sev--error { background: var(--ox-critical-bg); color: var(--ox-critical-text); }
+.ox-pv-sev--warning { background: var(--ox-warning-bg); color: var(--ox-warning-text); }
+.ox-pv-sev--info { background: var(--ox-sky-100); color: var(--ox-navy-900); }
+
+.ox-pv-checked {
+  margin-inline-start: auto;
+  font-size: 12px;
+  color: var(--ox-text-subtle);
+}
+
+.ox-pv-msg {
+  margin: 0;
+  padding: 24px 16px;
+  font-size: 14px;
+  color: var(--ox-text);
+}
+
+.ox-pv-msg--empty { color: var(--ox-text-subtle); }
+.ox-pv-msg strong { color: var(--ox-success-text); }
+
+.ox-pv-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ox-pv-item {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--ox-border);
+}
+
+.ox-pv-item:last-child { border-bottom: 0; }
+
+.ox-pv-tag {
+  align-self: start;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 4px;
+  border-radius: var(--ox-radius);
+}
+
+.ox-pv-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ox-pv-path {
+  font: 12px/1.5 var(--ox-font-mono);
+  color: var(--ox-navy-900);
+  word-break: break-all;
+}
+
+.ox-pv-text {
+  font-size: 14px;
+  color: var(--ox-text-strong);
+}
+
+.ox-pv-api {
+  font-size: 12px;
+  color: var(--ox-text-subtle);
+}
+
+.ox-pv-link {
+  font-size: 12px;
+  color: var(--ox-navy-900);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
