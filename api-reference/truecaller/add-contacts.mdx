@@ -4,6 +4,10 @@ description: "Load contacts from a CSV or Excel file, or a public Google Sheet o
 openapi: "/api-reference/truecaller/openapi.yaml POST /v1/lists/{id}/contacts"
 ---
 
+import TruecallerBeta from '/snippets/truecaller-beta.mdx';
+
+<TruecallerBeta />
+
 <CodeGroup>
 ```bash CSV file
 curl -X POST https://truecaller.onexaura.com/v1/lists/LIST_ID/contacts \
