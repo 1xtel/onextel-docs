@@ -162,37 +162,55 @@
   border-bottom-color: var(--ox-red-600);
 }
 
-/* ---------- Developer tools: the navy page header ---------- */
-html[data-current-path="/api-reference/payload-validator"] [data-layout-item="page-header"] {
+/* ---------- Page header: the navy band on every page ---------- */
+/* Every guide and API page opens with the design system's navy header band. The home page is
+   a custom layout with its own hero, so it has no page header and is unaffected. */
+[data-layout-item="page-header"] {
   background: var(--ox-navy-900);
   border-radius: var(--ox-radius-lg);
   padding: 28px 32px 30px;
   margin-bottom: 24px;
 }
 
-/* The section label becomes the design system's eyebrow: "OneXtel · Developer tools". */
+@media (max-width: 640px) {
+  [data-layout-item="page-header"] {
+    padding: 20px 20px 22px;
+  }
+}
+
+/* The section label is the band's eyebrow: small capitals, widely tracked. */
+[data-layout-item="page-header"] .eyebrow {
+  font: 600 12px/20px var(--ox-font-heading);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ox-sky-100);
+}
+
+[data-layout-item="page-header"] #page-title {
+  color: #ffffff;
+}
+
+[data-layout-item="page-header"] .prose,
+[data-layout-item="page-header"] .prose * {
+  color: var(--ox-sky-100);
+}
+
+/* The page menu stays a white button on the navy band, only as wide as its buttons on phones. */
+[data-layout-item="page-header"] #page-context-menu {
+  background: #ffffff;
+  border-radius: 12px;
+  align-self: flex-start;
+  width: max-content;
+}
+
+/* On the payload validator the eyebrow reads "OneXtel · Developer tools". */
 html[data-current-path="/api-reference/payload-validator"] [data-layout-item="page-header"] .eyebrow {
   font-size: 0;
 }
 
 html[data-current-path="/api-reference/payload-validator"] [data-layout-item="page-header"] .eyebrow::before {
   content: "OneXtel · Developer tools";
-  font: 600 12px/20px var(--ox-font-heading);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #ffffff;
-}
-
-html[data-current-path="/api-reference/payload-validator"] #page-title,
-html[data-current-path="/api-reference/payload-validator"] [data-layout-item="page-header"] .prose,
-html[data-current-path="/api-reference/payload-validator"] [data-layout-item="page-header"] .prose * {
-  color: #ffffff;
-}
-
-/* The page menu stays a white button on the navy band. */
-html[data-current-path="/api-reference/payload-validator"] #page-context-menu {
-  background: #ffffff;
-  border-radius: 12px;
+  font-size: 12px;
 }
 
 /* ---------- Payload validator (snippets/payload-validator.jsx) ---------- */
