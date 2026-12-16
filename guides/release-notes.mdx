@@ -34,3 +34,140 @@ follow the RSS feed to hear about new releases as they ship.
 
   [Set up WhatsApp in CleverTap](/plugins/clevertap#setup-whatsapp)
 </Update>
+
+<Update label="30 October 2026" description="OneXtel Verify: one-time PINs as a service" tags={["SMS", "WhatsApp", "API"]}>
+  OneXtel Verify generates one-time PINs, sends them and checks them for you, so you no longer
+  build PIN generation and storage into your own systems. Use it at sign-up, payment, delivery or
+  any other step where you confirm a user.
+
+  - **Three calls.** Create and send a PIN, resend it, and verify the PIN the user enters.
+  - **Your rules for each application.** PIN length and characters, letter case, validity,
+    verification attempts, resends in a session and a daily limit for each number.
+  - **One PIN, several channels.** A PIN goes out on SMS, WhatsApp and email, all at once or one
+    after another as fallback, as set up for your account.
+  - **PINs are never kept in plain text.** OneXtel holds only a hash of each PIN. The dashboard
+    shows requests, verification rate and each transaction's journey, with admin and support
+    roles and an audit log of sign-ins.
+
+  [Verify API overview](/api-reference/verify/overview)
+</Update>
+
+<Update label="30 October 2026" description="SMS: a callback when someone taps a link" tags={["SMS", "Portal"]}>
+  When someone taps a OneXtel short link in your SMS, OneXtel can now call your system straight
+  away. Your next step, such as a call from an agent, a task in your CRM or a confirmation SMS,
+  happens while they're still interested.
+
+  - **Set it up with your other callbacks.** In Callback Configuration, choose SMS, your API key
+    and the **URL Click** notification. Then set the method, endpoint, TPS, headers and, if your
+    system needs a token, the auth URL and token expiry.
+  - **Your own links.** Each account can have its own click domain, link validity and message
+    for expired links. OneXtel's onboarding team sets them up.
+  - **Click data for as long as you need it**, for example five years.
+
+  [Configure a URL Click callback](/guides/platform/callback-configuration)
+</Update>
+
+<Update label="30 October 2026" description="WhatsApp: business verification through OneXtel" tags={["WhatsApp", "Portal"]}>
+  You can now have Meta verify your business from the OneXtel portal, instead of on your own in
+  Meta Business Manager. Until a business is verified, Meta limits how many people it can message
+  each day.
+
+  - **Upload, and OneXtel submits.** Upload your tax and company registration documents, and
+    OneXtel sends them to Meta as your partner.
+  - **An answer in minutes.** Meta usually replies in 5 to 10 minutes, with an approval or the
+    reason for a rejection, such as a missing business name or an invalid document.
+  - **Check the documents first.** They must be valid and in the business's name, and Meta
+    allows three submissions for each business.
+
+  [Verify your business](/guides/whatsapp/business-verification)
+</Update>
+
+<Update label="30 October 2026" description="WhatsApp: a maximum bid for marketing messages" tags={["WhatsApp"]}>
+  You can now set the most you'll pay Meta for each marketing message. Meta prices every message
+  as it sends it and never charges more than your bid. Bid higher to reach a valuable audience, or
+  lower to save cost.
+
+  - **In rupees**, from ₹0 to ₹1 for each message, to three decimal places.
+  - **For a whole account or one TUC.** OneXtel's support team sets it when you ask. It's off by
+    default.
+</Update>
+
+<Update label="30 October 2026" description="WhatsApp: send to users by BSUID" tags={["WhatsApp", "API"]}>
+  WhatsApp users can now keep their phone number private behind a username. When one of them
+  messages you first, Meta sends a business-scoped user ID (BSUID) instead of the number, and you
+  can now reply and send to that BSUID.
+
+  - **Send by BSUID** in a campaign, or through the API with `recipient_bsuid`.
+  - **In callbacks and reports**, with the parent BSUID and username, masked and access-controlled
+    like phone numbers.
+  - **Existing sends don't change.** If a request has both a phone number and a BSUID, OneXtel
+    uses the phone number.
+  - **Limits.** A send to a BSUID can't fall back to another channel, and opt-outs still work by
+    phone number only.
+
+  [Usernames and BSUID](/guides/whatsapp/usernames-and-bsuid)
+</Update>
+
+<Update label="30 October 2026" description="WhatsApp: fewer steps for Coexistence numbers" tags={["WhatsApp", "Portal"]}>
+  Numbers that also run on the WhatsApp Business app now connect in fewer steps and send reliably.
+
+  - **No second registration.** Embedded Signup no longer asks you to register the number again.
+  - **15 messages a second by default**, against Meta's limit of 20. Ask support to raise it.
+  - **Marked in the portal.** Coexistence numbers show a Business app indicator.
+
+  [WhatsApp Coexistence](/guides/whatsapp/coexistence)
+</Update>
+
+<Update label="30 October 2026" description="WhatsApp and RCS: choose your report columns" tags={["WhatsApp", "RCS", "Portal"]}>
+  WhatsApp and RCS report downloads now work like SMS ones. Download the complete report, or a
+  custom one with only the columns you pick, as CSV or XLSX. Your filters and permissions still
+  apply.
+
+  [WhatsApp reports](/guides/whatsapp/reports)
+</Update>
+
+<Update label="30 October 2026" description="RCS: bold, italic and strikethrough in the portal" tags={["RCS", "Portal"]}>
+  You can now format RCS templates in the portal, not only through the API.
+
+  - **Tick Text Formatting** when you create a template, then use bold, italic, strikethrough and
+    emoji, with a live preview.
+  - **Where it works:** English text, in the title and description. Underline isn't available.
+  - **For API sends without a template**, send the text already formatted.
+
+  [Create an RCS template](/guides/rcs-platform/templates)
+</Update>
+
+<Update label="30 October 2026" description="SMS: latency by service type, and a report for inbound numbers" tags={["SMS", "Portal"]}>
+  Two report changes make it simpler to check delivery times and reconcile inbound traffic.
+
+  - **Latency in your own time bands.** Latency reports can use different bands for
+    transactional, OTP and promotional traffic, for example 0 to 5 and 5 to 10 seconds for OTPs.
+    OneXtel's onboarding or support team sets the bands for your account.
+  - **Inbound numbers report.** Under **Reports**, see the messages received on your VMN, short
+    codes and long codes, and a summary of the callbacks OneXtel sent for them. Ask support if
+    it isn't on for your account yet.
+
+  [SMS reports](/guides/sms/reports)
+</Update>
+
+<Update label="30 October 2026" description="Fyno: SMS, WhatsApp and RCS" tags={["SMS", "WhatsApp", "RCS", "Connectors"]}>
+  OneXtel is now a provider in Fyno, the notifications platform, for SMS, WhatsApp and RCS.
+
+  - **Set up with three values:** your sender ID, a OneXtel API key and your WABA ID.
+  - **Run campaigns and manage templates in Fyno**, with delivery reports on Fyno's campaigns
+    page.
+
+  [Set up Fyno](/plugins/fyno)
+</Update>
+
+<Update label="30 October 2026" description="Fixes in October" tags={["WhatsApp", "RCS", "SMS"]}>
+  - **Campaigns:** recurring schedules keep their rules, stopped campaigns no longer start again,
+    and a campaign waits for its uploaded file to finish processing before it launches.
+    Duplicates are removed across several uploaded files, variable mapping stays correct after
+    you clone a campaign and upload a new CSV, and drafts that couldn't be deleted now can be.
+  - **Fallback:** WhatsApp to SMS fallback fires on time.
+  - **Reports:** long Customer Reference values no longer overlap, with the full value in the
+    tooltip and in downloads. The URL Detail report loads correctly.
+  - **Opt-in and opt-out** rules stop applying when the setting is off.
+  - **SMS:** clearer errors for header, template and sender ID problems.
+</Update>
