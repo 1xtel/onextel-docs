@@ -17,7 +17,7 @@ come back against the lead.
     Customer replies routed back into LeadSquared, optionally generating new leads.
   </Card>
   <Card title="Delivery reports" icon="circle-check">
-    Sent, delivered, and failed status synced back for every message.
+    Sent, delivered, read and failed status synced back for every message.
   </Card>
   <Card title="Compliance" icon="shield-check">
     Opt-in or opt-out enforcement mapped to a lead field, with a daily message limit.
@@ -28,7 +28,7 @@ come back against the lead.
 
 | Direction | Supported |
 | --- | --- |
-| **Outbound** | Text, Image, Video, Document, Location, Contact |
+| **Outbound** | Templates, with an image, video or document header where the template has one, and free-form text |
 | **Inbound** | Free-form text, and media template messages — video, document, image, text header and footer, and button |
 
 ## Setup
@@ -112,9 +112,12 @@ stage.
 ## Limitations
 
 - **WhatsApp only.** RCS and SMS are not covered by this plugin.
-- **Templates are registered by ID, not synced.** LeadSquared references the OneXtel template
-  ID and namespace; it does not create or submit templates for approval, and it will not pick
-  up edits made in OneXtel.
+- **Templates are registered, not synced.** The connector sends the template by its OneXtel
+  name; the namespace isn't used. LeadSquared does not create or submit templates for approval,
+  and it will not pick up edits made in OneXtel.
+- **Failures arrive without a reason.** A failed message reaches LeadSquared as `failed` only;
+  the WhatsApp error code stays in OneXtel reporting. See
+  [Connector APIs](/plugins/connector-apis#error-code-mapping).
 - **A daily message limit applies** per the value set during configuration.
 - Message types outside the supported list above fall back to the
   [WhatsApp API](/api-reference/whatsapp/send-template-message).

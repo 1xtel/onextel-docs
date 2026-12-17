@@ -400,18 +400,17 @@ example `[onextel=131026]` — so the raw value is never lost.
 | `2003` | Invalid mobile number | `131021` |
 | `2004` | Invalid business number | `33`, `4021`, `131037`, `131045` |
 | `2005` | Authorization failure | `3`, `10`, `368`, `4022`, `131005`, `131031`, and any other `200`–`299` |
-| `2006` | User blocked business number | `4013`, `131050`, `900122` |
 | `2007` | Message body exceeds maximum length | `132005` |
 | `2009` | Message not delivered by operator | `130472`, `130497`, `131026` |
 | `2011` | Authentication failure | `0`, `190` |
-| `2015` | Throttled | `2`, `4`, `80007`, `130429`, `131016`, `131048`, `131056`, `131057`, `132069`, `134101`, `900117` |
+| `2015` | Throttled | `2`, `4`, `80007`, `130429`, `131016`, `131048`, `131056`, `131057`, `132069`, `134101`, `900115`, `900117`, `900121` |
 | `2019` | Invalid message format | `100`, `4019`, `131008`, `131009`, `131051`, `132007`, `135000` |
 | `2021` | Template missing | `4001`, `132001`, `134102` |
 | `2022` | Template parameter format mismatch | `4018`, `132000`, `132012`, `132018` |
 | `2023` | Template did not match | `131055`, `131063`, `132015`, `132016`, `132068`, `134100`, `900118`, `900119` |
-| `2024` | User not opted in for template | `131047` |
-| `2026` | Meta frequency cap | `131049`, `900115`, `900120`, `900121` |
-| `9988` | Other outcome | `1`, `4017`, `131000`, `131052`, `131053`, `900256`, and any code not listed |
+| `2024` | User not opted in, or opted out of marketing | `4013`, `131047`, `131050` |
+| `2026` | Meta frequency cap | `131049` |
+| `9988` | Other outcome | `1`, `4017`, `131000`, `131052`, `131053`, `900120`, `900122`, `900256`, and any code not listed |
 
 For what each Meta code means, see [WhatsApp error codes](/api-reference/whatsapp/error-codes).
 
@@ -444,7 +443,7 @@ WebEngage's RCS reports cover delivered, read and failed only.
 
 | WebEngage code | WebEngage meaning | OneXtel / operator codes |
 | --- | --- | --- |
-| `1000` | Insufficient credit balance | `4010` |
+| `1000` | Insufficient credit balance | Vi `402-A`; `4010` |
 | `1001` | Number is RCS disabled | Vi `404-A`; Jio `5` |
 | `1002` | Entity was not found | Vi `400-E`, `403-A`; Jio `4`, `25`, `30` |
 | `1003` | Template code with bot doesn't exist | Vi `400-D`; `4006` |
@@ -455,7 +454,6 @@ WebEngage's RCS reports cover delivered, read and failed only.
 | `2014` | Rate limit exceeded | Vi `400-C`, `429-A`; Jio `6`, `9`, `28`; `900120` |
 | `2015` | Rate limited — retry later | Vi `429-B`, `429-M01`; `900115`, `900121` |
 | `2017` | Invalid message format | Vi `400-F`, `400-G`; Jio `2`, `15`, `16`, `17`; `4002`–`4005`, `4018`, `4019` |
-| `2019` | Credit insufficient | Vi `402-A` |
 | `2021` | Mobile number invalid | Vi `400-H` |
 | `2023` | Template missing | Vi `400-B`; `4001`, `900118`, `900119` |
 | `2024` | Template parameter format mismatch | Vi `400-A`; `4007` |
@@ -473,7 +471,7 @@ unauthorised → `2005`; anything else → `9988`. For what each operator code m
 | Situation | WebEngage code | HTTP |
 | --- | --- | --- |
 | Accepted by OneXtel | `0` (`rcs_accepted`) | 200 |
-| No API key, or OneXtel rejected it | `2005` | 403 / 401 |
+| No API key, or OneXtel rejected it | `2005` | 401 |
 | Payload `version` is not `1.0` | `2010` | 400 |
 | Missing sender | `2022` | 413 |
 | Missing recipient, one India cannot dial, or OneXtel rejected it | `2021` | 200 |
@@ -502,7 +500,7 @@ and the matching HTTP status:
 | Missing sender ID | `2004` | 400 |
 | Recipient India cannot dial, or OneXtel rejected the number | `2003` | 400 |
 | Missing `metadata.messageId` — the delivery receipt could not be matched without it | `9988` | 200 |
-| OneXtel unreachable, throttled, or answering 5xx | `2015` | 200 |
+| OneXtel unreachable, throttled, or answering 5xx | `2015` | 429 |
 | Any other rejection | `9988` | 200 |
 
 **Delivery reports**
@@ -515,13 +513,13 @@ A delivered report is forwarded as `sms_sent` with code `0`; every failure is fo
 | WebEngage code | WebEngage meaning | India codes | International codes |
 | --- | --- | --- | --- |
 | `2000` | Insufficient credit balance | `982`, `987`, `900111`, `900116` | `900111`, `900116`, `900210` |
-| `2003` | Invalid mobile number | `108`, `115`, `142`, `143`, `972`, `900101` | `900101` |
+| `2003` | Invalid mobile number | `108`, `115`, `142`, `143`, `972`, `900101` | `001`, `009`, `033`, `900101` |
 | `2004` | Invalid sender ID | `107`, `131`, `141`, `971`, `975`, `977`, `989`, `900100`, `900104`, `900106`, `900119` | `900100`, `900104`, `900106`, `900119` |
 | `2005` | Authorization failure | `990`–`993`, `900120`–`900123` | `900120`–`900123` |
 | `2006` | Recipient on national DND list | `218`, `978`, `900107` | `900107` |
 | `2007` | Message body exceeds maximum length | `988`, `900118` | `900118` |
 | `2008` | Message expired before delivery | `114`, `136`, `985`, `995`, `900114`, `900125` | `900114`, `900125` |
-| `2009` | Not delivered by the mobile operator | `101`–`104`, `113`, `116`–`119`, `121`, `123`–`130`, `132`–`135`, `137`–`140` | `001`–`044` |
+| `2009` | Not delivered by the mobile operator | `101`–`104`, `113`, `116`–`119`, `121`, `123`–`130`, `132`–`135`, `137`–`140` | `002`–`044` other than `009` and `033` |
 | `2015` | Throttled by operator or route | `120`, `970`, `986`, `900088`, `900115` | `900088`, `900115` |
 | `2022` | Blocked by DLT scrubbing | `214`, `216`, `220`, `223` | — |
 | `2024` | Sender header blocked by DLT | `203`, `204`, `209`, `213`, `222`, `900126`, `900128` | `900126`, `900128` |
@@ -541,7 +539,8 @@ A delivered report is forwarded as `sms_sent` with code `0`; every failure is fo
 
 A code not in the table is classified by its description — DND, blacklist, DLT, balance,
 expiry, throttling or invalid number — and failing that by the report's delivery status:
-`UNDELIV` becomes `2009`, anything else `9988`.
+`UNDELIV` and `DELETED` become `2009`, `EXPIRED` becomes `2008`, and anything else `9988`. `ACCEPTD` and
+`ENROUTE` get code `0`.
 
 </Tab>
 </Tabs>
@@ -560,8 +559,10 @@ expiry, throttling or invalid number — and failing that by the report's delive
 <Tabs>
 <Tab title="WhatsApp" id="limits-whatsapp">
 
-- **Templates are duplicated, not synced.** A template created in WebEngage must manually
-  replicate one approved in OneXtel. If either copy is edited, they drift apart.
+- **WebEngage can't import templates.** A template in WebEngage must match one approved in
+  OneXtel, and if either copy is edited, they drift apart. To copy one across without retyping
+  it, list your approved templates through the connector: it returns each one in the fields
+  WebEngage asks for. See [Template sync](/plugins/connector-apis#template-sync).
 - **Personalization variables only.** The connector supports personalization variables and no
   other variable form.
 - **Variable ordering is assigned by the connector.** WebEngage does not send a variable index,

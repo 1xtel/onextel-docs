@@ -1,0 +1,4460 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OneXtel Salesforce connector",
+    "version": "1cb2a32",
+    "description": "Node/Express connector (repo 1xtel/salesforce) for Salesforce Marketing Cloud (SFMC) Journey Builder; it is not the Sales/Service Cloud managed package. Journey Builder calls its custom-activity endpoints with signed JWTs to send SMS and WhatsApp through OneXtel and to poll delivery status. OneXtel posts SMS/WhatsApp delivery reports and WhatsApp inbound messages to the connector, which writes them, along with every outbound send, to SFMC data extensions through the SFMC REST API."
+  },
+  "servers": [
+    {
+      "url": "https://{connectorHost}",
+      "description": "Connector base URL supplied by OneXtel during onboarding (`{connectorBaseUrl}` in the docs); no production host is published.",
+      "variables": {
+        "connectorHost": {
+          "default": "connector.example.com"
+        }
+      }
+    }
+  ],
+  "tags": [
+    {
+      "name": "WhatsApp",
+      "description": "Journey Builder WhatsApp send and delivery-check activities"
+    },
+    {
+      "name": "SMS",
+      "description": "Journey Builder SMS send and delivery-check activities"
+    },
+    {
+      "name": "Template sync",
+      "description": "On-demand OneXtel template listing for the activity configuration UI"
+    },
+    {
+      "name": "Platform events",
+      "description": "SFMC-side calls that are not channel-specific (sample activity, SFMC token)"
+    },
+    {
+      "name": "OneXtel delivery reports",
+      "description": "Routes OneXtel calls on the connector to deliver DLRs and inbound messages (not called by SFMC)"
+    },
+    {
+      "name": "Health",
+      "description": "Liveness probe"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Health check",
+        "tags": [
+          "Health"
+        ],
+        "description": "Liveness probe. Returns a fixed JSON body; does not check MongoDB or OneXtel.",
+        "responses": {
+          "200": {
+            "description": "Service is up",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "status": "ok health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/salesforce/sms/{mid}/config.json": {
+      "get": {
+        "operationId": "getSmsActivityConfig",
+        "summary": "Journey Builder config for \"Send SMS\"",
+        "tags": [
+          "SMS"
+        ],
+        "description": "Journey Builder custom-activity descriptor. SFMC fetches it from the activity endpoint URL registered in the installed package (`{connectorBaseUrl}/api/salesforce/sms/{mid}`). All URLs inside are built from the `HOST_URI` env var and point at `/modules/sms-activity/*`. The activity UI itself (`.../index.html`) is served by the SPA catch-all and is not listed here.",
+        "parameters": [
+          {
+            "name": "mid",
+            "in": "path",
+            "required": true,
+            "description": "Salesforce Marketing Cloud MID (business unit ID). Used to look up the stored SFMC and OneXtel credentials for this tenant.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{sfmcMid}}"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Activity descriptor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "workflowApiVersion": {
+                      "type": "string"
+                    },
+                    "metaData": {
+                      "type": "object"
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "lang": {
+                      "type": "object"
+                    },
+                    "arguments": {
+                      "type": "object"
+                    },
+                    "configurationArguments": {
+                      "type": "object"
+                    },
+                    "wizardSteps": {
+                      "type": "array"
+                    },
+                    "userInterfaces": {
+                      "type": "object"
+                    },
+                    "schema": {
+                      "type": "object"
+                    }
+                  }
+                },
+                "example": {
+                  "workflowApiVersion": "1.1",
+                  "metaData": {
+                    "icon": "https://{{connectorHost}}/images/message.png",
+                    "iconSmall": "https://{{connectorHost}}/images/message.png",
+                    "category": "message"
+                  },
+                  "type": "REST",
+                  "lang": {
+                    "en-US": {
+                      "name": "Send SMS",
+                      "description": "Send SMS via OnexTel",
+                      "step1Label": "Configure Activity"
+                    }
+                  },
+                  "arguments": {
+                    "execute": {
+                      "url": "https://{{connectorHost}}/modules/sms-activity/execute/{{sfmcMid}}",
+                      "verb": "POST",
+                      "inArguments": [],
+                      "outArguments": [],
+                      "timeout": 5000,
+                      "concurrentRequests": 10,
+                      "useJwt": true
+                    }
+                  },
+                  "configurationArguments": {
+                    "save": {
+                      "url": "https://{{connectorHost}}/modules/sms-activity/save",
+                      "verb": "POST"
+                    },
+                    "publish": {
+                      "url": "https://{{connectorHost}}/modules/sms-activity/publish",
+                      "verb": "POST"
+                    },
+                    "stop": {
+                      "url": "https://{{connectorHost}}/modules/sms-activity/stop",
+                      "verb": "POST"
+                    },
+                    "validate": {
+                      "url": "https://{{connectorHost}}/modules/sms-activity/validate/{{sfmcMid}}",
+                      "verb": "POST",
+                      "useJwt": true
+                    }
+                  },
+                  "wizardSteps": [
+                    {
+                      "label": "Personalize Message",
+                      "key": "step1"
+                    }
+                  ],
+                  "schema": {
+                    "arguments": {
+                      "execute": {
+                        "inArguments": [],
+                        "outArguments": [
+                          {
+                            "errorCode": {
+                              "dataType": "Text",
+                              "direction": "out",
+                              "access": "visible"
+                            },
+                            "status": {
+                              "dataType": "Text",
+                              "direction": "out",
+                              "access": "visible"
+                            },
+                            "messageId": {
+                              "dataType": "Text",
+                              "direction": "out",
+                              "access": "visible"
+                            },
+                            "channel": {
+                              "dataType": "Text",
+                              "direction": "out",
+                              "access": "visible"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/salesforce/whatsapp/{mid}/config.json": {
+      "get": {
+        "operationId": "getWhatsappActivityConfig",
+        "summary": "Journey Builder config for \"Send Whatsapp\"",
+        "tags": [
+          "WhatsApp"
+        ],
+        "description": "Journey Builder custom-activity descriptor. SFMC fetches it from the activity endpoint URL registered in the installed package (`{connectorBaseUrl}/api/salesforce/whatsapp/{mid}`). All URLs inside are built from the `HOST_URI` env var and point at `/modules/whatsapp-activity/*`. The activity UI itself (`.../index.html`) is served by the SPA catch-all and is not listed here.",
+        "parameters": [
+          {
+            "name": "mid",
+            "in": "path",
+            "required": true,
+            "description": "Salesforce Marketing Cloud MID (business unit ID). Used to look up the stored SFMC and OneXtel credentials for this tenant.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{sfmcMid}}"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Activity descriptor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "workflowApiVersion": {
+                      "type": "string"
+                    },
+                    "metaData": {
+                      "type": "object"
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "lang": {
+                      "type": "object"
+                    },
+                    "arguments": {
+                      "type": "object"
+                    },
+                    "configurationArguments": {
+                      "type": "object"
+                    },
+                    "wizardSteps": {
+                      "type": "array"
+                    },
+                    "userInterfaces": {
+                      "type": "object"
+                    },
+                    "schema": {
+                      "type": "object"
+                    }
+                  }
+                },
+                "example": {
+                  "workflowApiVersion": "1.1",
+                  "metaData": {
+                    "icon": "https://{{connectorHost}}/images/whatsapp.png",
+                    "iconSmall": "https://{{connectorHost}}/images/whatsapp.png",
+                    "category": "message"
+                  },
+                  "type": "REST",
+                  "lang": {
+                    "en-US": {
+                      "name": "Send Whatsapp",
+                      "description": "Send WhatsApp message via OnexTel",
+                      "step1Label": "Configure Activity"
+                    }
+                  },
+                  "arguments": {
+                    "execute": {
+                      "url": "https://{{connectorHost}}/modules/whatsapp-activity/execute/{{sfmcMid}}",
+                      "verb": "POST",
+                      "inArguments": [],
+                      "outArguments": [],
+                      "timeout": 5000,
+                      "concurrentRequests": 10,
+                      "useJwt": true
+                    }
+                  },
+                  "configurationArguments": {
+                    "save": {
+                      "url": "https://{{connectorHost}}/modules/whatsapp-activity/save",
+                      "verb": "POST"
+                    },
+                    "publish": {
+                      "url": "https://{{connectorHost}}/modules/whatsapp-activity/publish",
+                      "verb": "POST"
+                    },
+                    "stop": {
+                      "url": "https://{{connectorHost}}/modules/whatsapp-activity/stop",
+                      "verb": "POST"
+                    },
+                    "validate": {
+                      "url": "https://{{connectorHost}}/modules/whatsapp-activity/validate/{{sfmcMid}}",
+                      "verb": "POST",
+                      "useJwt": true
+                    }
+                  },
+                  "wizardSteps": [
+                    {
+                      "label": "Personalize Message",
+                      "key": "step1"
+                    }
+                  ],
+                  "schema": {
+                    "arguments": {
+                      "execute": {
+                        "inArguments": [],
+                        "outArguments": [
+                          {
+                            "errorCode": {
+                              "dataType": "Text",
+                              "direction": "out",
+                              "access": "visible"
+                            },
+                            "status": {
+                              "dataType": "Text",
+                              "direction": "out",
+                              "access": "visible"
+                            },
+                            "messageId": {
+                              "dataType": "Text",
+                              "direction": "out",
+                              "access": "visible"
+                            },
+                            "channel": {
+                              "dataType": "Text",
+                              "direction": "out",
+                              "access": "visible"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/salesforce/whatsapp/dlr/{mid}/config.json": {
+      "get": {
+        "operationId": "getWhatsappDlrActivityConfig",
+        "summary": "Journey Builder config for \"Whatsapp DLR Configuration\"",
+        "tags": [
+          "WhatsApp"
+        ],
+        "description": "Journey Builder custom-activity descriptor. SFMC fetches it from the activity endpoint URL registered in the installed package (`{connectorBaseUrl}/api/salesforce/whatsapp/dlr/{mid}`). All URLs inside are built from the `HOST_URI` env var and point at `/modules/whatsapp/dlr-activity/*`. The activity UI itself (`.../index.html`) is served by the SPA catch-all and is not listed here.",
+        "parameters": [
+          {
+            "name": "mid",
+            "in": "path",
+            "required": true,
+            "description": "Salesforce Marketing Cloud MID (business unit ID). Used to look up the stored SFMC and OneXtel credentials for this tenant.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{sfmcMid}}"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Activity descriptor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "workflowApiVersion": {
+                      "type": "string"
+                    },
+                    "metaData": {
+                      "type": "object"
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "lang": {
+                      "type": "object"
+                    },
+                    "arguments": {
+                      "type": "object"
+                    },
+                    "configurationArguments": {
+                      "type": "object"
+                    },
+                    "wizardSteps": {
+                      "type": "array"
+                    },
+                    "userInterfaces": {
+                      "type": "object"
+                    },
+                    "schema": {
+                      "type": "object"
+                    }
+                  }
+                },
+                "example": {
+                  "workflowApiVersion": "1.1",
+                  "metaData": {
+                    "icon": "https://{{connectorHost}}/images/home.png",
+                    "iconSmall": "https://{{connectorHost}}/images/home.png",
+                    "category": "message"
+                  },
+                  "type": "REST",
+                  "lang": {
+                    "en-US": {
+                      "name": "Whatsapp DLR Configuration",
+                      "description": "Configure DLR for WhatsApp messages",
+                      "step1Label": "Configure Activity"
+                    }
+                  },
+                  "arguments": {
+                    "execute": {
+                      "url": "https://{{connectorHost}}/modules/whatsapp/dlr-activity/execute/{{sfmcMid}}",
+                      "verb": "POST",
+                      "inArguments": [],
+                      "outArguments": [],
+                      "timeout": 5000,
+                      "concurrentRequests": 10,
+                      "useJwt": true
+                    }
+                  },
+                  "configurationArguments": {
+                    "save": {
+                      "url": "https://{{connectorHost}}/modules/whatsapp/dlr-activity/save",
+                      "verb": "POST"
+                    },
+                    "publish": {
+                      "url": "https://{{connectorHost}}/modules/whatsapp/dlr-activity/publish",
+                      "verb": "POST"
+                    },
+                    "stop": {
+                      "url": "https://{{connectorHost}}/modules/whatsapp/dlr-activity/stop",
+                      "verb": "POST"
+                    },
+                    "validate": {
+                      "url": "https://{{connectorHost}}/modules/whatsapp/dlr-activity/validate/{{sfmcMid}}",
+                      "verb": "POST",
+                      "useJwt": true
+                    }
+                  },
+                  "wizardSteps": [
+                    {
+                      "label": "Personalize Message",
+                      "key": "step1"
+                    }
+                  ],
+                  "schema": {
+                    "arguments": {
+                      "execute": {
+                        "inArguments": [],
+                        "outArguments": [
+                          {
+                            "errorCode": {
+                              "dataType": "Text",
+                              "direction": "out",
+                              "access": "visible"
+                            },
+                            "status": {
+                              "dataType": "Text",
+                              "direction": "out",
+                              "access": "visible"
+                            },
+                            "messageId": {
+                              "dataType": "Text",
+                              "direction": "out",
+                              "access": "visible"
+                            },
+                            "channel": {
+                              "dataType": "Text",
+                              "direction": "out",
+                              "access": "visible"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/salesforce/sms/dlr/{mid}/config.json": {
+      "get": {
+        "operationId": "getSmsDlrActivityConfig",
+        "summary": "Journey Builder config for \"SMS DLR Configuration\"",
+        "tags": [
+          "SMS"
+        ],
+        "description": "Journey Builder custom-activity descriptor. SFMC fetches it from the activity endpoint URL registered in the installed package (`{connectorBaseUrl}/api/salesforce/sms/dlr/{mid}`). All URLs inside are built from the `HOST_URI` env var and point at `/modules/sms/dlr-activity/*`. The activity UI itself (`.../index.html`) is served by the SPA catch-all and is not listed here.",
+        "parameters": [
+          {
+            "name": "mid",
+            "in": "path",
+            "required": true,
+            "description": "Salesforce Marketing Cloud MID (business unit ID). Used to look up the stored SFMC and OneXtel credentials for this tenant.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{sfmcMid}}"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Activity descriptor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "workflowApiVersion": {
+                      "type": "string"
+                    },
+                    "metaData": {
+                      "type": "object"
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "lang": {
+                      "type": "object"
+                    },
+                    "arguments": {
+                      "type": "object"
+                    },
+                    "configurationArguments": {
+                      "type": "object"
+                    },
+                    "wizardSteps": {
+                      "type": "array"
+                    },
+                    "userInterfaces": {
+                      "type": "object"
+                    },
+                    "schema": {
+                      "type": "object"
+                    }
+                  }
+                },
+                "example": {
+                  "workflowApiVersion": "1.1",
+                  "metaData": {
+                    "icon": "https://{{connectorHost}}/images/sms-dlr.png",
+                    "iconSmall": "https://{{connectorHost}}/images/sms-dlr.png",
+                    "category": "message"
+                  },
+                  "type": "REST",
+                  "lang": {
+                    "en-US": {
+                      "name": "SMS DLR Configuration",
+                      "description": "Configure DLR",
+                      "step1Label": "Configure Activity"
+                    }
+                  },
+                  "arguments": {
+                    "execute": {
+                      "url": "https://{{connectorHost}}/modules/sms/dlr-activity/execute/{{sfmcMid}}",
+                      "verb": "POST",
+                      "inArguments": [],
+                      "outArguments": [],
+                      "timeout": 5000,
+                      "concurrentRequests": 10,
+                      "useJwt": true
+                    }
+                  },
+                  "configurationArguments": {
+                    "save": {
+                      "url": "https://{{connectorHost}}/modules/sms/dlr-activity/save",
+                      "verb": "POST"
+                    },
+                    "publish": {
+                      "url": "https://{{connectorHost}}/modules/sms/dlr-activity/publish",
+                      "verb": "POST"
+                    },
+                    "stop": {
+                      "url": "https://{{connectorHost}}/modules/sms/dlr-activity/stop",
+                      "verb": "POST"
+                    },
+                    "validate": {
+                      "url": "https://{{connectorHost}}/modules/sms/dlr-activity/validate/{{sfmcMid}}",
+                      "verb": "POST",
+                      "useJwt": true
+                    }
+                  },
+                  "wizardSteps": [
+                    {
+                      "label": "Personalize Message",
+                      "key": "step1"
+                    }
+                  ],
+                  "schema": {
+                    "arguments": {
+                      "execute": {
+                        "inArguments": [],
+                        "outArguments": [
+                          {
+                            "errorCode": {
+                              "dataType": "Text",
+                              "direction": "out",
+                              "access": "visible"
+                            },
+                            "status": {
+                              "dataType": "Text",
+                              "direction": "out",
+                              "access": "visible"
+                            },
+                            "messageId": {
+                              "dataType": "Text",
+                              "direction": "out",
+                              "access": "visible"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/salesforce/out-arguments/{mid}/config.json": {
+      "get": {
+        "operationId": "getOutArgumentsActivityConfig",
+        "summary": "Journey Builder config for \"Receive Out Arguments\"",
+        "tags": [
+          "Platform events"
+        ],
+        "description": "Journey Builder custom-activity descriptor. SFMC fetches it from the activity endpoint URL registered in the installed package (`{connectorBaseUrl}/api/salesforce/out-arguments/{mid}`). All URLs inside are built from the `HOST_URI` env var and point at `/modules/out-arguments/*`. The activity UI itself (`.../index.html`) is served by the SPA catch-all and is not listed here.",
+        "parameters": [
+          {
+            "name": "mid",
+            "in": "path",
+            "required": true,
+            "description": "Salesforce Marketing Cloud MID (business unit ID). Used to look up the stored SFMC and OneXtel credentials for this tenant.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{sfmcMid}}"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Activity descriptor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "workflowApiVersion": {
+                      "type": "string"
+                    },
+                    "metaData": {
+                      "type": "object"
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "lang": {
+                      "type": "object"
+                    },
+                    "arguments": {
+                      "type": "object"
+                    },
+                    "configurationArguments": {
+                      "type": "object"
+                    },
+                    "wizardSteps": {
+                      "type": "array"
+                    },
+                    "userInterfaces": {
+                      "type": "object"
+                    },
+                    "schema": {
+                      "type": "object"
+                    }
+                  }
+                },
+                "example": {
+                  "workflowApiVersion": "1.1",
+                  "metaData": {
+                    "icon": "https://{{connectorHost}}/images/message.png",
+                    "iconSmall": "https://{{connectorHost}}/images/message.png",
+                    "category": "message"
+                  },
+                  "type": "REST",
+                  "lang": {
+                    "en-US": {
+                      "name": "Receive Out Arguments",
+                      "description": "Receive Out Arguments",
+                      "step1Label": "Configure Activity"
+                    }
+                  },
+                  "arguments": {
+                    "execute": {
+                      "url": "https://{{connectorHost}}/modules/out-arguments/execute",
+                      "verb": "POST",
+                      "inArguments": [],
+                      "outArguments": [],
+                      "timeout": 50000,
+                      "concurrentRequests": 10
+                    }
+                  },
+                  "configurationArguments": {
+                    "save": {
+                      "url": "https://{{connectorHost}}/modules/out-arguments/save",
+                      "verb": "POST"
+                    },
+                    "publish": {
+                      "url": "https://{{connectorHost}}/modules/out-arguments/publish",
+                      "verb": "POST"
+                    },
+                    "stop": {
+                      "url": "https://{{connectorHost}}/modules/out-arguments/stop",
+                      "verb": "POST"
+                    },
+                    "validate": {
+                      "url": "https://{{connectorHost}}/modules/out-arguments/validate/{{sfmcMid}}",
+                      "verb": "POST",
+                      "useJwt": true
+                    }
+                  },
+                  "wizardSteps": [
+                    {
+                      "label": "Personalize Message",
+                      "key": "step1"
+                    }
+                  ],
+                  "schema": {
+                    "arguments": {
+                      "execute": {
+                        "inArguments": [],
+                        "outArguments": [
+                          {
+                            "errorCode": {
+                              "dataType": "Text",
+                              "direction": "out",
+                              "access": "visible"
+                            },
+                            "status": {
+                              "dataType": "Text",
+                              "direction": "out",
+                              "access": "visible"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/onextel/sms/templates": {
+      "post": {
+        "operationId": "listSmsTemplates",
+        "summary": "List OneXtel SMS (DLT) templates",
+        "tags": [
+          "Template sync",
+          "SMS"
+        ],
+        "description": "Pull-based template listing used by the Send SMS activity UI. Calls `POST https://api.onex-aura.com/api/templates` with header `api-key: <apiKey>` and an empty JSON body `{}`, then returns OneXtel's HTTP status and body unchanged. There is no paging, date window or status filter, and the connector neither caches templates nor pushes them to SFMC. The UI stores the chosen item's `templateId`, `senderId` and `entityId` in the activity's `smsConfig.template`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "apiKey": {
+                    "type": "string",
+                    "description": "OneXtel SMS API key for the selected sender profile"
+                  }
+                },
+                "required": [
+                  "apiKey"
+                ]
+              },
+              "example": {
+                "apiKey": "{{onextelSmsApiKey}}"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OneXtel template list, passed through unchanged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": [
+                    "object",
+                    "array"
+                  ],
+                  "x-unverified": "Body is OneXtel's /api/templates response passed through; the connector does not define its shape."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "apiKey missing (OneXtel 400s are also passed through)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "apiKey is required"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Other OneXtel error status passed through with its body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": [
+                    "object",
+                    "array"
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Network or parse failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Failed to fetch templates"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/onextel/whatsapp/templates": {
+      "post": {
+        "operationId": "listWhatsappTemplates",
+        "summary": "List OneXtel WhatsApp templates",
+        "tags": [
+          "Template sync",
+          "WhatsApp"
+        ],
+        "description": "Pull-based template listing used by the Send WhatsApp activity UI. Forwards the request body unchanged to `POST https://api.onexaura.com/templates/fetch` with header `apiKey`, and always answers HTTP 200 with OneXtel's body, even when OneXtel returned an error status. The UI sends one page (`pageNo: 1`, `limit: 100`, `status: Approved`, the sender's `wabaId`, empty `createdDate`), so only the first 100 approved templates appear. No template types are skipped server-side; the UI filters only by name search. When building components the UI parameterises URL, COPY_CODE and QUICK_REPLY buttons only; other button types get no parameters. Carousel and LTO templates are handled by the UI. Nothing is pushed to SFMC.",
+        "parameters": [
+          {
+            "name": "apiKey",
+            "in": "header",
+            "required": true,
+            "description": "OneXtel WhatsApp API key (read as `req.headers.apikey`; header names are case-insensitive).",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{onextelWaApiKey}}"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "channel": {
+                    "type": "string"
+                  },
+                  "wabaId": {
+                    "type": "string"
+                  },
+                  "pageNo": {
+                    "type": "integer"
+                  },
+                  "limit": {
+                    "type": "integer"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "createdDate": {
+                    "type": "string"
+                  }
+                },
+                "description": "Forwarded verbatim to OneXtel. The connector does not read or validate any field; the properties listed are what the activity UI sends."
+              },
+              "example": {
+                "channel": "WhatsApp",
+                "wabaId": "{{wabaId}}",
+                "pageNo": 1,
+                "limit": 100,
+                "status": "Approved",
+                "createdDate": ""
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OneXtel /templates/fetch response passed through (also on OneXtel errors)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": [
+                    "object",
+                    "array"
+                  ],
+                  "x-unverified": "Shape owned by OneXtel /templates/fetch; not defined in connector code."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "apiKey header missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Missing apiKey header"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Network or parse failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Failed to fetch templates"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sms/delivery-reports": {
+      "post": {
+        "operationId": "receiveSmsDeliveryReport",
+        "summary": "Receive SMS delivery report",
+        "tags": [
+          "OneXtel delivery reports",
+          "SMS"
+        ],
+        "description": "Called by OneXtel, not by SFMC. Register this URL as the SMS DLR callback on the OneXtel account. Takes the MID from `CLIENTMSID`, gets an SFMC token for that MID, and upserts the DE row keyed by `MSGID` in `Onextel_SMS_Message_Reports_API` (webhook `smsDeliveryReportUpdate`). STATUS/ERRORCODE/ERRORDESP are written unmapped. No authentication, dedup or retry.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "CLIENTMSID": {
+                    "type": "string",
+                    "description": "Client message ID echoed by OneXtel. The connector sends the SFMC MID as `clientsmsid`, so this is treated as the MID"
+                  },
+                  "STATUS": {
+                    "type": "string",
+                    "description": "OneXtel DLR status, e.g. DELIVRD"
+                  },
+                  "MSGID": {
+                    "type": "string",
+                    "description": "OneXtel message ID; key of the DE row"
+                  },
+                  "ERRORCODE": {
+                    "type": "string",
+                    "description": "OneXtel error code"
+                  },
+                  "ERRORDESP": {
+                    "type": "string",
+                    "description": "OneXtel error description"
+                  }
+                },
+                "required": [
+                  "CLIENTMSID",
+                  "STATUS"
+                ],
+                "x-unverified": "Field names come from the handler; the exact OneXtel SMS DLR payload and content type (JSON or form) were not confirmed. Both JSON and urlencoded bodies are parsed."
+              },
+              "example": {
+                "CLIENTMSID": "{{sfmcMid}}",
+                "MSGID": "msg_123",
+                "STATUS": "DELIVRD",
+                "ERRORCODE": "000",
+                "ERRORDESP": "Delivered"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "CLIENTMSID": {
+                    "type": "string",
+                    "description": "Client message ID echoed by OneXtel. The connector sends the SFMC MID as `clientsmsid`, so this is treated as the MID"
+                  },
+                  "STATUS": {
+                    "type": "string",
+                    "description": "OneXtel DLR status, e.g. DELIVRD"
+                  },
+                  "MSGID": {
+                    "type": "string",
+                    "description": "OneXtel message ID; key of the DE row"
+                  },
+                  "ERRORCODE": {
+                    "type": "string",
+                    "description": "OneXtel error code"
+                  },
+                  "ERRORDESP": {
+                    "type": "string",
+                    "description": "OneXtel error description"
+                  }
+                },
+                "required": [
+                  "CLIENTMSID",
+                  "STATUS"
+                ],
+                "x-unverified": "Field names come from the handler; the exact OneXtel SMS DLR payload and content type (JSON or form) were not confirmed. Both JSON and urlencoded bodies are parsed."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Processed, or ignored when CLIENTMSID/STATUS is missing (`success:false`, `Invalid webhook payload`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "status": 200,
+                  "success": true,
+                  "message": "Delivery report updated"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "SFMC token or DE upsert failed (also unknown MID)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "integer"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "status": 500,
+                  "success": false,
+                  "message": "Failed to update delivery report"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/whatsapp/delivery-reports": {
+      "post": {
+        "operationId": "receiveWhatsappDeliveryReport",
+        "summary": "Receive WhatsApp delivery report",
+        "tags": [
+          "OneXtel delivery reports",
+          "WhatsApp"
+        ],
+        "description": "Called by OneXtel, not by SFMC. Meta-style status webhook. Takes the MID from top-level `custref1`, reads `entry[0].changes[0].value.statuses[0]`, and upserts the row keyed by the WhatsApp message ID in `Onextel_Whatsapp_Message_Reports_API` (webhook `whatsappDeliveryReportUpdate`). Always answers 200 so OneXtel does not retry; failures show as `success:false`. No authentication.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "custref1": {
+                    "type": "string",
+                    "description": "SFMC MID; the connector sets `custref1` to the MID on every WhatsApp send"
+                  },
+                  "entry": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "changes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "value": {
+                                "type": "object",
+                                "properties": {
+                                  "statuses": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "id": {
+                                          "type": "string",
+                                          "description": "WhatsApp message ID (DE key)"
+                                        },
+                                        "status": {
+                                          "type": "string",
+                                          "description": "sent | delivered | read | failed"
+                                        },
+                                        "errors": {
+                                          "type": "object",
+                                          "properties": {
+                                            "code": {
+                                              "type": [
+                                                "integer",
+                                                "string"
+                                              ]
+                                            },
+                                            "message": {
+                                              "type": "string"
+                                            },
+                                            "error_data": {
+                                              "type": "object",
+                                              "properties": {
+                                                "details": {
+                                                  "type": "string"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "description": "Read as an OBJECT (`errors.code`, `errors.error_data.details`).",
+                                          "x-unverified": "Meta sends `errors` as an array. With an array, or with no `errors` at all (normal sent/delivered/read statuses), `statusObj.errors.error_data.details` throws, the catch returns 200 `success:false`, and the DE row is not updated (sfmc-dlr.ts:181-183). Needs confirming against a live OneXtel WhatsApp DLR."
+                                        }
+                                      },
+                                      "required": [
+                                        "id",
+                                        "status"
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "custref1",
+                  "entry"
+                ]
+              },
+              "example": {
+                "custref1": "{{sfmcMid}}",
+                "entry": [
+                  {
+                    "changes": [
+                      {
+                        "value": {
+                          "statuses": [
+                            {
+                              "id": "wamid.cmp_123",
+                              "status": "failed",
+                              "errors": {
+                                "code": 131026,
+                                "message": "Message undeliverable",
+                                "error_data": {
+                                  "details": "Message undeliverable"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Processed, ignored (`Invalid webhook payload`), or failed (`Failed to update delivery report`); see `success`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "message": "Delivery report updated"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/whatsapp-inbound/{mid}": {
+      "post": {
+        "operationId": "receiveWhatsappInbound",
+        "summary": "Receive WhatsApp inbound message",
+        "tags": [
+          "OneXtel delivery reports",
+          "WhatsApp"
+        ],
+        "description": "Called by OneXtel, not by SFMC. Meta-style inbound message webhook; configure it as the inbound URL on the OneXtel WhatsApp account. Reads `entry[0].changes[0].value.messages[0]` and stores it as an `Inbound` row in `Onextel_Whatsapp_Message_Reports_API` (webhook `whatsappInboundMessage`). This is the path the setup page shows as the inbound URL. No authentication.",
+        "parameters": [
+          {
+            "name": "mid",
+            "in": "path",
+            "required": true,
+            "description": "Salesforce Marketing Cloud MID (business unit ID). Used to look up the stored SFMC and OneXtel credentials for this tenant.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{sfmcMid}}"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "entry": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "changes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "value": {
+                                "type": "object",
+                                "properties": {
+                                  "messaging_product": {
+                                    "type": "string"
+                                  },
+                                  "metadata": {
+                                    "type": "object",
+                                    "properties": {
+                                      "display_phone_number": {
+                                        "type": "string"
+                                      }
+                                    }
+                                  },
+                                  "messages": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "id": {
+                                          "type": "string"
+                                        },
+                                        "from": {
+                                          "type": "string"
+                                        },
+                                        "type": {
+                                          "type": "string",
+                                          "description": "text | image | video | audio | document | location | contacts | button | interactive | other"
+                                        }
+                                      },
+                                      "required": [
+                                        "id",
+                                        "type"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "messages"
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "entry"
+                ]
+              },
+              "example": {
+                "entry": [
+                  {
+                    "changes": [
+                      {
+                        "value": {
+                          "messaging_product": "whatsapp",
+                          "metadata": {
+                            "display_phone_number": "919XXXXXXXXX"
+                          },
+                          "messages": [
+                            {
+                              "id": "wamid.in_123",
+                              "from": "919XXXXXXXXX",
+                              "type": "text",
+                              "text": {
+                                "body": "Hi"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Stored",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "message": "Inbound message stored"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "No message in payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "success": false,
+                  "message": "No inbound message found"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "SFMC token or DE insert failed (also unknown MID)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "success": false,
+                  "message": "Failed to process inbound"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/salesforce/whatsapp/{mid}": {
+      "post": {
+        "operationId": "receiveWhatsappInboundAlias",
+        "summary": "Receive WhatsApp inbound message (alias)",
+        "tags": [
+          "OneXtel delivery reports",
+          "WhatsApp"
+        ],
+        "description": "Called by OneXtel, not by SFMC. Meta-style inbound message webhook; configure it as the inbound URL on the OneXtel WhatsApp account. Reads `entry[0].changes[0].value.messages[0]` and stores it as an `Inbound` row in `Onextel_Whatsapp_Message_Reports_API` (webhook `whatsappInboundMessage`). Same handler as `/api/whatsapp-inbound/{mid}`, mounted a second time under `/api/salesforce/whatsapp`. No authentication.",
+        "parameters": [
+          {
+            "name": "mid",
+            "in": "path",
+            "required": true,
+            "description": "Salesforce Marketing Cloud MID (business unit ID). Used to look up the stored SFMC and OneXtel credentials for this tenant.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{sfmcMid}}"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "entry": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "changes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "value": {
+                                "type": "object",
+                                "properties": {
+                                  "messaging_product": {
+                                    "type": "string"
+                                  },
+                                  "metadata": {
+                                    "type": "object",
+                                    "properties": {
+                                      "display_phone_number": {
+                                        "type": "string"
+                                      }
+                                    }
+                                  },
+                                  "messages": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "id": {
+                                          "type": "string"
+                                        },
+                                        "from": {
+                                          "type": "string"
+                                        },
+                                        "type": {
+                                          "type": "string",
+                                          "description": "text | image | video | audio | document | location | contacts | button | interactive | other"
+                                        }
+                                      },
+                                      "required": [
+                                        "id",
+                                        "type"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "messages"
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "entry"
+                ]
+              },
+              "example": {
+                "entry": [
+                  {
+                    "changes": [
+                      {
+                        "value": {
+                          "messaging_product": "whatsapp",
+                          "metadata": {
+                            "display_phone_number": "919XXXXXXXXX"
+                          },
+                          "messages": [
+                            {
+                              "id": "wamid.in_123",
+                              "from": "919XXXXXXXXX",
+                              "type": "text",
+                              "text": {
+                                "body": "Hi"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Stored",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "message": "Inbound message stored"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "No message in payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "success": false,
+                  "message": "No inbound message found"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "SFMC token or DE insert failed (also unknown MID)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "success": false,
+                  "message": "Failed to process inbound"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/modules/sms-activity/execute/{mid}": {
+      "post": {
+        "operationId": "executeSmsActivity",
+        "summary": "Send SMS (Journey Builder execute)",
+        "tags": [
+          "SMS"
+        ],
+        "description": "Called by Journey Builder for each contact. Verifies the JWT, substitutes `{#var#}` placeholders, and sends one SMS via `POST https://api.onex-aura.com/api/jsmslist` with body `{key, listsms:[{from, to, body, entityid, templateid, clientsmsid: <MID>, unicode: true}]}`. Then gets an SFMC token and inserts an `Outbound` row in `Onextel_SMS_Message_Reports_API` (webhook `smsOutboundRecord`). If that DE insert fails the request returns 500 even though the SMS was already sent. The response fields become the activity's outArguments (`status`, `messageId`, `errorCode`) for later decision splits. No retry or dedup.",
+        "parameters": [
+          {
+            "name": "mid",
+            "in": "path",
+            "required": true,
+            "description": "Salesforce Marketing Cloud MID (business unit ID). Used to look up the stored SFMC and OneXtel credentials for this tenant.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{sfmcMid}}"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Raw JWT string sent by Journey Builder with `Content-Type: application/jwt` (the activity config sets `useJwt: true`). The connector verifies it with HS256 using the `jwtSigningSecret` stored for `{mid}` and reads the decoded claims shown in `x-jwt-claims`.",
+          "content": {
+            "application/jwt": {
+              "schema": {
+                "type": "string",
+                "description": "Signed JWT"
+              },
+              "example": "{{sfmcJwt}}"
+            }
+          },
+          "x-jwt-claims": {
+            "type": "object",
+            "properties": {
+              "journeyId": {
+                "type": "string"
+              },
+              "inArguments": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "smsConfig": {
+                      "type": "object",
+                      "properties": {
+                        "journeyName": {
+                          "type": "string",
+                          "description": "Written to the DE; defaults to `Unknown Journey`"
+                        },
+                        "toNumber": {
+                          "type": "string",
+                          "description": "Recipient, usually a contact-attribute binding resolved by SFMC"
+                        },
+                        "sender": {
+                          "type": "object",
+                          "description": "Single-entry map `{ <senderName>: <OneXtel API key> }`. The connector uses the first key as the sender and its value as the OneXtel API key.",
+                          "additionalProperties": {
+                            "type": "string"
+                          },
+                          "minProperties": 1
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Template text; each `{#var#}` is replaced in order by the values of `prepopulateData.variables`"
+                        },
+                        "template": {
+                          "type": "object",
+                          "properties": {
+                            "senderId": {
+                              "type": "string",
+                              "description": "DLT header sent as `from`"
+                            },
+                            "entityId": {
+                              "type": "string",
+                              "description": "DLT entity ID"
+                            },
+                            "templateId": {
+                              "type": "string",
+                              "description": "DLT template ID"
+                            }
+                          }
+                        }
+                      },
+                      "required": [
+                        "toNumber",
+                        "sender",
+                        "message"
+                      ]
+                    },
+                    "prepopulateData": {
+                      "type": "object",
+                      "properties": {
+                        "mid": {
+                          "type": "string",
+                          "description": "SFMC MID, sent to OneXtel as `clientsmsid` and used for the DE insert"
+                        },
+                        "variables": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "smsConfig"
+                  ]
+                }
+              }
+            }
+          },
+          "x-jwt-claims-example": {
+            "journeyId": "jrn_123",
+            "inArguments": [
+              {
+                "smsConfig": {
+                  "journeyName": "Welcome journey",
+                  "toNumber": "919XXXXXXXXX",
+                  "sender": {
+                    "promo_sms": "{{onextelSmsApiKey}}"
+                  },
+                  "message": "Hi {#var#}, your order {#var#} is confirmed",
+                  "template": {
+                    "senderId": "ONEXTL",
+                    "entityId": "{{dltEntityId}}",
+                    "templateId": "{{dltTemplateId}}"
+                  }
+                },
+                "prepopulateData": {
+                  "mid": "{{sfmcMid}}",
+                  "variables": {
+                    "1": "Asha",
+                    "2": "cmp_123"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sent; values copied from OneXtel `smslist.sms[0]`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "messageId": {
+                      "type": "string"
+                    },
+                    "errorCode": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "status": "success",
+                  "messageId": "msg_123",
+                  "errorCode": "000"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Empty body (`Missing JWT`, text/plain), no inArguments (`Invalid payload`), or missing toNumber/sender/message (`Missing required fields`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Missing required fields"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Missing JWT"
+              }
+            }
+          },
+          "401": {
+            "description": "Stored MID has no jwtSigningSecret",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Invalid MID or secret not found"
+              }
+            }
+          },
+          "500": {
+            "description": "JWT invalid, unknown MID, OneXtel error, or DE insert failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "messageId": {
+                      "type": "string"
+                    },
+                    "errorCode": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "status": "Failed to send SMS",
+                  "messageId": "",
+                  "errorCode": "Unknown error"
+                }
+              }
+            }
+          }
+        },
+        "x-error-code-mapping": [
+          {
+            "channel": "SMS",
+            "onextel": [
+              "smslist.sms[0].status / code"
+            ],
+            "platformStatus": "status (passed through; `No reason provided` if empty)",
+            "platformCode": "code (passed through)",
+            "meaning": "Send result passed through unmapped"
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "any exception"
+            ],
+            "platformStatus": "Failed to send SMS",
+            "platformCode": "Unknown error",
+            "meaning": "Default on any failure (HTTP 500)"
+          }
+        ]
+      }
+    },
+    "/modules/sms-activity/save": {
+      "post": {
+        "operationId": "smsActivitySave",
+        "summary": "Activity save callback",
+        "tags": [
+          "SMS"
+        ],
+        "description": "Journey Builder lifecycle callback. No-op; returns the JSON string `\"save\"`.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acknowledged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "save"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/modules/sms-activity/publish": {
+      "post": {
+        "operationId": "smsActivityPublish",
+        "summary": "Activity publish callback",
+        "tags": [
+          "SMS"
+        ],
+        "description": "Journey Builder lifecycle callback. No-op.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acknowledged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/modules/sms-activity/stop": {
+      "post": {
+        "operationId": "smsActivityStop",
+        "summary": "Activity stop callback",
+        "tags": [
+          "SMS"
+        ],
+        "description": "Journey Builder lifecycle callback. No-op.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acknowledged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/modules/sms-activity/validate/{mid}": {
+      "post": {
+        "operationId": "smsActivityValidate",
+        "summary": "Activity validate callback",
+        "tags": [
+          "SMS"
+        ],
+        "description": "Journey Builder lifecycle callback. Verifies the Journey Builder JWT against the MID's `jwtSigningSecret`. An unknown MID throws inside the lookup and is reported as `Invalid JWT`.",
+        "parameters": [
+          {
+            "name": "mid",
+            "in": "path",
+            "required": true,
+            "description": "Salesforce Marketing Cloud MID (business unit ID). Used to look up the stored SFMC and OneXtel credentials for this tenant.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{sfmcMid}}"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Raw JWT string sent by Journey Builder with `Content-Type: application/jwt` (the activity config sets `useJwt: true`). The connector verifies it with HS256 using the `jwtSigningSecret` stored for `{mid}` and reads the decoded claims shown in `x-jwt-claims`.",
+          "content": {
+            "application/jwt": {
+              "schema": {
+                "type": "string",
+                "description": "Signed JWT"
+              },
+              "example": "{{sfmcJwt}}"
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JWT valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "example": {
+                  "success": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Empty body",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Missing JWT"
+              }
+            }
+          },
+          "401": {
+            "description": "Secret missing (`Invalid MID or secret not found`), unknown MID or bad signature (`Invalid JWT`)",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Invalid JWT"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/modules/whatsapp-activity/execute/{mid}": {
+      "post": {
+        "operationId": "executeWhatsappActivity",
+        "summary": "Send WhatsApp (Journey Builder execute)",
+        "tags": [
+          "WhatsApp"
+        ],
+        "description": "Called by Journey Builder for each contact. Verifies the JWT, builds one Meta-style message (media free-form, text free-form, or template with empty text parameters filled from `fallbacks`), sets `custref1` to the MID, and sends `POST https://api.onexaura.com/send_sms` with header `apikey` and body `{wa:[message]}` (30 s timeout). Then inserts an `Outbound` row in `Onextel_Whatsapp_Message_Reports_API` (webhook `whatsappOutboundRecord`). If the DE insert fails the request returns 400 `Failed` even though the message was sent. No RCS/SMS fallback, retry or dedup. Response fields become outArguments.",
+        "parameters": [
+          {
+            "name": "mid",
+            "in": "path",
+            "required": true,
+            "description": "Salesforce Marketing Cloud MID (business unit ID). Used to look up the stored SFMC and OneXtel credentials for this tenant.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{sfmcMid}}"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Raw JWT string sent by Journey Builder with `Content-Type: application/jwt` (the activity config sets `useJwt: true`). The connector verifies it with HS256 using the `jwtSigningSecret` stored for `{mid}` and reads the decoded claims shown in `x-jwt-claims`.",
+          "content": {
+            "application/jwt": {
+              "schema": {
+                "type": "string",
+                "description": "Signed JWT"
+              },
+              "example": "{{sfmcJwt}}"
+            }
+          },
+          "x-jwt-claims": {
+            "type": "object",
+            "properties": {
+              "journeyId": {
+                "type": "string"
+              },
+              "inArguments": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "waConfig": {
+                      "type": "object",
+                      "properties": {
+                        "journeyName": {
+                          "type": "string"
+                        },
+                        "mid": {
+                          "type": "string",
+                          "description": "SFMC MID, sent to OneXtel as `custref1`"
+                        },
+                        "sender": {
+                          "type": "object",
+                          "description": "Single-entry map `{ <senderName>: <OneXtel API key> }`. The connector uses the first key as the sender and its value as the OneXtel API key.",
+                          "additionalProperties": {
+                            "type": "string"
+                          },
+                          "minProperties": 1
+                        },
+                        "phoneField": {
+                          "type": "string",
+                          "description": "Recipient number (SFMC binding resolved at send time)"
+                        },
+                        "freeform": {
+                          "type": "object",
+                          "properties": {
+                            "waConfig": {
+                              "type": "object",
+                              "properties": {
+                                "messageBody": {
+                                  "type": "string"
+                                },
+                                "media": {
+                                  "type": "object",
+                                  "properties": {
+                                    "type": {
+                                      "type": "string",
+                                      "description": "image | video | document | audio"
+                                    },
+                                    "url": {
+                                      "type": "string"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "description": "Optional. Media (with messageBody as caption) wins over text; if neither is set the template branch is used."
+                        },
+                        "template": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "language": {
+                              "type": "string",
+                              "description": "Defaults to en_US"
+                            },
+                            "components": {
+                              "type": "array",
+                              "description": "Must be present (checked) but is NOT what gets sent"
+                            }
+                          },
+                          "required": [
+                            "components"
+                          ],
+                          "x-unverified": "Code checks `template.components` exists but sends the top-level `waConfig.components` (execute-controller.ts:208-231); looks unintended."
+                        },
+                        "components": {
+                          "type": "array",
+                          "items": {
+                            "type": "object"
+                          },
+                          "description": "Meta-format components (header/body/button/carousel) built by the UI; sent as `template.components`"
+                        },
+                        "fallbacks": {
+                          "type": "object",
+                          "properties": {
+                            "header": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "body": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "buttons": {
+                              "type": "object"
+                            },
+                            "carousel": {
+                              "type": "array"
+                            }
+                          },
+                          "description": "Positional values used when a text parameter resolves to empty"
+                        }
+                      },
+                      "required": [
+                        "mid",
+                        "sender",
+                        "phoneField"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "waConfig"
+                  ]
+                }
+              }
+            }
+          },
+          "x-jwt-claims-example": {
+            "journeyId": "jrn_123",
+            "inArguments": [
+              {
+                "waConfig": {
+                  "journeyName": "Welcome journey",
+                  "mid": "{{sfmcMid}}",
+                  "sender": {
+                    "919XXXXXXXXX": "{{onextelWaApiKey}}"
+                  },
+                  "phoneField": "919XXXXXXXXX",
+                  "freeform": {},
+                  "template": {
+                    "name": "order_update",
+                    "language": "en",
+                    "components": [
+                      {
+                        "type": "BODY",
+                        "text": "Hi {{1}}"
+                      }
+                    ]
+                  },
+                  "components": [
+                    {
+                      "type": "body",
+                      "parameters": [
+                        {
+                          "type": "text",
+                          "text": ""
+                        }
+                      ]
+                    }
+                  ],
+                  "fallbacks": {
+                    "header": [],
+                    "body": [
+                      "Customer"
+                    ],
+                    "buttons": {},
+                    "carousel": []
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sent; values from OneXtel response `[0]`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "messageId": {
+                      "type": "string"
+                    },
+                    "channel": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "errorCode": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "messageId": "wamid.cmp_123",
+                  "channel": "WhatsApp",
+                  "status": "success"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Empty body (text `Missing JWT`), no inArguments (`{\"error\":\"Invalid payload\"}`), no waConfig (`{\"success\":false,\"error\":\"waConfig not found\"}`), OneXtel error, or DE insert failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "messageId": {
+                      "type": "string"
+                    },
+                    "channel": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "errorCode": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "messageId": "",
+                  "status": "Failed",
+                  "errorCode": "",
+                  "channel": "WhatsApp"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Missing JWT"
+              }
+            }
+          },
+          "401": {
+            "description": "JWT invalid, unknown MID, or payload build error (missing sender/apikey/mid/recipient/template components); text `Invalid MID or secret not found` if the secret is empty",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "success": false,
+                  "error": "Invalid JWT or execution failed"
+                }
+              }
+            }
+          }
+        },
+        "x-unverified": "Code reads the OneXtel /send_sms response as an array (`response.data[0].messageId/status`); not confirmed against the live API.",
+        "x-error-code-mapping": [
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "[0].status"
+            ],
+            "platformStatus": "status (passed through; `Failed` if empty)",
+            "platformCode": "(not set)",
+            "meaning": "Send result passed through"
+          },
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "HTTP error"
+            ],
+            "platformStatus": "Failed",
+            "platformCode": "response.data.errorCode (passed through) or \"\"",
+            "meaning": "OneXtel rejected the send, or DE insert failed (HTTP 400)"
+          }
+        ]
+      }
+    },
+    "/modules/whatsapp-activity/save": {
+      "post": {
+        "operationId": "whatsappActivitySave",
+        "summary": "Activity save callback",
+        "tags": [
+          "WhatsApp"
+        ],
+        "description": "Journey Builder lifecycle callback. No-op; returns the JSON string `\"save\"`.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acknowledged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "save"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/modules/whatsapp-activity/publish": {
+      "post": {
+        "operationId": "whatsappActivityPublish",
+        "summary": "Activity publish callback",
+        "tags": [
+          "WhatsApp"
+        ],
+        "description": "Journey Builder lifecycle callback. No-op.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acknowledged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/modules/whatsapp-activity/stop": {
+      "post": {
+        "operationId": "whatsappActivityStop",
+        "summary": "Activity stop callback",
+        "tags": [
+          "WhatsApp"
+        ],
+        "description": "Journey Builder lifecycle callback. No-op.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acknowledged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/modules/whatsapp-activity/validate/{mid}": {
+      "post": {
+        "operationId": "whatsappActivityValidate",
+        "summary": "Activity validate callback",
+        "tags": [
+          "WhatsApp"
+        ],
+        "description": "Journey Builder lifecycle callback. Verifies the Journey Builder JWT against the MID's `jwtSigningSecret`. An unknown MID throws inside the lookup and is reported as `Invalid JWT`.",
+        "parameters": [
+          {
+            "name": "mid",
+            "in": "path",
+            "required": true,
+            "description": "Salesforce Marketing Cloud MID (business unit ID). Used to look up the stored SFMC and OneXtel credentials for this tenant.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{sfmcMid}}"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Raw JWT string sent by Journey Builder with `Content-Type: application/jwt` (the activity config sets `useJwt: true`). The connector verifies it with HS256 using the `jwtSigningSecret` stored for `{mid}` and reads the decoded claims shown in `x-jwt-claims`.",
+          "content": {
+            "application/jwt": {
+              "schema": {
+                "type": "string",
+                "description": "Signed JWT"
+              },
+              "example": "{{sfmcJwt}}"
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JWT valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "example": {
+                  "success": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Empty body",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Missing JWT"
+              }
+            }
+          },
+          "401": {
+            "description": "Secret missing (`Invalid MID or secret not found`), unknown MID or bad signature (`Invalid JWT`)",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Invalid JWT"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/modules/sms/dlr-activity/execute/{mid}": {
+      "post": {
+        "operationId": "executeSmsDlrCheck",
+        "summary": "Check SMS delivery (Journey Builder execute)",
+        "tags": [
+          "SMS"
+        ],
+        "description": "Journey Builder activity placed after a Send SMS activity (with a wait of two minutes or more). Polls `GET https://api.onex-aura.com/api/report?key=<apiKey>&uid=<messageId>` (10 s timeout) and maps the result to `success`/`failed` for a decision split. Almost every outcome returns HTTP 200.\n\n| OneXtel status / code | SFMC status | SFMC code | Meaning |\n| --- | --- | --- | --- |\n| DELIVRD | success | (not set) | `response[0].description` before the first `#` equals DELIVRD |\n| any other description prefix (e.g. UNDELIV, EXPIRED, REJECTD) | failed | (not set) | Anything other than DELIVRD is reported as failed; the OneXtel code is not returned |\n| no response[0].description | failed | (not set) | Report not found yet (default) |\n| HTTP error / exception | failed | error message text | `errorCode` = upstream `message`, exception message, or `DLR API Error`; `messageId` is emptied |\n",
+        "parameters": [
+          {
+            "name": "mid",
+            "in": "path",
+            "required": true,
+            "description": "Salesforce Marketing Cloud MID (business unit ID). Used to look up the stored SFMC and OneXtel credentials for this tenant.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{sfmcMid}}"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Raw JWT string sent by Journey Builder with `Content-Type: application/jwt` (the activity config sets `useJwt: true`). The connector verifies it with HS256 using the `jwtSigningSecret` stored for `{mid}` and reads the decoded claims shown in `x-jwt-claims`.",
+          "content": {
+            "application/jwt": {
+              "schema": {
+                "type": "string",
+                "description": "Signed JWT"
+              },
+              "example": "{{sfmcJwt}}"
+            }
+          },
+          "x-jwt-claims": {
+            "type": "object",
+            "properties": {
+              "inArguments": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "messageId": {
+                      "type": "string",
+                      "description": "Usually `{{Interaction.<sendActivityKey>.messageId}}`"
+                    },
+                    "smsConfig": {
+                      "type": "object",
+                      "properties": {
+                        "sender": {
+                          "type": "object",
+                          "description": "Single-entry map `{ <senderName>: <OneXtel API key> }`. The connector uses the first key as the sender and its value as the OneXtel API key.",
+                          "additionalProperties": {
+                            "type": "string"
+                          },
+                          "minProperties": 1
+                        },
+                        "mid": {
+                          "type": "string"
+                        },
+                        "activityKey": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "sender"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "smsConfig"
+                  ]
+                }
+              }
+            }
+          },
+          "x-jwt-claims-example": {
+            "inArguments": [
+              {
+                "messageId": "msg_123",
+                "smsConfig": {
+                  "sender": {
+                    "promo_sms": "{{onextelSmsApiKey}}"
+                  },
+                  "mid": "{{sfmcMid}}",
+                  "activityKey": "SMS-1"
+                }
+              }
+            ]
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Delivery result (including errors)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "errorCode": {
+                      "type": "string"
+                    },
+                    "messageId": {
+                      "type": "string"
+                    },
+                    "channel": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "status": "success",
+                  "messageId": "msg_123",
+                  "channel": "sms"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Empty body or missing smsConfig",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "errorCode": {
+                      "type": "string"
+                    },
+                    "messageId": {
+                      "type": "string"
+                    },
+                    "channel": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "status": "failed",
+                  "errorCode": "Missing smsConfig",
+                  "messageId": "",
+                  "channel": "sms"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Missing JWT"
+              }
+            }
+          },
+          "401": {
+            "description": "Stored MID has no jwtSigningSecret",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Invalid MID or secret not found"
+              }
+            }
+          }
+        },
+        "x-error-code-mapping": [
+          {
+            "channel": "SMS",
+            "onextel": [
+              "DELIVRD"
+            ],
+            "platformStatus": "success",
+            "platformCode": "(not set)",
+            "meaning": "`response[0].description` before the first `#` equals DELIVRD"
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "any other description prefix (e.g. UNDELIV, EXPIRED, REJECTD)"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "(not set)",
+            "meaning": "Anything other than DELIVRD is reported as failed; the OneXtel code is not returned"
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "no response[0].description"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "(not set)",
+            "meaning": "Report not found yet (default)"
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "HTTP error / exception"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "error message text",
+            "meaning": "`errorCode` = upstream `message`, exception message, or `DLR API Error`; `messageId` is emptied"
+          }
+        ]
+      }
+    },
+    "/modules/sms/dlr-activity/save": {
+      "post": {
+        "operationId": "smsDlrActivitySave",
+        "summary": "Activity save callback",
+        "tags": [
+          "SMS"
+        ],
+        "description": "Journey Builder lifecycle callback. No-op; returns the JSON string `\"save\"`.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acknowledged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "save"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/modules/sms/dlr-activity/publish": {
+      "post": {
+        "operationId": "smsDlrActivityPublish",
+        "summary": "Activity publish callback",
+        "tags": [
+          "SMS"
+        ],
+        "description": "Journey Builder lifecycle callback. No-op.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acknowledged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/modules/sms/dlr-activity/stop": {
+      "post": {
+        "operationId": "smsDlrActivityStop",
+        "summary": "Activity stop callback",
+        "tags": [
+          "SMS"
+        ],
+        "description": "Journey Builder lifecycle callback. No-op.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acknowledged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/modules/sms/dlr-activity/validate/{mid}": {
+      "post": {
+        "operationId": "smsDlrActivityValidate",
+        "summary": "Activity validate callback",
+        "tags": [
+          "SMS"
+        ],
+        "description": "Journey Builder lifecycle callback. Verifies the Journey Builder JWT against the MID's `jwtSigningSecret`. An unknown MID throws inside the lookup and is reported as `Invalid JWT`.",
+        "parameters": [
+          {
+            "name": "mid",
+            "in": "path",
+            "required": true,
+            "description": "Salesforce Marketing Cloud MID (business unit ID). Used to look up the stored SFMC and OneXtel credentials for this tenant.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{sfmcMid}}"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Raw JWT string sent by Journey Builder with `Content-Type: application/jwt` (the activity config sets `useJwt: true`). The connector verifies it with HS256 using the `jwtSigningSecret` stored for `{mid}` and reads the decoded claims shown in `x-jwt-claims`.",
+          "content": {
+            "application/jwt": {
+              "schema": {
+                "type": "string",
+                "description": "Signed JWT"
+              },
+              "example": "{{sfmcJwt}}"
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JWT valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "example": {
+                  "success": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Empty body",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Missing JWT"
+              }
+            }
+          },
+          "401": {
+            "description": "Secret missing (`Invalid MID or secret not found`), unknown MID or bad signature (`Invalid JWT`)",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Invalid JWT"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/modules/whatsapp/dlr-activity/execute/{mid}": {
+      "post": {
+        "operationId": "executeWhatsappDlrCheck",
+        "summary": "Check WhatsApp delivery (Journey Builder execute)",
+        "tags": [
+          "WhatsApp"
+        ],
+        "description": "Journey Builder activity placed after a Send WhatsApp activity. Polls `POST https://api.onexaura.com/status` with header `apikey` and body `{taId: 10, tucId: 2002, channel: \"whatsapp\", messageId: [<id>], pageNo: 0, limit: 100}` (10 s timeout). `taId`/`tucId` are hard-coded. Almost every outcome returns HTTP 200.\n\n| OneXtel status / code | SFMC status | SFMC code | Meaning |\n| --- | --- | --- | --- |\n| data[0].failedErrorCode present | failed | failedErrorCode (passed through) | Message failed; Meta/OneXtel code passed through unmapped |\n| data[0].status (no failedErrorCode) | data[0].status (passed through, e.g. sent, delivered, read) | \"\" | Status passed through unmapped |\n| no data[0] | unknown | \"\" | Default when OneXtel returns no record |\n| HTTP error / exception | failed | error message text | `errorCode` = upstream `message`, exception message, or `DLR API Error`; `messageId` is emptied |\n",
+        "x-unverified": "Hard-coded taId 10 / tucId 2002 in wa-dlr-check.ts:13-14; unclear whether OneXtel ignores them for other tenants.",
+        "parameters": [
+          {
+            "name": "mid",
+            "in": "path",
+            "required": true,
+            "description": "Salesforce Marketing Cloud MID (business unit ID). Used to look up the stored SFMC and OneXtel credentials for this tenant.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{sfmcMid}}"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Raw JWT string sent by Journey Builder with `Content-Type: application/jwt` (the activity config sets `useJwt: true`). The connector verifies it with HS256 using the `jwtSigningSecret` stored for `{mid}` and reads the decoded claims shown in `x-jwt-claims`.",
+          "content": {
+            "application/jwt": {
+              "schema": {
+                "type": "string",
+                "description": "Signed JWT"
+              },
+              "example": "{{sfmcJwt}}"
+            }
+          },
+          "x-jwt-claims": {
+            "type": "object",
+            "properties": {
+              "inArguments": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "messageId": {
+                      "type": "string",
+                      "description": "Usually `{{Interaction.<sendActivityKey>.messageId}}`"
+                    },
+                    "waConfig": {
+                      "type": "object",
+                      "properties": {
+                        "sender": {
+                          "type": "object",
+                          "description": "Single-entry map `{ <senderName>: <OneXtel API key> }`. The connector uses the first key as the sender and its value as the OneXtel API key.",
+                          "additionalProperties": {
+                            "type": "string"
+                          },
+                          "minProperties": 1
+                        },
+                        "mid": {
+                          "type": "string"
+                        },
+                        "activityKey": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "sender"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "waConfig"
+                  ]
+                }
+              }
+            }
+          },
+          "x-jwt-claims-example": {
+            "inArguments": [
+              {
+                "messageId": "wamid.cmp_123",
+                "waConfig": {
+                  "sender": {
+                    "919XXXXXXXXX": "{{onextelWaApiKey}}"
+                  },
+                  "mid": "{{sfmcMid}}",
+                  "activityKey": "WA-1"
+                }
+              }
+            ]
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Delivery result (including errors)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "errorCode": {
+                      "type": "string"
+                    },
+                    "messageId": {
+                      "type": "string"
+                    },
+                    "channel": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "status": "failed",
+                  "errorCode": "131026",
+                  "messageId": "wamid.cmp_123",
+                  "channel": "whatsapp"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Empty body or missing waConfig",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "errorCode": {
+                      "type": "string"
+                    },
+                    "messageId": {
+                      "type": "string"
+                    },
+                    "channel": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "status": "failed",
+                  "errorCode": "Missing waConfig",
+                  "messageId": "",
+                  "channel": "whatsapp"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Missing JWT"
+              }
+            }
+          },
+          "401": {
+            "description": "Stored MID has no jwtSigningSecret",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Invalid MID or secret not found"
+              }
+            }
+          }
+        },
+        "x-error-code-mapping": [
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "data[0].failedErrorCode present"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "failedErrorCode (passed through)",
+            "meaning": "Message failed; Meta/OneXtel code passed through unmapped"
+          },
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "data[0].status (no failedErrorCode)"
+            ],
+            "platformStatus": "data[0].status (passed through, e.g. sent, delivered, read)",
+            "platformCode": "\"\"",
+            "meaning": "Status passed through unmapped"
+          },
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "no data[0]"
+            ],
+            "platformStatus": "unknown",
+            "platformCode": "\"\"",
+            "meaning": "Default when OneXtel returns no record"
+          },
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "HTTP error / exception"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "error message text",
+            "meaning": "`errorCode` = upstream `message`, exception message, or `DLR API Error`; `messageId` is emptied"
+          }
+        ]
+      }
+    },
+    "/modules/whatsapp/dlr-activity/save": {
+      "post": {
+        "operationId": "whatsappDlrActivitySave",
+        "summary": "Activity save callback",
+        "tags": [
+          "WhatsApp"
+        ],
+        "description": "Journey Builder lifecycle callback. No-op; returns the JSON string `\"save\"`.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acknowledged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "save"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/modules/whatsapp/dlr-activity/publish": {
+      "post": {
+        "operationId": "whatsappDlrActivityPublish",
+        "summary": "Activity publish callback",
+        "tags": [
+          "WhatsApp"
+        ],
+        "description": "Journey Builder lifecycle callback. No-op.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acknowledged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/modules/whatsapp/dlr-activity/stop": {
+      "post": {
+        "operationId": "whatsappDlrActivityStop",
+        "summary": "Activity stop callback",
+        "tags": [
+          "WhatsApp"
+        ],
+        "description": "Journey Builder lifecycle callback. No-op.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acknowledged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/modules/whatsapp/dlr-activity/validate/{mid}": {
+      "post": {
+        "operationId": "whatsappDlrActivityValidate",
+        "summary": "Activity validate callback",
+        "tags": [
+          "WhatsApp"
+        ],
+        "description": "Journey Builder lifecycle callback. Verifies the Journey Builder JWT against the MID's `jwtSigningSecret`. An unknown MID throws inside the lookup and is reported as `Invalid JWT`.",
+        "parameters": [
+          {
+            "name": "mid",
+            "in": "path",
+            "required": true,
+            "description": "Salesforce Marketing Cloud MID (business unit ID). Used to look up the stored SFMC and OneXtel credentials for this tenant.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{sfmcMid}}"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Raw JWT string sent by Journey Builder with `Content-Type: application/jwt` (the activity config sets `useJwt: true`). The connector verifies it with HS256 using the `jwtSigningSecret` stored for `{mid}` and reads the decoded claims shown in `x-jwt-claims`.",
+          "content": {
+            "application/jwt": {
+              "schema": {
+                "type": "string",
+                "description": "Signed JWT"
+              },
+              "example": "{{sfmcJwt}}"
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JWT valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "example": {
+                  "success": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Empty body",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Missing JWT"
+              }
+            }
+          },
+          "401": {
+            "description": "Secret missing (`Invalid MID or secret not found`), unknown MID or bad signature (`Invalid JWT`)",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Invalid JWT"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/modules/out-arguments/execute": {
+      "post": {
+        "operationId": "executeOutArgumentsActivity",
+        "summary": "Sample out-arguments activity (execute)",
+        "tags": [
+          "Platform events"
+        ],
+        "description": "Sample/demo Journey Builder activity. Not JWT-protected (its config.json does not set `useJwt` on execute). Echoes the selected activity key into a fixed response; calls nothing.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "inArguments": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "activityKey": {
+                          "type": "string"
+                        },
+                        "prevMessageID": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "inArguments": [
+                  {
+                    "activityKey": "SMS-1",
+                    "prevMessageID": "msg_123"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Fixed sample values",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "errorCode": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "errorCode": "sample error code",
+                  "status": "SMS-1 status value"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/modules/out-arguments/save": {
+      "post": {
+        "operationId": "outArgumentsActivitySave",
+        "summary": "Activity save callback",
+        "tags": [
+          "Platform events"
+        ],
+        "description": "Journey Builder lifecycle callback. No-op; returns the JSON string `\"save\"`.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acknowledged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "save"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/modules/out-arguments/publish": {
+      "post": {
+        "operationId": "outArgumentsActivityPublish",
+        "summary": "Activity publish callback",
+        "tags": [
+          "Platform events"
+        ],
+        "description": "Journey Builder lifecycle callback. No-op.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acknowledged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/modules/out-arguments/stop": {
+      "post": {
+        "operationId": "outArgumentsActivityStop",
+        "summary": "Activity stop callback",
+        "tags": [
+          "Platform events"
+        ],
+        "description": "Journey Builder lifecycle callback. No-op.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acknowledged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/modules/out-arguments/validate/{mid}": {
+      "post": {
+        "operationId": "outArgumentsActivityValidate",
+        "summary": "Activity validate callback",
+        "tags": [
+          "Platform events"
+        ],
+        "description": "Journey Builder lifecycle callback. Verifies the Journey Builder JWT against the MID's `jwtSigningSecret`. An unknown MID throws inside the lookup and is reported as `Invalid JWT`.",
+        "parameters": [
+          {
+            "name": "mid",
+            "in": "path",
+            "required": true,
+            "description": "Salesforce Marketing Cloud MID (business unit ID). Used to look up the stored SFMC and OneXtel credentials for this tenant.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{sfmcMid}}"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Raw JWT string sent by Journey Builder with `Content-Type: application/jwt` (the activity config sets `useJwt: true`). The connector verifies it with HS256 using the `jwtSigningSecret` stored for `{mid}` and reads the decoded claims shown in `x-jwt-claims`.",
+          "content": {
+            "application/jwt": {
+              "schema": {
+                "type": "string",
+                "description": "Signed JWT"
+              },
+              "example": "{{sfmcJwt}}"
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JWT valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "example": {
+                  "success": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Empty body",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Missing JWT"
+              }
+            }
+          },
+          "401": {
+            "description": "Secret missing (`Invalid MID or secret not found`), unknown MID or bad signature (`Invalid JWT`)",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Invalid JWT"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {
+    "sfmcAccessToken": {
+      "post": {
+        "operationId": "sfmcGetAccessToken",
+        "summary": "Get SFMC access token",
+        "tags": [
+          "Platform events"
+        ],
+        "description": "Destination: `{authBaseUri}/v2/token` from the tenant's stored credentials. Client-credentials grant made before every data-extension write (no token caching). Not a status webhook, so no code mapping.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "grant_type": {
+                    "type": "string"
+                  },
+                  "client_id": {
+                    "type": "string"
+                  },
+                  "client_secret": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "grant_type",
+                  "client_id",
+                  "client_secret"
+                ]
+              },
+              "example": {
+                "grant_type": "client_credentials",
+                "client_id": "{{sfmcClientId}}",
+                "client_secret": "{{sfmcClientSecret}}"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Token issued (only `access_token` is read)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "access_token": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "access_token": "{{sfmcAccessToken}}"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Bad credentials; the calling request fails"
+          }
+        }
+      }
+    },
+    "smsOutboundRecord": {
+      "post": {
+        "operationId": "sfmcInsertSmsOutbound",
+        "summary": "Write SMS send record to SFMC",
+        "tags": [
+          "SMS"
+        ],
+        "description": "Destination: `{restBaseUri}hub/v1/dataevents/key:Onextel_SMS_Message_Reports_API/rowset` (header `Authorization: Bearer`). Called after each OneXtel SMS send.\n\n| OneXtel status / code | SFMC status | SFMC code | Meaning |\n| --- | --- | --- | --- |\n| smslist.sms[0].status (any) | same value in `status` column | (not written) | Send status passed through unmapped |\n",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "description": "`Bearer <access_token>` from webhook `sfmcAccessToken`. A new token is fetched for every write; none is cached.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer {{sfmcAccessToken}}"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "keys": {
+                      "type": "object",
+                      "properties": {
+                        "message_id": {
+                          "type": "string",
+                          "description": "OneXtel smslist.sms[0].messageid"
+                        }
+                      },
+                      "required": [
+                        "message_id"
+                      ]
+                    },
+                    "values": {
+                      "type": "object",
+                      "properties": {
+                        "journey_id": {
+                          "type": "string"
+                        },
+                        "journey_name": {
+                          "type": "string"
+                        },
+                        "sms_sender": {
+                          "type": "string",
+                          "description": "Sender profile name"
+                        },
+                        "to_number": {
+                          "type": "string"
+                        },
+                        "message_body": {
+                          "type": "string",
+                          "description": "Final text after {#var#} substitution"
+                        },
+                        "status": {
+                          "type": "string",
+                          "description": "OneXtel send status, unmapped"
+                        },
+                        "channel": {
+                          "type": "string",
+                          "description": "Always `SMS`"
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "keys",
+                    "values"
+                  ]
+                }
+              },
+              "example": [
+                {
+                  "keys": {
+                    "message_id": "msg_123"
+                  },
+                  "values": {
+                    "journey_id": "jrn_123",
+                    "journey_name": "Welcome journey",
+                    "sms_sender": "promo_sms",
+                    "to_number": "919XXXXXXXXX",
+                    "message_body": "Hi Asha, your order cmp_123 is confirmed",
+                    "status": "success",
+                    "channel": "SMS",
+                    "created_at": "2026-12-17T10:00:00.000Z"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "SFMC accepted the rowset",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": [
+                    "array",
+                    "object"
+                  ]
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "SFMC rejected the rowset; the connector logs it and fails the calling request"
+          }
+        },
+        "x-error-code-mapping": [
+          {
+            "channel": "SMS",
+            "onextel": [
+              "smslist.sms[0].status (any)"
+            ],
+            "platformStatus": "same value in `status` column",
+            "platformCode": "(not written)",
+            "meaning": "Send status passed through unmapped"
+          }
+        ]
+      }
+    },
+    "whatsappOutboundRecord": {
+      "post": {
+        "operationId": "sfmcInsertWhatsappOutbound",
+        "summary": "Write WhatsApp send record to SFMC",
+        "tags": [
+          "WhatsApp"
+        ],
+        "description": "Destination: `{restBaseUri}hub/v1/dataevents/key:Onextel_Whatsapp_Message_Reports_API/rowset` (header `Authorization: Bearer`). Called after each OneXtel WhatsApp send. The DE key is chosen from `values.channel` (`whatsapp`/`WhatsApp`).\n\n| OneXtel status / code | SFMC status | SFMC code | Meaning |\n| --- | --- | --- | --- |\n| response[0].status (any) | same value in `status` column | (not written) | Send status passed through unmapped |\n",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "description": "`Bearer <access_token>` from webhook `sfmcAccessToken`. A new token is fetched for every write; none is cached.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer {{sfmcAccessToken}}"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "keys": {
+                      "type": "object",
+                      "properties": {
+                        "message_id": {
+                          "type": "string",
+                          "description": "OneXtel response[0].messageId"
+                        }
+                      },
+                      "required": [
+                        "message_id"
+                      ]
+                    },
+                    "values": {
+                      "type": "object",
+                      "properties": {
+                        "journey_id": {
+                          "type": "string"
+                        },
+                        "journey_name": {
+                          "type": "string"
+                        },
+                        "from_number": {
+                          "type": "string"
+                        },
+                        "to_number": {
+                          "type": "string"
+                        },
+                        "message_type": {
+                          "type": "string",
+                          "description": "Always `Outbound`"
+                        },
+                        "message_body": {
+                          "type": "string",
+                          "description": "JSON string of the template object (absent for free-form)"
+                        },
+                        "status": {
+                          "type": "string",
+                          "description": "OneXtel response[0].status, unmapped"
+                        },
+                        "channel": {
+                          "type": "string",
+                          "description": "`whatsapp`"
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "keys",
+                    "values"
+                  ]
+                }
+              },
+              "example": [
+                {
+                  "keys": {
+                    "message_id": "wamid.cmp_123"
+                  },
+                  "values": {
+                    "journey_id": "jrn_123",
+                    "journey_name": "Welcome journey",
+                    "from_number": "919XXXXXXXXX",
+                    "to_number": "919XXXXXXXXX",
+                    "message_type": "Outbound",
+                    "message_body": "{\"name\":\"order_update\",\"language\":{\"code\":\"en\"},\"components\":[]}",
+                    "status": "success",
+                    "channel": "whatsapp",
+                    "created_at": "2026-12-17T10:00:00.000Z"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "SFMC accepted the rowset",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": [
+                    "array",
+                    "object"
+                  ]
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "SFMC rejected the rowset; the connector logs it and fails the calling request"
+          }
+        },
+        "x-error-code-mapping": [
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "response[0].status (any)"
+            ],
+            "platformStatus": "same value in `status` column",
+            "platformCode": "(not written)",
+            "meaning": "Send status passed through unmapped"
+          }
+        ]
+      }
+    },
+    "smsDeliveryReportUpdate": {
+      "post": {
+        "operationId": "sfmcUpdateSmsDeliveryReport",
+        "summary": "Write SMS delivery report to SFMC",
+        "tags": [
+          "SMS"
+        ],
+        "description": "Destination: `{restBaseUri}hub/v1/dataevents/key:Onextel_SMS_Message_Reports_API/rowset` (header `Authorization: Bearer`). Triggered when OneXtel posts to `/api/sms/delivery-reports`; upserts the row keyed by `MSGID`. OneXtel SMS codes are passed through unmapped.\n\n| OneXtel status / code | SFMC status | SFMC code | Meaning |\n| --- | --- | --- | --- |\n| STATUS (any, e.g. DELIVRD, UNDELIV, EXPIRED) | `dlr_status` = STATUS unchanged | `error_code` = ERRORCODE unchanged (null if empty) | No mapping table; `error_description` = ERRORDESP |\n| CLIENTMSID or STATUS missing | (no write) | (no write) | Payload ignored; 200 `success:false` returned to OneXtel |\n",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "description": "`Bearer <access_token>` from webhook `sfmcAccessToken`. A new token is fetched for every write; none is cached.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer {{sfmcAccessToken}}"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "keys": {
+                      "type": "object",
+                      "properties": {
+                        "message_id": {
+                          "type": "string",
+                          "description": "OneXtel MSGID"
+                        }
+                      },
+                      "required": [
+                        "message_id"
+                      ]
+                    },
+                    "values": {
+                      "type": "object",
+                      "properties": {
+                        "error_code": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "dlr_status": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "error_description": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "last_updated_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "keys",
+                    "values"
+                  ]
+                }
+              },
+              "example": [
+                {
+                  "keys": {
+                    "message_id": "msg_123"
+                  },
+                  "values": {
+                    "error_code": "000",
+                    "dlr_status": "DELIVRD",
+                    "error_description": "Delivered",
+                    "last_updated_at": "2026-12-17T10:02:00.000Z"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "SFMC accepted the rowset",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": [
+                    "array",
+                    "object"
+                  ]
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "SFMC rejected the rowset; the connector logs it and fails the calling request"
+          }
+        },
+        "x-error-code-mapping": [
+          {
+            "channel": "SMS",
+            "onextel": [
+              "STATUS (any, e.g. DELIVRD, UNDELIV, EXPIRED)"
+            ],
+            "platformStatus": "`dlr_status` = STATUS unchanged",
+            "platformCode": "`error_code` = ERRORCODE unchanged (null if empty)",
+            "meaning": "No mapping table; `error_description` = ERRORDESP"
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "CLIENTMSID or STATUS missing"
+            ],
+            "platformStatus": "(no write)",
+            "platformCode": "(no write)",
+            "meaning": "Payload ignored; 200 `success:false` returned to OneXtel"
+          }
+        ]
+      }
+    },
+    "whatsappDeliveryReportUpdate": {
+      "post": {
+        "operationId": "sfmcUpdateWhatsappDeliveryReport",
+        "summary": "Write WhatsApp delivery status to SFMC",
+        "tags": [
+          "WhatsApp"
+        ],
+        "description": "Destination: `{restBaseUri}hub/v1/dataevents/key:Onextel_Whatsapp_Message_Reports_API/rowset` (header `Authorization: Bearer`). Triggered when OneXtel posts to `/api/whatsapp/delivery-reports`; upserts the row keyed by the WhatsApp message ID. The status is reduced to two booleans; Meta/OneXtel error codes are passed through unmapped.\n\n| OneXtel status / code | SFMC status | SFMC code | Meaning |\n| --- | --- | --- | --- |\n| read | is_delivered=true, is_read=true | errors.code (passed through) | Read by recipient |\n| delivered | is_delivered=true, is_read=false | errors.code (passed through) | Delivered to handset |\n| sent, failed, any other status | is_delivered=false, is_read=false | errors.code (passed through; null if absent) | Default. The `status` column itself is not updated; `error_message`/`error_data` carry errors.message / errors.error_data.details |\n| custref1 or statuses[0] missing | (no write) | (no write) | Payload ignored; 200 `success:false` returned to OneXtel |\n",
+        "x-unverified": "Built only when `statuses[0].errors` is an object with `error_data`; for statuses without errors (or Meta's array form) the handler throws before this call, so sent/delivered/read may never reach SFMC (sfmc-dlr.ts:181-183).",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "description": "`Bearer <access_token>` from webhook `sfmcAccessToken`. A new token is fetched for every write; none is cached.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer {{sfmcAccessToken}}"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "keys": {
+                      "type": "object",
+                      "properties": {
+                        "message_id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "message_id"
+                      ]
+                    },
+                    "values": {
+                      "type": "object",
+                      "properties": {
+                        "is_delivered": {
+                          "type": "boolean"
+                        },
+                        "is_read": {
+                          "type": "boolean"
+                        },
+                        "last_updated_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "error_code": {
+                          "type": [
+                            "string",
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "error_data": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "error_message": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "keys",
+                    "values"
+                  ]
+                }
+              },
+              "example": [
+                {
+                  "keys": {
+                    "message_id": "wamid.cmp_123"
+                  },
+                  "values": {
+                    "is_delivered": false,
+                    "is_read": false,
+                    "last_updated_at": "2026-12-17T10:02:00.000Z",
+                    "error_code": 131026,
+                    "error_data": "Message undeliverable",
+                    "error_message": "Message undeliverable"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "SFMC accepted the rowset",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": [
+                    "array",
+                    "object"
+                  ]
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "SFMC rejected the rowset; the connector logs it and fails the calling request"
+          }
+        },
+        "x-error-code-mapping": [
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "read"
+            ],
+            "platformStatus": "is_delivered=true, is_read=true",
+            "platformCode": "errors.code (passed through)",
+            "meaning": "Read by recipient"
+          },
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "delivered"
+            ],
+            "platformStatus": "is_delivered=true, is_read=false",
+            "platformCode": "errors.code (passed through)",
+            "meaning": "Delivered to handset"
+          },
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "sent",
+              "failed",
+              "any other status"
+            ],
+            "platformStatus": "is_delivered=false, is_read=false",
+            "platformCode": "errors.code (passed through; null if absent)",
+            "meaning": "Default. The `status` column itself is not updated; `error_message`/`error_data` carry errors.message / errors.error_data.details"
+          },
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "custref1 or statuses[0] missing"
+            ],
+            "platformStatus": "(no write)",
+            "platformCode": "(no write)",
+            "meaning": "Payload ignored; 200 `success:false` returned to OneXtel"
+          }
+        ]
+      }
+    },
+    "whatsappInboundMessage": {
+      "post": {
+        "operationId": "sfmcInsertWhatsappInbound",
+        "summary": "Write WhatsApp inbound message to SFMC",
+        "tags": [
+          "WhatsApp"
+        ],
+        "description": "Destination: `{restBaseUri}hub/v1/dataevents/key:Onextel_Whatsapp_Message_Reports_API/rowset` (header `Authorization: Bearer`). Triggered when OneXtel posts an inbound message to `/api/whatsapp-inbound/{mid}`. Status is always `received`; there are no error codes. The message type decides which column is filled:\n\n| OneXtel status / code | SFMC status | SFMC code | Meaning |\n| --- | --- | --- | --- |\n| text | received | (none) | `message_body` = JSON of message.text |\n| image, video, audio, document | received | (none) | `media` = JSON of the media object |\n| location | received | (none) | `location` = JSON |\n| contacts | received | (none) | `contact` = JSON |\n| button, interactive.button_reply | received | (none) | `button_reply` = JSON (other interactive types store nothing) |\n| any other type | received | (none) | Default: `message_body` = JSON of the whole message |\n",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "description": "`Bearer <access_token>` from webhook `sfmcAccessToken`. A new token is fetched for every write; none is cached.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer {{sfmcAccessToken}}"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "keys": {
+                      "type": "object",
+                      "properties": {
+                        "message_id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "message_id"
+                      ]
+                    },
+                    "values": {
+                      "type": "object",
+                      "properties": {
+                        "from_number": {
+                          "type": "string"
+                        },
+                        "to_number": {
+                          "type": "string"
+                        },
+                        "message_type": {
+                          "type": "string",
+                          "description": "Always `Inbound`"
+                        },
+                        "message_body": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "media": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "location": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "contact": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "button_reply": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "status": {
+                          "type": "string",
+                          "description": "Always `received`"
+                        },
+                        "is_delivered": {
+                          "type": "boolean"
+                        },
+                        "is_read": {
+                          "type": "boolean"
+                        },
+                        "channel": {
+                          "type": "string"
+                        },
+                        "last_updated_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "keys",
+                    "values"
+                  ]
+                }
+              },
+              "example": [
+                {
+                  "keys": {
+                    "message_id": "wamid.in_123"
+                  },
+                  "values": {
+                    "from_number": "919XXXXXXXXX",
+                    "to_number": "919XXXXXXXXX",
+                    "message_type": "Inbound",
+                    "message_body": "{\"body\":\"Hi\"}",
+                    "media": null,
+                    "location": null,
+                    "contact": null,
+                    "button_reply": null,
+                    "status": "received",
+                    "is_delivered": false,
+                    "is_read": false,
+                    "channel": "whatsapp",
+                    "last_updated_at": "2026-12-17T10:05:00.000Z",
+                    "created_at": "2026-12-17T10:05:00.000Z"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "SFMC accepted the rowset",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": [
+                    "array",
+                    "object"
+                  ]
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "SFMC rejected the rowset; the connector logs it and fails the calling request"
+          }
+        },
+        "x-error-code-mapping": [
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "text"
+            ],
+            "platformStatus": "received",
+            "platformCode": "(none)",
+            "meaning": "`message_body` = JSON of message.text"
+          },
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "image",
+              "video",
+              "audio",
+              "document"
+            ],
+            "platformStatus": "received",
+            "platformCode": "(none)",
+            "meaning": "`media` = JSON of the media object"
+          },
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "location"
+            ],
+            "platformStatus": "received",
+            "platformCode": "(none)",
+            "meaning": "`location` = JSON"
+          },
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "contacts"
+            ],
+            "platformStatus": "received",
+            "platformCode": "(none)",
+            "meaning": "`contact` = JSON"
+          },
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "button",
+              "interactive.button_reply"
+            ],
+            "platformStatus": "received",
+            "platformCode": "(none)",
+            "meaning": "`button_reply` = JSON (other interactive types store nothing)"
+          },
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "any other type"
+            ],
+            "platformStatus": "received",
+            "platformCode": "(none)",
+            "meaning": "Default: `message_body` = JSON of the whole message"
+          }
+        ]
+      }
+    }
+  }
+}

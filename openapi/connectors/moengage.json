@@ -1,0 +1,3506 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OneXtel MoEngage connector",
+    "version": "3871a62",
+    "description": "MoEngage calls this connector to send WhatsApp template messages (with optional RCS fallback), RCS messages (with optional SMS fallback) and SMS through OneXtel, and to sync approved WhatsApp templates. OneXtel posts delivery reports, WhatsApp replies and RCS button clicks to the connector, which translates them and forwards them to the MoEngage URL carried in each OneXtel callback's `callback` header. Errors are reported with MoEngage's codes 7000-7004 where its contract has them."
+  },
+  "servers": [
+    {
+      "url": "https://mo.onexaura.com",
+      "description": "Production MoEngage connector (no hyphen in onexaura)."
+    }
+  ],
+  "tags": [
+    {
+      "name": "WhatsApp",
+      "description": "WhatsApp template sends from MoEngage, with optional RCS fallback."
+    },
+    {
+      "name": "RCS",
+      "description": "RCS template sends from MoEngage, with optional SMS fallback."
+    },
+    {
+      "name": "SMS",
+      "description": "MoEngage custom SMS provider sends."
+    },
+    {
+      "name": "Template sync",
+      "description": "MoEngage pulls approved WhatsApp templates; the connector also creates fb_ RCS fallback templates."
+    },
+    {
+      "name": "OneXtel delivery reports",
+      "description": "Routes OneXtel calls on the connector (delivery reports, replies, clicks); not called by MoEngage."
+    },
+    {
+      "name": "Health",
+      "description": "Liveness and build check."
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "healthCheck",
+        "summary": "Health and build check",
+        "tags": [
+          "Health"
+        ],
+        "description": "Liveness check that also reports which build is running. `commit` comes from BUILD_COMMIT or the stamped src/build-info.json; `unknown` means the release was never stamped.",
+        "responses": {
+          "200": {
+            "description": "Service is up.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "const": "OK"
+                        },
+                        "service": {
+                          "type": "string"
+                        },
+                        "commit": {
+                          "type": "string"
+                        },
+                        "builtAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "status": "OK",
+                    "service": "martech API Working",
+                    "commit": "3871a62",
+                    "builtAt": "2026-12-01T10:00:00.000Z"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/moengage/whatsapp/outbound": {
+      "post": {
+        "operationId": "sendWhatsAppMessage",
+        "summary": "Send a WhatsApp template message",
+        "tags": [
+          "WhatsApp"
+        ],
+        "description": "Called by MoEngage's WhatsApp sender for each message. Validates the payload, builds a OneXtel WhatsApp send (`wa[0]` with recipient, sender, template, `custref1` = msg_id, `campaignName` = msg_id up to the first `_`) and posts it to OneXtel `POST {ONEXTEL_API_URL}{ONEXTEL_SEND_PATH}` (default `/send_sms`) with the API key in the `apikey` header. A location header parameter without name/address gets defaults `Business`/`Location`.\n\n**RCS fallback:** when the Authorization value carries a Fallback ID, the template's parameters are mapped to positional RCS variables (`var<n>`, `header_var1`, `media_url`, `button<n>_url`, `card<k>_...`) and a `fallback` block is attached (`fallback_id`, `wait_time`, `rcs.template` and `rcs.templateCode` = RCS template name, `rcs.customParams`, `rcs.custref1` = msg_id, `rcs.custref2` = `mo_wa_fb`); the WhatsApp leg also gets `custref2` = `mo_wa_fb`. With an RCS bot ID (segment 6) the RCS template is the connector-created `fb_<name>` (or an approved same-name template whose variables match exactly); until it is approved the message goes out WhatsApp-only and creation is started in the background. A document header also sends WhatsApp-only.\n\n**Reply deadline:** MoEngage times out at 5 s. The send is raced against MOENGAGE_REPLY_DEADLINE_MS (default 4000 ms). If OneXtel has not answered by then the connector answers `success`; if the late call then fails, a `failed` status (code 7004) is posted to the WhatsApp receipt URL last seen for this API key (or MOENGAGE_DLR_URL) - see webhook `whatsappDeliveryStatus`. OneXtel's message ID is mapped to msg_id so button taps can be attributed.\n\nEvery refusal is answered HTTP 200 with `status: failure`: no Authorization -> `7000`; missing msg_id/template/template.name -> `7004`; missing `from`/`to` or a `to` that is not 10-15 digits -> `7002`; invalid Fallback ID, wait time or RCS sender, or a template feature RCS cannot show -> `7004`; an RCS fallback parameter with no value -> `7001`; OneXtel error -> `7004`.",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "description": "MoEngage WhatsApp sender's Authorization value, optional `Bearer ` prefix. Tilde-separated: `<apikey>~<wabaId>~<fallbackId>~<waitTime>~<rcsSenderProfile>_<messageType>~<rcsBotId>`. Only `<apikey>` is required. Segments 3-5 turn on WhatsApp -> RCS fallback (fallbackId must be a UUID; waitTime whole seconds 1-86400, default 30; messageType Promotional|Transactional|OTP). Segment 6 (RCS bot ID) makes the connector create and use `fb_<name>` RCS templates. Read by middleware; if absent the `token` query parameter is read instead.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{onextelApiKey}}~{{wabaId}}"
+          },
+          {
+            "name": "token",
+            "in": "query",
+            "required": false,
+            "description": "Alternative to the Authorization header, same format. Read only when Authorization is absent.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "msg_id",
+                  "from",
+                  "to",
+                  "template"
+                ],
+                "properties": {
+                  "msg_id": {
+                    "type": "string",
+                    "description": "MoEngage message ID. Sent to OneXtel as custref1; text before the first `_` becomes campaignName."
+                  },
+                  "from": {
+                    "type": "string",
+                    "description": "WhatsApp business number."
+                  },
+                  "to": {
+                    "type": "string",
+                    "description": "Recipient; must have 10-15 digits after stripping non-digits."
+                  },
+                  "template": {
+                    "type": "object",
+                    "required": [
+                      "name"
+                    ],
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "language": {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "type": "string",
+                            "default": "en_US"
+                          }
+                        }
+                      },
+                      "components": {
+                        "type": "array",
+                        "description": "Meta template components (header, body, button, carousel) with parameters, passed to OneXtel as-is.",
+                        "items": {
+                          "type": "object"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "msg_id": "cmp123_abc456",
+                "from": "919XXXXXXXXX",
+                "to": "919XXXXXXXXX",
+                "template": {
+                  "name": "order_update",
+                  "language": {
+                    "code": "en"
+                  },
+                  "components": [
+                    {
+                      "type": "header",
+                      "parameters": [
+                        {
+                          "type": "image",
+                          "image": {
+                            "link": "https://example.com/banner.jpg"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "body",
+                      "parameters": [
+                        {
+                          "type": "text",
+                          "text": "Asha"
+                        },
+                        {
+                          "type": "text",
+                          "text": "ORD-1001"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "button",
+                      "sub_type": "url",
+                      "index": "0",
+                      "parameters": [
+                        {
+                          "type": "text",
+                          "text": "ORD-1001"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Accepted, or refused with a MoEngage code in the body. On success the HTTP status is OneXtel's own status for the send (normally 200).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "const": "success"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/MoEngageWaFailure"
+                    }
+                  ]
+                },
+                "examples": {
+                  "success": {
+                    "summary": "Accepted",
+                    "value": {
+                      "status": "success"
+                    }
+                  },
+                  "noAuth": {
+                    "summary": "No Authorization",
+                    "value": {
+                      "status": "failure",
+                      "error": {
+                        "code": "7000",
+                        "message": "Invalid credentials"
+                      }
+                    }
+                  },
+                  "badTo": {
+                    "summary": "Missing to",
+                    "value": {
+                      "status": "failure",
+                      "error": {
+                        "code": 7002,
+                        "message": "no to number in payload"
+                      }
+                    }
+                  },
+                  "noTemplate": {
+                    "summary": "Missing template name",
+                    "value": {
+                      "status": "failure",
+                      "error": {
+                        "code": 7004,
+                        "message": "no template name in payload"
+                      }
+                    }
+                  },
+                  "upstream": {
+                    "summary": "OneXtel error",
+                    "value": {
+                      "status": "failure",
+                      "error": {
+                        "code": 7004,
+                        "message": "Others"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/moengage/whatsapp/templates": {
+      "get": {
+        "operationId": "syncWhatsAppTemplates",
+        "summary": "List approved WhatsApp templates for MoEngage",
+        "tags": [
+          "Template sync"
+        ],
+        "description": "Called by MoEngage when a OneXtel WhatsApp sender syncs templates (MoEngage pages with `limit=50&page=N` and a `start_date`/`end_date` window). The connector posts to OneXtel `POST {ONEXTEL_API_URL}{ONEXTEL_TEMPLATES_PATH}` (default `/templates/fetch`) with header `apikey` and body `{channel:\"WhatsApp\", wabaId, pageNo, limit, start_date?, end_date?, templateName?, status:\"Approved\"}` (page default 1, limit default 100; dates URI-decoded and passed as sent), and converts each template to MoEngage's format. Only approved templates are returned.\n\n**Skipped templates:** any template (including carousel cards) with a button type other than `url`, `phone_number`, `copy_code`, `quick_reply` (e.g. catalog, mpm, flow, order_details) is left out and logged. Footers are not returned. A `limited_time_offer` component becomes an extra button `{type:\"limited_time_offer\"}`.\n\n**total_count:** OneXtel's total, lowered by the number of left-out templates only on the last page (page x limit >= total), so MoEngage never stops paging early.\n\n**OneXtel `No templates found`** (end of paging, empty window) is returned as 200 with an empty list. A bad key (HTTP 401/403 or a message matching /auth/i) is 401 `7000`; any other upstream failure or a reply with no template list is 502 `7004`, with OneXtel's reason in `description`.\n\n**RCS fallback templates:** when the Authorization value carries a Fallback ID (segment 3), a valid RCS sender (segment 5) and an RCS bot ID (segment 6), after replying the connector starts RCS templates, one at a time, for the templates on this page created or changed within WA_FALLBACK_RCS_SYNC_DAYS (default 7). For each: lists approved RCS templates for the bot (`POST /templates/fetch` body `{channel:\"RCS\", botId, pageNo, limit:\"100\"}`, up to 20 pages, cached WA_FALLBACK_RCS_RECHECK_SECONDS); reuses an approved same-name template only if its variables match exactly; otherwise creates `fb_<name>` (lower-case, max 20 chars, long names cut and given a 4-hex SHA-1 suffix) via `POST {ONEXTEL_API_URL}{ONEXTEL_RCS_TEMPLATES_PATH}` (default `/rcs/templates`, multipart: `data`, `sender_profile_name`, `message_type`, `update_by=moengage-connector`). Text -> `text_message` (header text prepended, footer dropped); image/video header -> `rich_card`; carousel -> `carousel`. Not created (marked unsupported, never retried): location/product/document headers; copy_code, otp, catalog, mpm, flow, order_details, voice_call buttons; limited_time_offer, order_status, product_list, catalog components; more than 4 buttons (rich card/carousel card) or 11 (text); a button label over 25 characters; two adjacent variables. A refused or still-unapproved template is retried after WA_FALLBACK_RCS_RETRY_HOURS (default 48).",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "description": "Sender's Authorization value, `<apikey>~<wabaId>[~<fallbackId>~<waitTime>~<rcsSenderProfile>_<messageType>~<rcsBotId>]`; a leading `Bearer` is removed. Segment 2 is the WABA ID. If absent, a `token` header is read instead. Missing API key -> 400.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{onextelApiKey}}~{{wabaId}}"
+          },
+          {
+            "name": "wabaid",
+            "in": "header",
+            "required": false,
+            "description": "WABA ID, used only when the Authorization value has no second segment. Either this or segment 2 is required (400 otherwise).",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{wabaId}}"
+          },
+          {
+            "name": "token",
+            "in": "header",
+            "required": false,
+            "description": "Fallback for Authorization, same format. Read only when Authorization is absent.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page number, sent to OneXtel as pageNo. Default 1. Echoed back as `page` (null when absent).",
+            "schema": {
+              "type": "integer"
+            },
+            "example": "1"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Templates per page. Default 100. Echoed back as `limit` (null when absent).",
+            "schema": {
+              "type": "integer"
+            },
+            "example": "50"
+          },
+          {
+            "name": "start_date",
+            "in": "query",
+            "required": false,
+            "description": "Start of the change window, URI-decoded and passed to OneXtel as start_date.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "2026-12-15T00:00:00Z"
+          },
+          {
+            "name": "end_date",
+            "in": "query",
+            "required": false,
+            "description": "End of the change window, URI-decoded and passed to OneXtel as end_date.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "2026-12-17T00:00:00Z"
+          },
+          {
+            "name": "template_name",
+            "in": "query",
+            "required": false,
+            "description": "Only this template (OneXtel templateName).",
+            "schema": {
+              "type": "string"
+            },
+            "example": "order_update"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of templates.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "page": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "limit": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "total_count": {
+                      "type": "integer"
+                    },
+                    "templates": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "language": {
+                            "type": "string"
+                          },
+                          "category_name": {
+                            "type": "string"
+                          },
+                          "template_id": {
+                            "type": "string",
+                            "description": "OneXtel template id."
+                          },
+                          "state": {
+                            "const": "APPROVED"
+                          },
+                          "created_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "updated_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "content": {
+                            "type": "object",
+                            "properties": {
+                              "header": {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "description": "TEXT | IMAGE | VIDEO | DOCUMENT | LOCATION (upper-cased format)."
+                                  },
+                                  "media_type": {
+                                    "enum": [
+                                      "STATIC",
+                                      "DYNAMIC"
+                                    ],
+                                    "description": "DYNAMIC when the header has an example or is a location."
+                                  },
+                                  "text": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "body": {
+                                "type": "string",
+                                "description": "Body text with {{n}} variables."
+                              },
+                              "buttons": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "type": {
+                                      "enum": [
+                                        "call_to_action",
+                                        "quick_reply",
+                                        "copy_code",
+                                        "limited_time_offer"
+                                      ]
+                                    },
+                                    "data": {
+                                      "type": "object",
+                                      "properties": {
+                                        "button_text": {
+                                          "type": "string",
+                                          "description": "Omitted for copy_code."
+                                        },
+                                        "action": {
+                                          "enum": [
+                                            "NAVIGATION",
+                                            "CALL",
+                                            "copy_code",
+                                            "quick_reply",
+                                            "limited_time_offer"
+                                          ]
+                                        },
+                                        "action_type": {
+                                          "enum": [
+                                            "STATIC",
+                                            "DYNAMIC"
+                                          ]
+                                        },
+                                        "action_value": {
+                                          "type": "string",
+                                          "description": "URL or phone number, for url/phone_number buttons."
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "carousel": {
+                                "type": "object",
+                                "properties": {
+                                  "cards": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "header": {
+                                          "type": "object"
+                                        },
+                                        "body": {
+                                          "type": "string"
+                                        },
+                                        "buttons": {
+                                          "type": "array"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "page": 1,
+                  "limit": 50,
+                  "total_count": 1,
+                  "templates": [
+                    {
+                      "name": "order_update",
+                      "language": "en",
+                      "category_name": "UTILITY",
+                      "content": {
+                        "header": {
+                          "type": "IMAGE",
+                          "media_type": "DYNAMIC"
+                        },
+                        "body": "Hi {{1}}, your order {{2}} has shipped.",
+                        "buttons": [
+                          {
+                            "type": "call_to_action",
+                            "data": {
+                              "button_text": "Track",
+                              "action": "NAVIGATION",
+                              "action_type": "DYNAMIC",
+                              "action_value": "https://example.com/track/{{1}}"
+                            }
+                          },
+                          {
+                            "type": "quick_reply",
+                            "data": {
+                              "button_text": "Stop",
+                              "action": "quick_reply",
+                              "action_type": "STATIC"
+                            }
+                          }
+                        ]
+                      },
+                      "template_id": "tpl_123",
+                      "state": "APPROVED",
+                      "created_at": "2026-12-16T09:00:00.000Z",
+                      "updated_at": "2026-12-16T09:00:00.000Z"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing API key or WABA ID (JSON), or an unexpected error (plain text `Something went wrong`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": "failure"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "status": "failure",
+                  "message": "Missing required fields: token or wabaId"
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "Something went wrong"
+              }
+            }
+          },
+          "401": {
+            "description": "OneXtel rejected the API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": "failure"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "7000"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "description": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "status": "failure",
+                  "error": {
+                    "code": "7000",
+                    "message": "Invalid credentials"
+                  },
+                  "description": "OneXtel: AUTHENTICATION FAILURE!"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "OneXtel failed or returned no template list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": "failure"
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "const": "7004"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "description": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "status": "failure",
+                  "error": {
+                    "code": "7004",
+                    "message": "Template fetch failed"
+                  },
+                  "description": "OneXtel: Invalid Request"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/moengage/whatsapp/inbound": {
+      "post": {
+        "operationId": "receiveWhatsAppInbound",
+        "summary": "Relay a WhatsApp reply or button tap to MoEngage",
+        "tags": [
+          "OneXtel delivery reports"
+        ],
+        "description": "OneXtel calls this (WhatsApp inbound / button-click callback), not MoEngage. Takes the first message of a Meta webhook, converts it to MoEngage's inbound format (`type: button` for quick-reply taps and interactive button_reply, else `text`), swaps OneXtel's context message ID for MoEngage's msg_id recorded at send time, and posts it to the MoEngage URL - see webhook `whatsappInboundMessage`. The URL is read from the `callback` header. No MOENGAGE_DLR_URL fallback. A header value like `callback = https://...` is accepted; the first URL inside is used.",
+        "parameters": [
+          {
+            "name": "callback",
+            "in": "header",
+            "required": false,
+            "description": "MoEngage inbound URL (used if no query parameter).",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{moengageCallbackUrl}}"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "entry"
+                ],
+                "properties": {
+                  "object": {
+                    "type": "string"
+                  },
+                  "entry": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "changes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "value": {
+                                "type": "object",
+                                "required": [
+                                  "messages"
+                                ],
+                                "properties": {
+                                  "metadata": {
+                                    "type": "object",
+                                    "properties": {
+                                      "display_phone_number": {
+                                        "type": "string"
+                                      },
+                                      "phone_number_id": {
+                                        "type": "string"
+                                      }
+                                    }
+                                  },
+                                  "messages": {
+                                    "type": "array",
+                                    "minItems": 1,
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "from": {
+                                          "type": "string"
+                                        },
+                                        "id": {
+                                          "type": "string"
+                                        },
+                                        "timestamp": {
+                                          "type": "string"
+                                        },
+                                        "type": {
+                                          "type": "string"
+                                        },
+                                        "text": {
+                                          "type": "object",
+                                          "properties": {
+                                            "body": {
+                                              "type": "string"
+                                            }
+                                          }
+                                        },
+                                        "button": {
+                                          "type": "object",
+                                          "properties": {
+                                            "payload": {
+                                              "type": "string"
+                                            },
+                                            "text": {
+                                              "type": "string"
+                                            }
+                                          }
+                                        },
+                                        "interactive": {
+                                          "type": "object"
+                                        },
+                                        "context": {
+                                          "type": "object",
+                                          "properties": {
+                                            "from": {
+                                              "type": "string"
+                                            },
+                                            "id": {
+                                              "type": "string"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "object": "whatsapp_business_account",
+                "entry": [
+                  {
+                    "id": "waba_123",
+                    "changes": [
+                      {
+                        "field": "messages",
+                        "value": {
+                          "messaging_product": "whatsapp",
+                          "metadata": {
+                            "display_phone_number": "919XXXXXXXXX",
+                            "phone_number_id": "pn_123"
+                          },
+                          "messages": [
+                            {
+                              "from": "919XXXXXXXXX",
+                              "id": "wamid.in_123",
+                              "timestamp": "1765950000",
+                              "type": "button",
+                              "button": {
+                                "payload": "Stop",
+                                "text": "Stop"
+                              },
+                              "context": {
+                                "from": "919XXXXXXXXX",
+                                "id": "wamid.out_456"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Forwarded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": "success"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "status": "success",
+                  "message": "Message forwarded to MoEngage successfully"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "No callback URL, no messages, or a processing error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "integer"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "error": {
+                    "code": 400,
+                    "message": "Callback URL is missing: set the `callback` header, or `?callback_url=` on the URL"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "MoEngage refused or was unreachable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "integer"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "error": {
+                    "code": 500,
+                    "message": "Failed to forward message to MoEngage",
+                    "details": "Request failed with status code 502"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/moengage/whatsapp/dlr": {
+      "post": {
+        "operationId": "receiveWhatsAppDlr",
+        "summary": "Translate a WhatsApp delivery notification for MoEngage",
+        "tags": [
+          "OneXtel delivery reports"
+        ],
+        "description": "OneXtel calls this (WhatsApp Delivery Notification callback, Callback Format Type `Meta`, with `custref1` and `custref2` ticked), not MoEngage. Each Meta status is mapped to MoEngage's WhatsApp status contract and posted to the `callback` URL - see webhook `whatsappDeliveryStatus` for the error-code mapping. Statuses without custref1, and statuses other than sent/delivered/read/failed, are dropped and logged.\n\nFor messages with `custref2 = mo_wa_fb` (RCS fallback) a state machine (SQLite, WA_FALLBACK_DB_PATH) decides what MoEngage sees: missing lower statuses are filled in (sent before delivered/read), duplicates dropped, WhatsApp's `failed` is held while the RCS leg runs (WA_FALLBACK_HOLD_SECONDS, default 900) and replaced by the RCS outcome; a timer (every WA_FALLBACK_SWEEP_SECONDS, default 10) releases a held failure if the RCS leg never reports. The callback URL is also remembered per API key (hashed) for late send failures.\n\nAlways answers HTTP 200 so OneXtel does not retry. Forwards to MoEngage retry on no reply/5xx/429 (MOENGAGE_FORWARD_RETRIES default 3, exponential from 1000 ms, 10 s timeout).",
+        "parameters": [
+          {
+            "name": "callback",
+            "in": "header",
+            "required": false,
+            "description": "MoEngage delivery URL for this sender, the URL alone (a `name = url` value is tolerated). Preferred. Required: no MOENGAGE_DLR_URL fallback.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{moengageDlrUrl}}"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/OnextelWaDlr"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/OnextelWaDlr"
+                    }
+                  }
+                ]
+              },
+              "example": {
+                "object": "whatsapp_business_account",
+                "entry": [
+                  {
+                    "id": "waba_123",
+                    "changes": [
+                      {
+                        "field": "messages",
+                        "value": {
+                          "statuses": [
+                            {
+                              "id": "wamid.out_456",
+                              "status": "failed",
+                              "timestamp": "1765950000",
+                              "recipient_id": "919XXXXXXXXX",
+                              "errors": [
+                                {
+                                  "code": 131026,
+                                  "title": "Message undeliverable",
+                                  "error_data": {
+                                    "details": "Receiver is incapable of receiving this message"
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "custref1": "cmp123_abc456",
+                "custref2": "",
+                "custref3": "",
+                "custref4": "",
+                "custref5": "",
+                "api_key": "{{onextelApiKey}}"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Outcome in the body (always 200).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "const": "SUCCESS"
+                        },
+                        "forwarded": {
+                          "type": "integer"
+                        },
+                        "held": {
+                          "type": "integer"
+                        },
+                        "dropped": {
+                          "type": "integer"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/CallbackFailure"
+                    }
+                  ]
+                },
+                "examples": {
+                  "forwarded": {
+                    "summary": "Forwarded",
+                    "value": {
+                      "status": "SUCCESS",
+                      "forwarded": 1
+                    }
+                  },
+                  "held": {
+                    "summary": "Failure held for RCS fallback",
+                    "value": {
+                      "status": "SUCCESS",
+                      "forwarded": 0,
+                      "held": 1,
+                      "dropped": 0
+                    }
+                  },
+                  "noCallback": {
+                    "summary": "No callback header",
+                    "value": {
+                      "status": "FAILURE",
+                      "message": "No callback URL configured"
+                    }
+                  },
+                  "forwardFailed": {
+                    "summary": "MoEngage refused",
+                    "value": {
+                      "status": "FAILURE",
+                      "message": "Failed to forward delivery notification"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/moengage/rcs/outbound": {
+      "post": {
+        "operationId": "sendRcsMessages",
+        "summary": "Send RCS template messages",
+        "tags": [
+          "RCS"
+        ],
+        "description": "Called by MoEngage's RCS sender with a batch of messages. Each message is sent to OneXtel separately and in parallel: `POST {ONEXTEL_API_URL}{ONEXTEL_SEND_PATH}` (default `/send_sms`), header `apikey`, body `{rcs:[{sender, recipient, messageType, contentMessage:{templateMessage:{templateCode, customParams?}, ttl?}, custref1?}], campaignName?, fallback?}`. `rcs.bot_id` is `<botId>_<promotional|transactional|otp>`; the suffix becomes messageType. `rcs.template_id` -> templateCode; `message_content.data.parameters` (or, for a carousel, all cards' parameters merged) -> customParams as a JSON string; `callback_data` -> custref1, and its text before the first `_` -> campaignName. If template_id/bot_id are missing or the suffix is unknown, OneXtel is sent an empty `rcs: []` (and will reject it).\n\n**SMS fallback:** only when `fallback_order` contains `SMS`, the Authorization value has a Fallback ID (segment 3), and the `sms` block has a sender, message or template_id. Adds `fallback: {fallback: true, fallback_id, wait_time (segment 4, default 30), sms: {sender, messageBody, templateId, entityId (segment 5), unicode: 0, custRef1: callback_data or destination}}`.\n\nA destination without 10-15 digits fails that message without calling OneXtel. Messages OneXtel has not answered by MOENGAGE_REPLY_DEADLINE_MS (default 4000) are answered SUCCESS; a late failure is posted to MoEngage as `RCS_SENT_FAILED` (webhook `rcsDeliveryStatus`). Always HTTP 200 with one result per message, in order.",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "description": "MoEngage RCS sender Authorization value, optional `Bearer ` prefix: `<apikey>~<ttl>~<smsFallbackId>~<fallbackWaitTimeSeconds>~<dltEntityId>`. Only `<apikey>` is required. `ttl` goes to contentMessage.ttl as given (e.g. `60s`).",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{onextelApiKey}}~60s"
+          },
+          {
+            "name": "token",
+            "in": "query",
+            "required": false,
+            "description": "Alternative to Authorization, same format; read only when Authorization is absent.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "messages"
+                ],
+                "properties": {
+                  "messages": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "destination"
+                      ],
+                      "properties": {
+                        "destination": {
+                          "type": "string",
+                          "description": "Recipient; digits only are sent, no country code added."
+                        },
+                        "callback_data": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "MoEngage correlation key, sent as custref1 and returned on every status."
+                        },
+                        "fallback_order": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "e.g. [\"RCS\",\"SMS\"]."
+                        },
+                        "rcs": {
+                          "type": "object",
+                          "required": [
+                            "template_id",
+                            "bot_id"
+                          ],
+                          "properties": {
+                            "template_id": {
+                              "type": "string"
+                            },
+                            "bot_id": {
+                              "type": "string",
+                              "description": "`<botId>_<Promotional|Transactional|OTP>` (case-insensitive suffix)."
+                            },
+                            "message_content": {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string"
+                                },
+                                "data": {
+                                  "type": "object",
+                                  "properties": {
+                                    "parameters": [
+                                      "type",
+                                      "additionalProperties"
+                                    ],
+                                    "cards": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "sms": {
+                          "type": "object",
+                          "properties": {
+                            "sender": {
+                              "type": "string"
+                            },
+                            "message": {
+                              "type": "string"
+                            },
+                            "template_id": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "messages": [
+                  {
+                    "destination": "919XXXXXXXXX",
+                    "callback_data": "cmp123_abc456",
+                    "fallback_order": [
+                      "RCS",
+                      "SMS"
+                    ],
+                    "rcs": {
+                      "template_id": "order_update",
+                      "bot_id": "botabc123_promotional",
+                      "message_content": {
+                        "type": "text",
+                        "data": {
+                          "parameters": [
+                            "name",
+                            "order"
+                          ]
+                        }
+                      }
+                    },
+                    "sms": {
+                      "sender": "ONEXTL",
+                      "message": "Hi Asha, your order ORD-1001 has shipped.",
+                      "template_id": "1107XXXXXXXXXXXXXXX"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "One result per message (or a single FAILURE entry for auth/payload problems).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "enum": [
+                          "SUCCESS",
+                          "FAILURE"
+                        ]
+                      },
+                      "callback_data": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "message": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "examples": {
+                  "success": {
+                    "summary": "Accepted",
+                    "value": [
+                      {
+                        "status": "SUCCESS",
+                        "callback_data": "cmp123_abc456"
+                      }
+                    ]
+                  },
+                  "noAuth": {
+                    "summary": "No API key",
+                    "value": [
+                      {
+                        "status": "FAILURE",
+                        "message": "Invalid credentials",
+                        "callback_data": null
+                      }
+                    ]
+                  },
+                  "noMessages": {
+                    "summary": "Empty messages",
+                    "value": [
+                      {
+                        "status": "FAILURE",
+                        "message": "Invalid payload",
+                        "callback_data": null
+                      }
+                    ]
+                  },
+                  "badNumber": {
+                    "summary": "Invalid destination",
+                    "value": [
+                      {
+                        "status": "FAILURE",
+                        "message": "invalid mobile number (India: 10 digits in the 6-9 series, with or without 91)",
+                        "callback_data": "cmp123_abc456"
+                      }
+                    ]
+                  },
+                  "upstream": {
+                    "summary": "OneXtel refused",
+                    "value": [
+                      {
+                        "status": "FAILURE",
+                        "message": "Request failed with status code 400",
+                        "callback_data": "cmp123_abc456"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/moengage/rcs/inbound": {
+      "post": {
+        "operationId": "receiveRcsButtonClick",
+        "summary": "Relay RCS suggestion clicks to MoEngage",
+        "tags": [
+          "OneXtel delivery reports"
+        ],
+        "description": "OneXtel calls this (RCS Button Click callback), not MoEngage. Each event becomes a MoEngage `SUGGESTION_CLICKED` event with `callback_data` from the event's `callback data` field and the button label (`data.text` or `data.label`) as both text and postback_data; see webhook `rcsSuggestionClicked`. Destination: `callback` header; no MOENGAGE_DLR_URL fallback. Always HTTP 200.",
+        "parameters": [
+          {
+            "name": "callback",
+            "in": "header",
+            "required": false,
+            "description": "MoEngage delivery URL for this sender, the URL alone (a `name = url` value is tolerated). Preferred. Required: no MOENGAGE_DLR_URL fallback.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{moengageDlrUrl}}"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "events"
+                ],
+                "properties": {
+                  "events": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "clickedon": {
+                          "type": "string",
+                          "description": "Click time, passed through as timestamp."
+                        },
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "text": {
+                              "type": "string"
+                            },
+                            "label": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "callback data": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "custref1 of the original send (MoEngage callback_data). Note the space in the key."
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "events": [
+                  {
+                    "clickedon": "2026-12-17T10:15:00Z",
+                    "data": {
+                      "text": "Track order"
+                    },
+                    "callback data": "cmp123_abc456"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Outcome in the body (always 200).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "const": "SUCCESS"
+                        },
+                        "processed_events": {
+                          "type": "integer"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/CallbackFailure"
+                    }
+                  ]
+                },
+                "examples": {
+                  "ok": {
+                    "summary": "Forwarded",
+                    "value": {
+                      "status": "SUCCESS",
+                      "processed_events": 1
+                    }
+                  },
+                  "noEvents": {
+                    "summary": "No events",
+                    "value": {
+                      "status": "FAILURE",
+                      "message": "No inbound events found"
+                    }
+                  },
+                  "noCallback": {
+                    "summary": "No callback header",
+                    "value": {
+                      "status": "FAILURE",
+                      "message": "No callback URL configured"
+                    }
+                  },
+                  "forwardFailed": {
+                    "summary": "MoEngage refused",
+                    "value": {
+                      "status": "FAILURE",
+                      "message": "Failed to forward inbound click events"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/moengage/rcs/dlr": {
+      "post": {
+        "operationId": "receiveRcsDlr",
+        "summary": "Translate an RCS delivery notification for MoEngage",
+        "tags": [
+          "OneXtel delivery reports"
+        ],
+        "description": "OneXtel calls this (RCS Delivery Notification callback, with `custref1` and `custref2` ticked), not MoEngage. Accepts one notification, an array, or `{statuses:[...]}`. Each is mapped to MoEngage's RCS status contract (webhook `rcsDeliveryStatus`) and keyed by custref1 = callback_data; entries without it are dropped. Outcome is read from nested `entity.eventType` / `entity.error.errCode` or flat `status`/`deliveryStatus`/`errCode`. A receipt OneXtel already reshaped (Callback Format `MoEngage`, with `callback_data` and no custref1) is passed through with its status normalised.\n\nNotifications with `custref2 = mo_wa_fb` are the RCS leg of a WhatsApp fallback: they are reported on the WhatsApp contract to the URL the WhatsApp receipt came with (webhook `whatsappDeliveryStatus`), never on the RCS contract.\n\nDestination for plain RCS: `callback` header, then MOENGAGE_DLR_URL. Always HTTP 200.",
+        "parameters": [
+          {
+            "name": "callback",
+            "in": "header",
+            "required": false,
+            "description": "MoEngage delivery URL for this sender, the URL alone (a `name = url` value is tolerated). Preferred. Without either header, MOENGAGE_DLR_URL is used.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{moengageDlrUrl}}"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
+                  }
+                ]
+              },
+              "x-unverified": "Field set is configurable per callback in OneXtel; the code accepts both a nested `entity` object and flat fields because which one a given OneXtel build posts is not documented (payload.rcs.dlr.ts comments).",
+              "example": {
+                "botId": "botabc123",
+                "entityType": "STATUS_EVENT",
+                "entity": {
+                  "messageId": "msg_123",
+                  "eventType": "SEND_MESSAGE_FAILURE",
+                  "sendTime": "2026-12-17T10:00:00Z",
+                  "error": {
+                    "errCode": "404-A",
+                    "message": "Number is rcs disabled"
+                  }
+                },
+                "custref1": "cmp123_abc456",
+                "custref2": "",
+                "api_key": "{{onextelApiKey}}"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Outcome in the body (always 200).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "const": "SUCCESS"
+                        },
+                        "forwarded": {
+                          "type": "integer"
+                        },
+                        "dropped": {
+                          "type": "integer"
+                        },
+                        "fallbackFor": {
+                          "const": "whatsapp"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/CallbackFailure"
+                    }
+                  ]
+                },
+                "examples": {
+                  "ok": {
+                    "summary": "Forwarded",
+                    "value": {
+                      "status": "SUCCESS",
+                      "forwarded": 1
+                    }
+                  },
+                  "waLeg": {
+                    "summary": "RCS leg of a WhatsApp fallback",
+                    "value": {
+                      "status": "SUCCESS",
+                      "forwarded": 1,
+                      "fallbackFor": "whatsapp"
+                    }
+                  },
+                  "empty": {
+                    "summary": "Empty body",
+                    "value": {
+                      "status": "FAILURE",
+                      "message": "Empty delivery notification"
+                    }
+                  },
+                  "noKey": {
+                    "summary": "No custref1",
+                    "value": {
+                      "status": "FAILURE",
+                      "message": "No delivery notification carried a callback_data (custref1)",
+                      "dropped": 1
+                    }
+                  },
+                  "forwardFailed": {
+                    "summary": "MoEngage refused",
+                    "value": {
+                      "status": "FAILURE",
+                      "message": "Failed to forward delivery notification"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/moengage/sms/outbound": {
+      "post": {
+        "operationId": "sendSms",
+        "summary": "Send an SMS",
+        "tags": [
+          "SMS"
+        ],
+        "description": "Called by MoEngage's custom SMS provider. The body is read as raw text whatever the Content-Type and parsed as JSON (an object) or, failing that, as form fields. Sends to OneXtel `POST {ONEXTEL_SMS_API_URL or ONEXTEL_API_URL without /oapi}{ONEXTEL_SMS_SEND_PATH}` (default `/send_sms`), header `apikey`, body `{sms:[{sender, recipient, type, messageBody, templateId?, entityId?, unicode?}], campaignName?, urlShortener?, validation: true}`. OneXtel answers either a Request ID (`request_id`, kept as a string) or a per-message list (`smsList`/`smslist`, status 200 accepted, 700 rejected). A Request ID answer only means received; later refusals arrive as a FAILED delivery receipt. Refusals use HTTP 401 (7000) or 400 (7001/7002/7004) because MoEngage judges a send by HTTP status alone; OneXtel's rejection text is classified by keyword (auth/credential -> 7000; mobile/recipient/msisdn/number -> 7002; type/template/entity/dlt -> 7001; else 7004). The path is case-sensitive: other casings of `/moengage/sms` return 404. No reply deadline on this route.",
+        "parameters": [
+          {
+            "name": "apikey",
+            "in": "header",
+            "required": false,
+            "description": "OneXtel API key; used when the body has no `key`.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{onextelApiKey}}"
+          },
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": false,
+            "description": "OneXtel API key, optional `Bearer ` prefix; only the part before the first `~` is used. Read when neither `key` nor `apikey` is present.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "from",
+                  "to",
+                  "body"
+                ],
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "description": "OneXtel API key. Wins over the headers. One of key / apikey / Authorization is required (401 otherwise)."
+                  },
+                  "from": {
+                    "type": "string",
+                    "description": "DLT sender ID."
+                  },
+                  "to": {
+                    "type": "string",
+                    "description": "Recipient with country code; a leading + is stripped. Must be a string if long (a JSON number above 2^53 is refused, 7002)."
+                  },
+                  "body": {
+                    "type": "string",
+                    "description": "Message text (Moesms_message)."
+                  },
+                  "templateid": {
+                    "type": "string",
+                    "description": "DLT template ID. Send as a string; an unsafe JSON number is refused (7001)."
+                  },
+                  "entityid": {
+                    "type": "string",
+                    "description": "DLT entity ID. Same string rule."
+                  },
+                  "type": {
+                    "enum": [
+                      "SI",
+                      "OTP",
+                      "SE"
+                    ],
+                    "default": "SI",
+                    "description": "Case-sensitive; anything else is 7001."
+                  },
+                  "unicode": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ],
+                    "description": "1 or 0; any other value is omitted."
+                  },
+                  "campaignName": {
+                    "type": "string"
+                  },
+                  "urlTracking": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ],
+                    "description": "1/true/yes/on turns on OneXtel URL shortening (`urlShortener: {flag: 1}`). Off by default."
+                  }
+                }
+              },
+              "example": {
+                "key": "{{onextelApiKey}}",
+                "from": "ONEXTL",
+                "to": "919XXXXXXXXX",
+                "body": "Hi Asha, your order ORD-1001 has shipped.",
+                "templateid": "1107XXXXXXXXXXXXXXX",
+                "entityid": "1101XXXXXXXXXXXXXXX"
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "string"
+              },
+              "example": "{\"key\":\"{{onextelApiKey}}\",\"from\":\"ONEXTL\",\"to\":\"919XXXXXXXXX\",\"body\":\"Hi Asha\"}"
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "from",
+                  "to",
+                  "body"
+                ],
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "description": "OneXtel API key. Wins over the headers. One of key / apikey / Authorization is required (401 otherwise)."
+                  },
+                  "from": {
+                    "type": "string",
+                    "description": "DLT sender ID."
+                  },
+                  "to": {
+                    "type": "string",
+                    "description": "Recipient with country code; a leading + is stripped. Must be a string if long (a JSON number above 2^53 is refused, 7002)."
+                  },
+                  "body": {
+                    "type": "string",
+                    "description": "Message text (Moesms_message)."
+                  },
+                  "templateid": {
+                    "type": "string",
+                    "description": "DLT template ID. Send as a string; an unsafe JSON number is refused (7001)."
+                  },
+                  "entityid": {
+                    "type": "string",
+                    "description": "DLT entity ID. Same string rule."
+                  },
+                  "type": {
+                    "enum": [
+                      "SI",
+                      "OTP",
+                      "SE"
+                    ],
+                    "default": "SI",
+                    "description": "Case-sensitive; anything else is 7001."
+                  },
+                  "unicode": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ],
+                    "description": "1 or 0; any other value is omitted."
+                  },
+                  "campaignName": {
+                    "type": "string"
+                  },
+                  "urlTracking": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ],
+                    "description": "1/true/yes/on turns on OneXtel URL shortening (`urlShortener: {flag: 1}`). Off by default."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Accepted. `messageId` is OneXtel's request_id (or the per-message messageid on the older list response); MoEngage stores it to match delivery reports.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": "success"
+                    },
+                    "messageId": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "status": "success",
+                  "messageId": "1796209230281030000",
+                  "description": "Message submitted successfully"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Refused: 7001 (missing from/body, invalid type, unsafe numeric id, template/entity/DLT rejection), 7002 (missing/invalid recipient), 7004 (anything else).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": "failure"
+                    },
+                    "errorCode": {
+                      "enum": [
+                        "7001",
+                        "7002",
+                        "7004"
+                      ]
+                    },
+                    "description": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "missing": {
+                    "summary": "Missing fields",
+                    "value": {
+                      "status": "failure",
+                      "errorCode": "7002",
+                      "description": "missing required field(s): to"
+                    }
+                  },
+                  "upstream": {
+                    "summary": "OneXtel transport error",
+                    "value": {
+                      "status": "failure",
+                      "errorCode": "7004",
+                      "description": "Onextel did not accept the request"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No API key, or OneXtel rejected it (HTTP 401/403 or auth wording).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": "failure"
+                    },
+                    "errorCode": {
+                      "const": "7000"
+                    },
+                    "description": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "status": "failure",
+                  "errorCode": "7000",
+                  "description": "Missing API key — set `key` in the provider request body, or send it in an `apikey` or `Authorization` header"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/moengage/sms": {
+      "post": {
+        "operationId": "sendSmsLegacyPath",
+        "summary": "Send an SMS (legacy path)",
+        "tags": [
+          "SMS"
+        ],
+        "deprecated": true,
+        "description": "Same handler as `POST /moengage/sms/outbound`, kept so provider entries saved before the rename keep working. Called by MoEngage's custom SMS provider. The body is read as raw text whatever the Content-Type and parsed as JSON (an object) or, failing that, as form fields. Sends to OneXtel `POST {ONEXTEL_SMS_API_URL or ONEXTEL_API_URL without /oapi}{ONEXTEL_SMS_SEND_PATH}` (default `/send_sms`), header `apikey`, body `{sms:[{sender, recipient, type, messageBody, templateId?, entityId?, unicode?}], campaignName?, urlShortener?, validation: true}`. OneXtel answers either a Request ID (`request_id`, kept as a string) or a per-message list (`smsList`/`smslist`, status 200 accepted, 700 rejected). A Request ID answer only means received; later refusals arrive as a FAILED delivery receipt. Refusals use HTTP 401 (7000) or 400 (7001/7002/7004) because MoEngage judges a send by HTTP status alone; OneXtel's rejection text is classified by keyword (auth/credential -> 7000; mobile/recipient/msisdn/number -> 7002; type/template/entity/dlt -> 7001; else 7004). The path is case-sensitive: other casings of `/moengage/sms` return 404. No reply deadline on this route.",
+        "parameters": [
+          {
+            "name": "apikey",
+            "in": "header",
+            "required": false,
+            "description": "OneXtel API key; used when the body has no `key`.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{onextelApiKey}}"
+          },
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": false,
+            "description": "OneXtel API key, optional `Bearer ` prefix; only the part before the first `~` is used. Read when neither `key` nor `apikey` is present.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "from",
+                  "to",
+                  "body"
+                ],
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "description": "OneXtel API key. Wins over the headers. One of key / apikey / Authorization is required (401 otherwise)."
+                  },
+                  "from": {
+                    "type": "string",
+                    "description": "DLT sender ID."
+                  },
+                  "to": {
+                    "type": "string",
+                    "description": "Recipient with country code; a leading + is stripped. Must be a string if long (a JSON number above 2^53 is refused, 7002)."
+                  },
+                  "body": {
+                    "type": "string",
+                    "description": "Message text (Moesms_message)."
+                  },
+                  "templateid": {
+                    "type": "string",
+                    "description": "DLT template ID. Send as a string; an unsafe JSON number is refused (7001)."
+                  },
+                  "entityid": {
+                    "type": "string",
+                    "description": "DLT entity ID. Same string rule."
+                  },
+                  "type": {
+                    "enum": [
+                      "SI",
+                      "OTP",
+                      "SE"
+                    ],
+                    "default": "SI",
+                    "description": "Case-sensitive; anything else is 7001."
+                  },
+                  "unicode": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ],
+                    "description": "1 or 0; any other value is omitted."
+                  },
+                  "campaignName": {
+                    "type": "string"
+                  },
+                  "urlTracking": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ],
+                    "description": "1/true/yes/on turns on OneXtel URL shortening (`urlShortener: {flag: 1}`). Off by default."
+                  }
+                }
+              },
+              "example": {
+                "key": "{{onextelApiKey}}",
+                "from": "ONEXTL",
+                "to": "919XXXXXXXXX",
+                "body": "Hi Asha, your order ORD-1001 has shipped.",
+                "templateid": "1107XXXXXXXXXXXXXXX",
+                "entityid": "1101XXXXXXXXXXXXXXX"
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "string"
+              },
+              "example": "{\"key\":\"{{onextelApiKey}}\",\"from\":\"ONEXTL\",\"to\":\"919XXXXXXXXX\",\"body\":\"Hi Asha\"}"
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "from",
+                  "to",
+                  "body"
+                ],
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "description": "OneXtel API key. Wins over the headers. One of key / apikey / Authorization is required (401 otherwise)."
+                  },
+                  "from": {
+                    "type": "string",
+                    "description": "DLT sender ID."
+                  },
+                  "to": {
+                    "type": "string",
+                    "description": "Recipient with country code; a leading + is stripped. Must be a string if long (a JSON number above 2^53 is refused, 7002)."
+                  },
+                  "body": {
+                    "type": "string",
+                    "description": "Message text (Moesms_message)."
+                  },
+                  "templateid": {
+                    "type": "string",
+                    "description": "DLT template ID. Send as a string; an unsafe JSON number is refused (7001)."
+                  },
+                  "entityid": {
+                    "type": "string",
+                    "description": "DLT entity ID. Same string rule."
+                  },
+                  "type": {
+                    "enum": [
+                      "SI",
+                      "OTP",
+                      "SE"
+                    ],
+                    "default": "SI",
+                    "description": "Case-sensitive; anything else is 7001."
+                  },
+                  "unicode": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ],
+                    "description": "1 or 0; any other value is omitted."
+                  },
+                  "campaignName": {
+                    "type": "string"
+                  },
+                  "urlTracking": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ],
+                    "description": "1/true/yes/on turns on OneXtel URL shortening (`urlShortener: {flag: 1}`). Off by default."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Accepted. `messageId` is OneXtel's request_id (or the per-message messageid on the older list response); MoEngage stores it to match delivery reports.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": "success"
+                    },
+                    "messageId": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "status": "success",
+                  "messageId": "1796209230281030000",
+                  "description": "Message submitted successfully"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Refused: 7001 (missing from/body, invalid type, unsafe numeric id, template/entity/DLT rejection), 7002 (missing/invalid recipient), 7004 (anything else).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": "failure"
+                    },
+                    "errorCode": {
+                      "enum": [
+                        "7001",
+                        "7002",
+                        "7004"
+                      ]
+                    },
+                    "description": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "missing": {
+                    "summary": "Missing fields",
+                    "value": {
+                      "status": "failure",
+                      "errorCode": "7002",
+                      "description": "missing required field(s): to"
+                    }
+                  },
+                  "upstream": {
+                    "summary": "OneXtel transport error",
+                    "value": {
+                      "status": "failure",
+                      "errorCode": "7004",
+                      "description": "Onextel did not accept the request"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No API key, or OneXtel rejected it (HTTP 401/403 or auth wording).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "const": "failure"
+                    },
+                    "errorCode": {
+                      "const": "7000"
+                    },
+                    "description": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "status": "failure",
+                  "errorCode": "7000",
+                  "description": "Missing API key — set `key` in the provider request body, or send it in an `apikey` or `Authorization` header"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/moengage/sms/dlr": {
+      "post": {
+        "operationId": "receiveSmsDlr",
+        "summary": "Translate an SMS delivery receipt for MoEngage",
+        "tags": [
+          "OneXtel delivery reports"
+        ],
+        "description": "OneXtel calls this (SMS Delivery Notification callback), not MoEngage. Steps: (1) an empty body is refused; (2) pending receipts - code `111` or status SUBMITTED/ACCEPTED/ACCEPTD/ENROUTE/PENDING - are acknowledged and not forwarded; (3) a receipt carrying a custom reference (`custRef1`/`custref1`, `custRef` string, `custRef.custref1` or `custRef.custref1.CustomReference1`) is the SMS leg of an RCS fallback and is posted on the RCS contract (webhook `rcsFallbackSmsDeliveryStatus`); (4) otherwise the message ID is resolved (requestId/request_id/RequestId/RequestID - configurable via ONEXTEL_SMS_DLR_REQUEST_ID_FIELDS - then messageid, messageId, msgID, uuid) and the receipt is posted on MoEngage's SMS contract (webhook `smsDeliveryStatus`). Both the documented camelCase receipt and the PascalCase `MoEngage` format (DeliveryStatus, SuccessValues, msgID) are accepted. Destination: `callback` header, then MOENGAGE_DLR_URL. Always HTTP 200.",
+        "parameters": [
+          {
+            "name": "callback",
+            "in": "header",
+            "required": false,
+            "description": "MoEngage delivery URL for this sender, the URL alone (a `name = url` value is tolerated). Preferred. Without either header, MOENGAGE_DLR_URL is used.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{moengageDlrUrl}}"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "apiKey": {
+                    "type": "string"
+                  },
+                  "custRef": {
+                    "description": "Custom reference echo; present only on RCS-fallback SMS."
+                  },
+                  "destination": {
+                    "type": "string"
+                  },
+                  "dlrCode": {
+                    "type": "string",
+                    "description": "Not used for the outcome."
+                  },
+                  "doneDate": {
+                    "type": "string",
+                    "description": "YYMMDDHHmmss, IST."
+                  },
+                  "errorCode": {
+                    "type": [
+                      "string",
+                      "integer"
+                    ],
+                    "description": "Outcome code; 000 = delivered. Padded to 3 digits."
+                  },
+                  "errorDesc": {
+                    "type": "string"
+                  },
+                  "incomingTs": {
+                    "type": "integer"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "submitTs": {
+                    "type": "integer"
+                  },
+                  "submitDate": {
+                    "type": "string"
+                  },
+                  "templateId": {
+                    "type": "string"
+                  },
+                  "uuid": {
+                    "type": "string"
+                  },
+                  "requestId": {
+                    "type": "string",
+                    "description": "Send response request_id; preferred correlation id."
+                  },
+                  "baseId": {
+                    "type": "string"
+                  },
+                  "messageid": {
+                    "type": "string"
+                  },
+                  "msgID": {
+                    "type": "string"
+                  },
+                  "DeliveryStatus": {
+                    "type": "string"
+                  },
+                  "SuccessValues": {
+                    "type": "string"
+                  },
+                  "UniqueSentID": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "apiKey": "{{onextelApiKey}}",
+                "destination": "919XXXXXXXXX",
+                "dlrCode": "001",
+                "doneDate": "261217101530",
+                "errorCode": "218",
+                "errorDesc": "DND preference",
+                "status": "UNDELIV",
+                "incomingTs": 1765946730000,
+                "submitTs": 1765946725000,
+                "uuid": "uuid_123",
+                "requestId": "1796209230281030000",
+                "baseId": "uuid_123"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Outcome in the body (always 200).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "const": "SUCCESS"
+                        },
+                        "messageId": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "leg": {
+                          "const": "sms_fallback"
+                        },
+                        "callback_data": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/CallbackFailure"
+                    }
+                  ]
+                },
+                "examples": {
+                  "ok": {
+                    "summary": "Forwarded (plain SMS)",
+                    "value": {
+                      "status": "SUCCESS",
+                      "messageId": "1796209230281030000"
+                    }
+                  },
+                  "fallback": {
+                    "summary": "Forwarded (RCS fallback leg)",
+                    "value": {
+                      "status": "SUCCESS",
+                      "leg": "sms_fallback",
+                      "callback_data": "cmp123_abc456"
+                    }
+                  },
+                  "pending": {
+                    "summary": "Pending receipt",
+                    "value": {
+                      "status": "SUCCESS",
+                      "message": "Pending receipt acknowledged"
+                    }
+                  },
+                  "noId": {
+                    "summary": "No identifier",
+                    "value": {
+                      "status": "FAILURE",
+                      "message": "No message identifier on receipt"
+                    }
+                  },
+                  "empty": {
+                    "summary": "Empty body",
+                    "value": {
+                      "status": "FAILURE",
+                      "message": "Empty delivery receipt"
+                    }
+                  },
+                  "forwardFailed": {
+                    "summary": "MoEngage refused",
+                    "value": {
+                      "status": "FAILURE",
+                      "message": "Failed to forward delivery receipt"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {
+    "whatsappDeliveryStatus": {
+      "post": {
+        "operationId": "postWhatsAppStatusToMoEngage",
+        "summary": "WhatsApp delivery status to MoEngage",
+        "tags": [
+          "WhatsApp"
+        ],
+        "description": "Posted to MoEngage's WhatsApp delivery URL: the `callback` header of the OneXtel callback that called `POST /moengage/whatsapp/dlr`. For an RCS-fallback message the URL is the one stored when its WhatsApp receipt arrived. Late send failures go to the URL last remembered for the API key, else MOENGAGE_DLR_URL. When both legs fail, MoEngage gets one `failed` carrying the WhatsApp leg's code and description `WhatsApp: <wa reason>; fallback: <rcs reason>`. Meta descriptions are `<details|message|title> (Meta <code>)`; 4012 reads `WhatsApp not delivered within the fallback wait time`. Sent as `POST`, `Content-Type: application/json`, no auth header (the URL itself is MoEngage's per-sender secret). Retried on no reply, 5xx or 429 up to MOENGAGE_FORWARD_RETRIES (default 3) with backoff from MOENGAGE_FORWARD_RETRY_BASE_MS (1000 ms, doubling), each attempt timing out after MOENGAGE_FORWARD_TIMEOUT_MS (10000 ms). MoEngage's reply body is logged; any 2xx counts as accepted.\n\n| OneXtel status / code | MoEngage status | MoEngage code | Meaning |\n| --- | --- | --- | --- |\n| [WhatsApp] sent | sent | - | Accepted by WhatsApp |\n| [WhatsApp] delivered | delivered | - | Delivered (a missing sent is filled in first on fallback messages) |\n| [WhatsApp] read | read | - | Read |\n| [WhatsApp] deleted, warning, (no custref1) | (not forwarded) | - | Dropped, not forwarded |\n| [WhatsApp] failed: Meta 131005 | failed | 7000 | Invalid credentials |\n| [WhatsApp] failed: Meta 1000, failed: Meta 131008, failed: Meta 131009, failed: Meta 131051, failed: Meta 132000, failed: Meta 132001, failed: Meta 132005, failed: Meta 132007, failed: Meta 132012, failed: Meta 132015, failed: Meta 132016, failed: Meta 132068, failed: Meta MM100 | failed | 7001 | Invalid template parameters |\n| [WhatsApp] failed: Meta 131021 | failed | 7002 | Invalid phone number |\n| [WhatsApp] failed: Meta 131026, failed: Meta 131047, failed: Meta 131049, failed: Meta 131050 | failed | 7003 | Not subscribed / undeliverable to this user |\n| [WhatsApp] failed: any other Meta code, incl. 4012 (fallback wait time expired) | failed | 7004 | Other error (default) |\n| [WhatsApp (RCS fallback leg, both legs failed)] RCS failure: text/code matches rcs disabled, not rcs, non rcs, user not found, (un)reachable, opted out, unsubscribed, 404 | failed | 7003 | Number not RCS-capable or opted out. Used only if the held WhatsApp failure has no code; normally the WhatsApp leg's own code wins. |\n| [WhatsApp (RCS fallback leg, both legs failed)] RCS failure: text matches invalid ... phone/number/msisdn/recipient | failed | 7002 | Invalid number. Used only if the held WhatsApp failure has no code; normally the WhatsApp leg's own code wins. |\n| [WhatsApp (RCS fallback leg, both legs failed)] RCS failure: text matches template, param, variable, placeholder | failed | 7001 | Template or parameter problem. Used only if the held WhatsApp failure has no code; normally the WhatsApp leg's own code wins. |\n| [WhatsApp (RCS fallback leg, both legs failed)] RCS failure: text matches auth, credential, api key, unauthorized | failed | 7000 | Authentication. Used only if the held WhatsApp failure has no code; normally the WhatsApp leg's own code wins. |\n| [WhatsApp (RCS fallback leg, both legs failed)] RCS failure: anything else, including TTL expiry | failed | 7004 | Other error (default). Used only if the held WhatsApp failure has no code; normally the WhatsApp leg's own code wins. |\n| [WhatsApp (RCS fallback leg)] RCS delivered | delivered | - | Fallback delivered; WhatsApp failure never shown |\n| [WhatsApp (RCS fallback leg)] RCS read | read | - | Fallback read |\n| [WhatsApp (RCS fallback leg)] RCS sent only (SEND_MESSAGE_SUCCESS) | sent | - | Fallback sent |\n| [WhatsApp (RCS fallback leg)] no RCS result within WA_FALLBACK_HOLD_SECONDS | failed | (held WhatsApp code) | Held WhatsApp failure released, description gets '; no result from the fallback' |\n| [WhatsApp (late send failure)] OneXtel send failed after the reply deadline | failed | 7004 | Send failed after SUCCESS was answered |\n",
+        "x-error-code-mapping": [
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "sent"
+            ],
+            "platformStatus": "sent",
+            "platformCode": null,
+            "meaning": "Accepted by WhatsApp"
+          },
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "delivered"
+            ],
+            "platformStatus": "delivered",
+            "platformCode": null,
+            "meaning": "Delivered (a missing sent is filled in first on fallback messages)"
+          },
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "read"
+            ],
+            "platformStatus": "read",
+            "platformCode": null,
+            "meaning": "Read"
+          },
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "deleted",
+              "warning",
+              "(no custref1)"
+            ],
+            "platformStatus": null,
+            "platformCode": null,
+            "meaning": "Dropped, not forwarded"
+          },
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "failed: Meta 131005"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "7000",
+            "meaning": "Invalid credentials"
+          },
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "failed: Meta 1000",
+              "failed: Meta 131008",
+              "failed: Meta 131009",
+              "failed: Meta 131051",
+              "failed: Meta 132000",
+              "failed: Meta 132001",
+              "failed: Meta 132005",
+              "failed: Meta 132007",
+              "failed: Meta 132012",
+              "failed: Meta 132015",
+              "failed: Meta 132016",
+              "failed: Meta 132068",
+              "failed: Meta MM100"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "7001",
+            "meaning": "Invalid template parameters"
+          },
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "failed: Meta 131021"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "7002",
+            "meaning": "Invalid phone number"
+          },
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "failed: Meta 131026",
+              "failed: Meta 131047",
+              "failed: Meta 131049",
+              "failed: Meta 131050"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "7003",
+            "meaning": "Not subscribed / undeliverable to this user"
+          },
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "failed: any other Meta code, incl. 4012 (fallback wait time expired)"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "7004",
+            "meaning": "Other error (default)"
+          },
+          {
+            "channel": "WhatsApp (RCS fallback leg, both legs failed)",
+            "onextel": [
+              "RCS failure: text/code matches rcs disabled, not rcs, non rcs, user not found, (un)reachable, opted out, unsubscribed, 404"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "7003",
+            "meaning": "Number not RCS-capable or opted out. Used only if the held WhatsApp failure has no code; normally the WhatsApp leg's own code wins."
+          },
+          {
+            "channel": "WhatsApp (RCS fallback leg, both legs failed)",
+            "onextel": [
+              "RCS failure: text matches invalid ... phone/number/msisdn/recipient"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "7002",
+            "meaning": "Invalid number. Used only if the held WhatsApp failure has no code; normally the WhatsApp leg's own code wins."
+          },
+          {
+            "channel": "WhatsApp (RCS fallback leg, both legs failed)",
+            "onextel": [
+              "RCS failure: text matches template, param, variable, placeholder"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "7001",
+            "meaning": "Template or parameter problem. Used only if the held WhatsApp failure has no code; normally the WhatsApp leg's own code wins."
+          },
+          {
+            "channel": "WhatsApp (RCS fallback leg, both legs failed)",
+            "onextel": [
+              "RCS failure: text matches auth, credential, api key, unauthorized"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "7000",
+            "meaning": "Authentication. Used only if the held WhatsApp failure has no code; normally the WhatsApp leg's own code wins."
+          },
+          {
+            "channel": "WhatsApp (RCS fallback leg, both legs failed)",
+            "onextel": [
+              "RCS failure: anything else, including TTL expiry"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "7004",
+            "meaning": "Other error (default). Used only if the held WhatsApp failure has no code; normally the WhatsApp leg's own code wins."
+          },
+          {
+            "channel": "WhatsApp (RCS fallback leg)",
+            "onextel": [
+              "RCS delivered"
+            ],
+            "platformStatus": "delivered",
+            "platformCode": null,
+            "meaning": "Fallback delivered; WhatsApp failure never shown"
+          },
+          {
+            "channel": "WhatsApp (RCS fallback leg)",
+            "onextel": [
+              "RCS read"
+            ],
+            "platformStatus": "read",
+            "platformCode": null,
+            "meaning": "Fallback read"
+          },
+          {
+            "channel": "WhatsApp (RCS fallback leg)",
+            "onextel": [
+              "RCS sent only (SEND_MESSAGE_SUCCESS)"
+            ],
+            "platformStatus": "sent",
+            "platformCode": null,
+            "meaning": "Fallback sent"
+          },
+          {
+            "channel": "WhatsApp (RCS fallback leg)",
+            "onextel": [
+              "no RCS result within WA_FALLBACK_HOLD_SECONDS"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "(held WhatsApp code)",
+            "meaning": "Held WhatsApp failure released, description gets '; no result from the fallback'"
+          },
+          {
+            "channel": "WhatsApp (late send failure)",
+            "onextel": [
+              "OneXtel send failed after the reply deadline"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "7004",
+            "meaning": "Send failed after SUCCESS was answered"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "statuses"
+                ],
+                "properties": {
+                  "statuses": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/WaStatusEntry"
+                    }
+                  }
+                }
+              },
+              "example": {
+                "statuses": [
+                  {
+                    "msg_id": "cmp123_abc456",
+                    "status": "failed",
+                    "timestamp": "1765950000",
+                    "error": {
+                      "code": "7003",
+                      "description": "Receiver is incapable of receiving this message (Meta 131026)"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Accepted by MoEngage. MoEngage answers 200 even for payloads it cannot attribute (code comment, onextel.service.ts).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "status": "success"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Retried (see description)."
+          }
+        }
+      }
+    },
+    "whatsappInboundMessage": {
+      "post": {
+        "operationId": "postWhatsAppInboundToMoEngage",
+        "summary": "WhatsApp reply or button tap to MoEngage",
+        "tags": [
+          "WhatsApp"
+        ],
+        "description": "Posted to the MoEngage URL given to `POST /moengage/whatsapp/inbound` (`callback` header). `context.msg_id` is MoEngage's msg_id looked up from OneXtel's message ID (kept WA_MSG_MAP_RETENTION_SECONDS, default 30 days); if unknown, OneXtel's ID is sent as received. `type` is `button` for quick-reply and interactive button_reply taps, else `text`. Sent once with `Content-Type: application/json`, no retries and no auth header. Not a status webhook: no error codes.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "type": "string"
+                  },
+                  "waba_number": {
+                    "type": "string"
+                  },
+                  "timestamp": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "enum": [
+                      "text",
+                      "button"
+                    ]
+                  },
+                  "context": {
+                    "type": "object",
+                    "properties": {
+                      "msg_id": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "button": {
+                    "type": "object",
+                    "properties": {
+                      "payload": {
+                        "type": "string"
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "text": {
+                    "type": "object",
+                    "properties": {
+                      "body": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "from": "919XXXXXXXXX",
+                "waba_number": "919XXXXXXXXX",
+                "timestamp": "1765950000",
+                "type": "button",
+                "context": {
+                  "msg_id": "cmp123_abc456"
+                },
+                "button": {
+                  "payload": "Stop",
+                  "text": "Stop"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Accepted. Any non-2xx makes the connector answer OneXtel 500."
+          }
+        }
+      }
+    },
+    "rcsDeliveryStatus": {
+      "post": {
+        "operationId": "postRcsStatusToMoEngage",
+        "summary": "RCS delivery status to MoEngage",
+        "tags": [
+          "RCS"
+        ],
+        "description": "Posted to MoEngage's RCS callback URL: the `callback` header of the OneXtel callback that called `POST /moengage/rcs/dlr`, else MOENGAGE_DLR_URL. Late send failures go to the URL remembered for the API key, else MOENGAGE_DLR_URL. Keyed by `callback_data`. MoEngage's RCS contract has no numeric error code; OneXtel's operator code is passed through unmapped inside `error_message`. Timestamps are epoch ms (submitTs, else entity.sendTime/sendTime, else now). Sent as `POST`, `Content-Type: application/json`, no auth header (the URL itself is MoEngage's per-sender secret). Retried on no reply, 5xx or 429 up to MOENGAGE_FORWARD_RETRIES (default 3) with backoff from MOENGAGE_FORWARD_RETRY_BASE_MS (1000 ms, doubling), each attempt timing out after MOENGAGE_FORWARD_TIMEOUT_MS (10000 ms). MoEngage's reply body is logged; any 2xx counts as accepted.\n\n| OneXtel status / code | MoEngage status | MoEngage code | Meaning |\n| --- | --- | --- | --- |\n| [RCS] errCode empty or all zeros + eventType MESSAGE_DELIVERED / DELIVERED | RCS_DELIVERED | - | Delivered |\n| [RCS] eventType MESSAGE_READ / READ | RCS_READ | - | Read |\n| [RCS] eventType SEND_MESSAGE_SUCCESS / MESSAGE_SENT / SENT | RCS_SENT | - | Sent, not counted as delivered |\n| [RCS] any non-zero errCode (e.g. 404-A), eventType containing FAIL (SEND_MESSAGE_FAILURE), any other unrecognised status text | RCS_DELIVERY_FAILED | (none; raw code in error_message) | Failure; error_message = '<OneXtel error text> (OneXtel <code>)'. RCS codes are passed through unmapped. |\n| [RCS] no status and no code | RCS_DELIVERED | - | Default when nothing signals failure |\n| [RCS (pre-shaped, Callback Format MoEngage)] SENT, MESSAGE_SENT | RCS_SENT | - | Passed through |\n| [RCS (pre-shaped, Callback Format MoEngage)] DELIVERED, MESSAGE_DELIVERED | RCS_DELIVERED | - | Passed through |\n| [RCS (pre-shaped, Callback Format MoEngage)] READ, MESSAGE_READ | RCS_READ | - | Passed through |\n| [RCS (pre-shaped, Callback Format MoEngage)] FAILED, DELIVERY_FAILED | RCS_DELIVERY_FAILED | - | error_message from the receipt or 'Delivery failed' |\n| [RCS (pre-shaped, Callback Format MoEngage)] any of MoEngage's own 9 status words | (same word) | - | Passed through |\n| [RCS (pre-shaped, Callback Format MoEngage)] any other status | (not forwarded) | - | Dropped and logged |\n| [RCS] no custref1 | (not forwarded) | - | Dropped and logged |\n| [RCS (late send failure)] OneXtel send failed after the reply deadline | RCS_SENT_FAILED | - | error_message = failure reason |\n",
+        "x-error-code-mapping": [
+          {
+            "channel": "RCS",
+            "onextel": [
+              "errCode empty or all zeros + eventType MESSAGE_DELIVERED / DELIVERED"
+            ],
+            "platformStatus": "RCS_DELIVERED",
+            "platformCode": null,
+            "meaning": "Delivered"
+          },
+          {
+            "channel": "RCS",
+            "onextel": [
+              "eventType MESSAGE_READ / READ"
+            ],
+            "platformStatus": "RCS_READ",
+            "platformCode": null,
+            "meaning": "Read"
+          },
+          {
+            "channel": "RCS",
+            "onextel": [
+              "eventType SEND_MESSAGE_SUCCESS / MESSAGE_SENT / SENT"
+            ],
+            "platformStatus": "RCS_SENT",
+            "platformCode": null,
+            "meaning": "Sent, not counted as delivered"
+          },
+          {
+            "channel": "RCS",
+            "onextel": [
+              "any non-zero errCode (e.g. 404-A)",
+              "eventType containing FAIL (SEND_MESSAGE_FAILURE)",
+              "any other unrecognised status text"
+            ],
+            "platformStatus": "RCS_DELIVERY_FAILED",
+            "platformCode": "(none; raw code in error_message)",
+            "meaning": "Failure; error_message = '<OneXtel error text> (OneXtel <code>)'. RCS codes are passed through unmapped."
+          },
+          {
+            "channel": "RCS",
+            "onextel": [
+              "no status and no code"
+            ],
+            "platformStatus": "RCS_DELIVERED",
+            "platformCode": null,
+            "meaning": "Default when nothing signals failure"
+          },
+          {
+            "channel": "RCS (pre-shaped, Callback Format MoEngage)",
+            "onextel": [
+              "SENT, MESSAGE_SENT"
+            ],
+            "platformStatus": "RCS_SENT",
+            "platformCode": null,
+            "meaning": "Passed through"
+          },
+          {
+            "channel": "RCS (pre-shaped, Callback Format MoEngage)",
+            "onextel": [
+              "DELIVERED, MESSAGE_DELIVERED"
+            ],
+            "platformStatus": "RCS_DELIVERED",
+            "platformCode": null,
+            "meaning": "Passed through"
+          },
+          {
+            "channel": "RCS (pre-shaped, Callback Format MoEngage)",
+            "onextel": [
+              "READ, MESSAGE_READ"
+            ],
+            "platformStatus": "RCS_READ",
+            "platformCode": null,
+            "meaning": "Passed through"
+          },
+          {
+            "channel": "RCS (pre-shaped, Callback Format MoEngage)",
+            "onextel": [
+              "FAILED, DELIVERY_FAILED"
+            ],
+            "platformStatus": "RCS_DELIVERY_FAILED",
+            "platformCode": null,
+            "meaning": "error_message from the receipt or 'Delivery failed'"
+          },
+          {
+            "channel": "RCS (pre-shaped, Callback Format MoEngage)",
+            "onextel": [
+              "any of MoEngage's own 9 status words"
+            ],
+            "platformStatus": "(same word)",
+            "platformCode": null,
+            "meaning": "Passed through"
+          },
+          {
+            "channel": "RCS (pre-shaped, Callback Format MoEngage)",
+            "onextel": [
+              "any other status"
+            ],
+            "platformStatus": null,
+            "platformCode": null,
+            "meaning": "Dropped and logged"
+          },
+          {
+            "channel": "RCS",
+            "onextel": [
+              "no custref1"
+            ],
+            "platformStatus": null,
+            "platformCode": null,
+            "meaning": "Dropped and logged"
+          },
+          {
+            "channel": "RCS (late send failure)",
+            "onextel": [
+              "OneXtel send failed after the reply deadline"
+            ],
+            "platformStatus": "RCS_SENT_FAILED",
+            "platformCode": null,
+            "meaning": "error_message = failure reason"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "statuses"
+                ],
+                "properties": {
+                  "statuses": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/RcsStatusEntry"
+                    }
+                  }
+                }
+              },
+              "example": {
+                "statuses": [
+                  {
+                    "status": "RCS_DELIVERY_FAILED",
+                    "callback_data": "cmp123_abc456",
+                    "timestamp": 1765965600000,
+                    "error_message": "Number is rcs disabled (OneXtel 404-A)"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Accepted by MoEngage. MoEngage answers 200 even for payloads it cannot attribute (code comment, onextel.service.ts).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "status": "success"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Retried (see description)."
+          }
+        }
+      }
+    },
+    "rcsFallbackSmsDeliveryStatus": {
+      "post": {
+        "operationId": "postRcsFallbackSmsStatusToMoEngage",
+        "summary": "RCS campaign's fallback SMS status to MoEngage",
+        "tags": [
+          "RCS",
+          "SMS"
+        ],
+        "description": "Posted when `POST /moengage/sms/dlr` receives a receipt carrying a custom reference (the SMS leg of an RCS -> SMS fallback). Destination: the `callback` header of that SMS callback, which must hold the RCS sender's callback URL, else MOENGAGE_DLR_URL. Same RCS contract and envelope as `rcsDeliveryStatus`, one entry per request, `callback_data` = the custom reference. SMS_SENT is never emitted. Sent as `POST`, `Content-Type: application/json`, no auth header (the URL itself is MoEngage's per-sender secret). Retried on no reply, 5xx or 429 up to MOENGAGE_FORWARD_RETRIES (default 3) with backoff from MOENGAGE_FORWARD_RETRY_BASE_MS (1000 ms, doubling), each attempt timing out after MOENGAGE_FORWARD_TIMEOUT_MS (10000 ms). MoEngage's reply body is logged; any 2xx counts as accepted.\n\n| OneXtel status / code | MoEngage status | MoEngage code | Meaning |\n| --- | --- | --- | --- |\n| [SMS (RCS fallback leg)] 000, no code + status starting DELIV | SMS_DELIVERED | - | Fallback SMS delivered |\n| [SMS (RCS fallback leg)] 111, SUBMITTED, ACCEPTED, ACCEPTD, ENROUTE, PENDING | (not forwarded) | - | Pending, not forwarded |\n| [SMS (RCS fallback leg)] any other code (default) | SMS_DELIVERY_FAILED | (none; raw code in error_message) | error_message = '<errorDesc or status> (OneXtel <code>)'. SMS codes are passed through unmapped on this contract. |\n",
+        "x-error-code-mapping": [
+          {
+            "channel": "SMS (RCS fallback leg)",
+            "onextel": [
+              "000",
+              "no code + status starting DELIV"
+            ],
+            "platformStatus": "SMS_DELIVERED",
+            "platformCode": null,
+            "meaning": "Fallback SMS delivered"
+          },
+          {
+            "channel": "SMS (RCS fallback leg)",
+            "onextel": [
+              "111",
+              "SUBMITTED, ACCEPTED, ACCEPTD, ENROUTE, PENDING"
+            ],
+            "platformStatus": null,
+            "platformCode": null,
+            "meaning": "Pending, not forwarded"
+          },
+          {
+            "channel": "SMS (RCS fallback leg)",
+            "onextel": [
+              "any other code (default)"
+            ],
+            "platformStatus": "SMS_DELIVERY_FAILED",
+            "platformCode": "(none; raw code in error_message)",
+            "meaning": "error_message = '<errorDesc or status> (OneXtel <code>)'. SMS codes are passed through unmapped on this contract."
+          }
+        ],
+        "x-unverified": "Which shape OneXtel echoes the custom reference in on a fallback SMS receipt is not confirmed against a live receipt (payload.fallback.dlr.ts comment); four spellings are accepted.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "statuses"
+                ],
+                "properties": {
+                  "statuses": {
+                    "type": "array",
+                    "maxItems": 1,
+                    "items": {
+                      "$ref": "#/components/schemas/RcsStatusEntry"
+                    }
+                  }
+                }
+              },
+              "example": {
+                "statuses": [
+                  {
+                    "status": "SMS_DELIVERED",
+                    "callback_data": "cmp123_abc456",
+                    "timestamp": 1765965630000
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Accepted by MoEngage. MoEngage answers 200 even for payloads it cannot attribute (code comment, onextel.service.ts).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "status": "success"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Retried (see description)."
+          }
+        }
+      }
+    },
+    "rcsSuggestionClicked": {
+      "post": {
+        "operationId": "postRcsClickToMoEngage",
+        "summary": "RCS suggestion click to MoEngage",
+        "tags": [
+          "RCS"
+        ],
+        "description": "Posted to the `callback` header URL of the OneXtel button-click callback that called `POST /moengage/rcs/inbound`. One request per OneXtel call, all its events batched. Sent as `POST`, `Content-Type: application/json`, no auth header (the URL itself is MoEngage's per-sender secret). Retried on no reply, 5xx or 429 up to MOENGAGE_FORWARD_RETRIES (default 3) with backoff from MOENGAGE_FORWARD_RETRY_BASE_MS (1000 ms, doubling), each attempt timing out after MOENGAGE_FORWARD_TIMEOUT_MS (10000 ms). MoEngage's reply body is logged; any 2xx counts as accepted. Not a status webhook: no error codes.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "events": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "const": "SUGGESTION_CLICKED"
+                        },
+                        "callback_data": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "timestamp": {
+                          "type": "string"
+                        },
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "text": {
+                              "type": "string"
+                            },
+                            "postback_data": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "events": [
+                  {
+                    "type": "SUGGESTION_CLICKED",
+                    "callback_data": "cmp123_abc456",
+                    "timestamp": "2026-12-17T10:15:00Z",
+                    "data": {
+                      "text": "Track order",
+                      "postback_data": "Track order"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Accepted by MoEngage. MoEngage answers 200 even for payloads it cannot attribute (code comment, onextel.service.ts).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "status": "success"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Retried (see description)."
+          }
+        }
+      }
+    },
+    "smsDeliveryStatus": {
+      "post": {
+        "operationId": "postSmsStatusToMoEngage",
+        "summary": "SMS delivery status to MoEngage",
+        "tags": [
+          "SMS"
+        ],
+        "description": "Posted to the MoEngage SMS provider's delivery URL: the `callback` header of the OneXtel SMS callback that called `POST /moengage/sms/dlr`, else MOENGAGE_DLR_URL. `messageId` matches the `messageId` returned by the send (Request ID). The outcome comes from `errorCode` (or `SuccessValues`), zero-padded to 3 digits; `dlrCode` is ignored. `description` = errorDesc, else status text, else Delivered/Delivery failed. `timestamp` = incomingTs, else doneDate (IST) parsed, else submitTs. Sent as `POST`, `Content-Type: application/json`, no auth header (the URL itself is MoEngage's per-sender secret). Retried on no reply, 5xx or 429 up to MOENGAGE_FORWARD_RETRIES (default 3) with backoff from MOENGAGE_FORWARD_RETRY_BASE_MS (1000 ms, doubling), each attempt timing out after MOENGAGE_FORWARD_TIMEOUT_MS (10000 ms). MoEngage's reply body is logged; any 2xx counts as accepted.\n\n| OneXtel status / code | MoEngage status | MoEngage code | Meaning |\n| --- | --- | --- | --- |\n| [SMS] 000 | delivered | - | Delivered |\n| [SMS] 111, SUBMITTED, ACCEPTED, ACCEPTD, ENROUTE, PENDING | (not forwarded) | - | Pending, acknowledged and not forwarded |\n| [SMS] 108, 115, 142, 143, 972 | failed | 7002 | Invalid or unknown number |\n| [SMS] 109, 218, 974, 976, 978 | failed | 7003 | DND or recipient blacklist |\n| [SMS] 107, 131, 141, 201, 203, 204, 205, 206, 207, 208, 209, 210, 211, 213, 214, 215, 216, 220, 222, 223, 225, 226, 227, 971, 975, 977, 979, 980, 981, 989 | failed | 7001 | Sender ID, DLT registration or content problem |\n| [SMS] 990, 991, 992, 993 | failed | 7000 | Sending account disabled or expired |\n| [SMS] any other code, e.g. 982 no balance, 987 credit limit (default) | failed | 7004 | Other error |\n| [SMS] no code + status starting DELIV | delivered | - | Delivered (status text used only when no code) |\n| [SMS] no code + any other status | failed | 7004 | Other error |\n",
+        "x-error-code-mapping": [
+          {
+            "channel": "SMS",
+            "onextel": [
+              "000"
+            ],
+            "platformStatus": "delivered",
+            "platformCode": null,
+            "meaning": "Delivered"
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "111",
+              "SUBMITTED, ACCEPTED, ACCEPTD, ENROUTE, PENDING"
+            ],
+            "platformStatus": null,
+            "platformCode": null,
+            "meaning": "Pending, acknowledged and not forwarded"
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "108",
+              "115",
+              "142",
+              "143",
+              "972"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "7002",
+            "meaning": "Invalid or unknown number"
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "109",
+              "218",
+              "974",
+              "976",
+              "978"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "7003",
+            "meaning": "DND or recipient blacklist"
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "107",
+              "131",
+              "141",
+              "201",
+              "203",
+              "204",
+              "205",
+              "206",
+              "207",
+              "208",
+              "209",
+              "210",
+              "211",
+              "213",
+              "214",
+              "215",
+              "216",
+              "220",
+              "222",
+              "223",
+              "225",
+              "226",
+              "227",
+              "971",
+              "975",
+              "977",
+              "979",
+              "980",
+              "981",
+              "989"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "7001",
+            "meaning": "Sender ID, DLT registration or content problem"
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "990",
+              "991",
+              "992",
+              "993"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "7000",
+            "meaning": "Sending account disabled or expired"
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "any other code, e.g. 982 no balance, 987 credit limit (default)"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "7004",
+            "meaning": "Other error"
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "no code + status starting DELIV"
+            ],
+            "platformStatus": "delivered",
+            "platformCode": null,
+            "meaning": "Delivered (status text used only when no code)"
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "no code + any other status"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "7004",
+            "meaning": "Other error"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "messageId",
+                  "status",
+                  "description"
+                ],
+                "properties": {
+                  "messageId": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "enum": [
+                      "delivered",
+                      "failed"
+                    ]
+                  },
+                  "errorCode": {
+                    "enum": [
+                      "7000",
+                      "7001",
+                      "7002",
+                      "7003",
+                      "7004"
+                    ],
+                    "description": "Only on failed."
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "destination": {
+                    "type": "string"
+                  },
+                  "uuid": {
+                    "type": "string"
+                  },
+                  "timestamp": {
+                    "type": "integer",
+                    "description": "Epoch ms."
+                  }
+                }
+              },
+              "example": {
+                "messageId": "1796209230281030000",
+                "status": "failed",
+                "errorCode": "7003",
+                "description": "DND preference",
+                "destination": "919XXXXXXXXX",
+                "uuid": "uuid_123",
+                "timestamp": 1765946730000
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Accepted by MoEngage. MoEngage answers 200 even for payloads it cannot attribute (code comment, onextel.service.ts).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "status": "success"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Retried (see description)."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "NotFound": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "const": false
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "NOT_FOUND"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "InternalError": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "const": false
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "const": "INTERNAL_ERROR"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "MoEngageWaFailure": {
+        "type": "object",
+        "required": [
+          "status",
+          "error"
+        ],
+        "properties": {
+          "status": {
+            "const": "failure"
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": [
+                  "string",
+                  "integer"
+                ],
+                "description": "MoEngage code 7000-7004. A string (\"7000\", \"7004\") when the auth middleware answers, a number when the controller answers."
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "CallbackFailure": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "const": "FAILURE"
+          },
+          "message": {
+            "type": "string"
+          },
+          "dropped": {
+            "type": "integer"
+          }
+        }
+      },
+      "WaStatusEntry": {
+        "type": "object",
+        "required": [
+          "msg_id",
+          "status",
+          "timestamp"
+        ],
+        "properties": {
+          "msg_id": {
+            "type": "string",
+            "description": "MoEngage msg_id from the send (echoed back by OneXtel as custref1)."
+          },
+          "status": {
+            "enum": [
+              "sent",
+              "delivered",
+              "read",
+              "failed"
+            ]
+          },
+          "timestamp": {
+            "type": "string",
+            "description": "Epoch seconds, as a string."
+          },
+          "error": {
+            "type": "object",
+            "description": "Only on failed.",
+            "properties": {
+              "code": {
+                "enum": [
+                  "7000",
+                  "7001",
+                  "7002",
+                  "7003",
+                  "7004"
+                ]
+              },
+              "description": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "RcsStatusEntry": {
+        "type": "object",
+        "required": [
+          "status",
+          "callback_data",
+          "timestamp"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "RCS_SENT",
+              "RCS_DELIVERED",
+              "RCS_READ",
+              "RCS_SENT_FAILED",
+              "RCS_DELIVERY_FAILED",
+              "SMS_SENT",
+              "SMS_DELIVERED",
+              "SMS_SENT_FAILED",
+              "SMS_DELIVERY_FAILED"
+            ]
+          },
+          "callback_data": {
+            "type": "string",
+            "description": "MoEngage callback_data from the send (OneXtel custref1)."
+          },
+          "timestamp": {
+            "type": "integer",
+            "description": "Epoch milliseconds."
+          },
+          "error_message": {
+            "type": "string",
+            "description": "Only on a failure. Free text; OneXtel's raw code is appended as \"(OneXtel <code>)\"."
+          }
+        }
+      },
+      "OnextelWaDlr": {
+        "type": "object",
+        "description": "OneXtel WhatsApp delivery notification in Callback Format Type `Meta` (raw Meta statuses plus custref fields). A single object or an array of them.",
+        "properties": {
+          "object": {
+            "type": "string"
+          },
+          "entry": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "changes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "field": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "object",
+                        "properties": {
+                          "statuses": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "status": {
+                                  "type": "string",
+                                  "description": "sent | delivered | read | failed. Others (deleted, warning) are dropped."
+                                },
+                                "timestamp": {
+                                  "type": [
+                                    "string",
+                                    "integer"
+                                  ],
+                                  "description": "Epoch seconds or milliseconds."
+                                },
+                                "recipient_id": {
+                                  "type": "string"
+                                },
+                                "errors": {
+                                  "description": "Meta error object or array; the first is used.",
+                                  "oneOf": [
+                                    {
+                                      "type": "object"
+                                    },
+                                    {
+                                      "type": "array"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "custref1": {
+            "type": "string",
+            "description": "MoEngage msg_id. A status without it is dropped."
+          },
+          "custref2": {
+            "type": "string",
+            "description": "`mo_wa_fb` marks a message sent with an RCS fallback."
+          },
+          "custref3": {
+            "type": "string"
+          },
+          "custref4": {
+            "type": "string"
+          },
+          "custref5": {
+            "type": "string"
+          },
+          "api_key": {
+            "type": "string",
+            "description": "Sending key. Stripped before logging; its SHA-256 is used to remember the callback URL for late-failure reports."
+          },
+          "apiKey": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+## Use the collection in Postman
+
+<Steps>
+  <Step title="Import it">
+    Download the collection above, or one connector's file from the table, then in Postman choose
+    **Import** and select the file.
+  </Step>
+  <Step title="Set the variables">
+    Open the collection's **Variables** tab. Set `<connector>BaseUrl` to the connector you are
+    testing, and fill the API key variables with **test keys only**.
+  </Step>
+  <Step title="Replay a callback safely">
+    Each connector has a **Callbacks the connector sends** folder. These are reference copies of
+    what the connector posts to the platform. Point `<connector>PlatformCallbackUrl` at a test
+    receiver, such as a webhook.site URL, never at a customer's production endpoint.
+  </Step>
+</Steps>

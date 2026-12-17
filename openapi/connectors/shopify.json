@@ -1,0 +1,2308 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OneXtel Shopify connector",
+    "version": "d1d9e42",
+    "description": "Embedded Shopify app that sends SMS, WhatsApp and RCS messages through OneXtel when a store event (order created, paid, fulfilled, refund, customer created and similar) fires. Shopify calls the connector's webhook receivers; the merchant manages OneXtel accounts and event-to-template mappings from the embedded app, which calls the `/api/sms`, `/api/wa` and `/api/rcs` routes with a Shopify session token. OneXtel posts delivery receipts and RCS suggestion responses to `/dlr/*`; they are stored by the connector and shown in the app's DLR tab, not sent back to Shopify."
+  },
+  "servers": [
+    {
+      "url": "https://{connectorHost}",
+      "description": "Connector base URL (`SHOPIFY_APP_URL`). The docs page gives no production host.",
+      "variables": {
+        "connectorHost": {
+          "default": "connector.example.com"
+        }
+      }
+    }
+  ],
+  "tags": [
+    {
+      "name": "SMS",
+      "description": "SMS accounts, event mappings, delivery log and sending via OneXtel V2 /send_sms."
+    },
+    {
+      "name": "WhatsApp",
+      "description": "WhatsApp accounts, template mappings, delivery log and sending via the OneXtel WhatsApp API."
+    },
+    {
+      "name": "RCS",
+      "description": "RCS accounts, template mappings, delivery and suggestion-response logs, sending via the OneXtel RCS API."
+    },
+    {
+      "name": "Template sync",
+      "description": "On-demand listing of approved OneXtel templates per account for the mapping screens (nothing is stored or pushed to Shopify)."
+    },
+    {
+      "name": "Platform events",
+      "description": "Webhooks Shopify sends to the connector (store events, app/uninstalled, GDPR) and the connector's Shopify Admin GraphQL calls."
+    },
+    {
+      "name": "OneXtel delivery reports",
+      "description": "Routes OneXtel calls on the connector to deliver DLRs and RCS suggestion responses (not called by Shopify)."
+    },
+    {
+      "name": "Health",
+      "description": "Liveness check."
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Health check",
+        "description": "Liveness probe. Registered before every middleware, so no auth and no database access.",
+        "tags": [
+          "Health"
+        ],
+        "responses": {
+          "200": {
+            "description": "Process is up.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "ok"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
+                },
+                "example": {
+                  "status": "ok"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sms/templates": {
+      "get": {
+        "operationId": "listOnextelSmsTemplates",
+        "summary": "List OneXtel SMS templates for an account",
+        "description": "Template sync (pull, on demand). Loads the SMS account by `id` and calls the OneXtel SMS template API `POST {SMS_URL}/api/templates` with an empty JSON body and header `api-key: <account key>` (`global` accounts use the host of `GLOBAL_SMS_URL`). Returns `data.templates` sorted by `templateName`. No paging, no date window, no filtering; nothing is stored. Note: the account lookup is by `id` only, not scoped to `shop`.",
+        "tags": [
+          "SMS",
+          "Template sync"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "description": "`Bearer <Shopify session token>` (App Bridge `shopify.idToken()`). Checked by the `verifyRequest` middleware: HMAC-SHA256 signature against `SHOPIFY_API_SECRET`, shop taken from the token's `dest` claim, then token exchange for online/offline sessions if needed. The `shop` query/body value is NOT compared with the token's shop.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer {{shopifySessionToken}}"
+          },
+          {
+            "name": "shop",
+            "in": "query",
+            "required": true,
+            "description": "Shop domain (`<store>.myshopify.com`). Records are scoped by this value.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "example-store.myshopify.com"
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "description": "SMS account id (the error text says 'API key' but it is the account id).",
+            "schema": {
+              "type": "string"
+            },
+            "example": "665f1c2a9b1e8a0012ab34cd"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Templates, sorted by name.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "templateName": {
+                            "type": "string"
+                          },
+                          "templateId": {
+                            "type": "string",
+                            "description": "DLT template id."
+                          },
+                          "senderId": {
+                            "type": "string"
+                          },
+                          "entityId": {
+                            "type": "string",
+                            "description": "DLT entity id."
+                          }
+                        },
+                        "additionalProperties": true,
+                        "x-unverified": "Only templateName is read by the server (for sorting); the other fields are read by the UI (client/components/SMSTab.jsx). The full OneXtel response shape is not in this repo."
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "data": [
+                    {
+                      "templateName": "order_update",
+                      "templateId": "1107160000000000001",
+                      "senderId": "ONEXTL",
+                      "entityId": "1101000000000000001"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`shop` missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                },
+                "example": {
+                  "error": "Shop is required"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`id` missing, or session token invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                },
+                "example": {
+                  "error": "API key is required"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Account not found, OneXtel call failed, or unexpected response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                },
+                "example": {
+                  "error": "Failed to fetch templates"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/wa/templates": {
+      "get": {
+        "operationId": "listOnextelWhatsappTemplates",
+        "summary": "List OneXtel WhatsApp templates for an account",
+        "description": "Template sync (pull, on demand). Loads the WhatsApp account `id` (scoped to `shop`) and calls the OneXtel WhatsApp template API (`WA_TEMPLATE_URL`, or `GLOBAL_WA_TEMPLATE_URL` for `global`) with `POST {channel:\"WhatsApp\", wabaId, pageNo:1, limit:WA_TEMPLATE_FETCH_SIZE, status:\"Approved\", createdDate:\"\"}` and header `apiKey`. Only the first page is fetched; no date window. The connector keeps templates whose `status` is `Approved` and drops any template with a `CAROUSEL` or `LIMITED_TIME_OFFER` component, then sorts by `name`. Nothing is stored. At send time only URL buttons with placeholders and QUICK_REPLY buttons get parameters; PHONE_NUMBER and static URL buttons are sent without parameters.",
+        "tags": [
+          "WhatsApp",
+          "Template sync"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "description": "`Bearer <Shopify session token>` (App Bridge `shopify.idToken()`). Checked by the `verifyRequest` middleware: HMAC-SHA256 signature against `SHOPIFY_API_SECRET`, shop taken from the token's `dest` claim, then token exchange for online/offline sessions if needed. The `shop` query/body value is NOT compared with the token's shop.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer {{shopifySessionToken}}"
+          },
+          {
+            "name": "shop",
+            "in": "query",
+            "required": true,
+            "description": "Shop domain (`<store>.myshopify.com`). Records are scoped by this value.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "example-store.myshopify.com"
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "description": "WhatsApp account id.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "665f1c2a9b1e8a0012ab34ce"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Approved, non-carousel, non-LTO templates.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "page_details": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "additionalProperties": true,
+                      "description": "Passed through from OneXtel."
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "language": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "description": "Only `Approved` is returned."
+                          },
+                          "category": {
+                            "type": "string"
+                          },
+                          "components": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "additionalProperties": true
+                            }
+                          }
+                        },
+                        "additionalProperties": true,
+                        "x-unverified": "Shape is whatever the OneXtel WhatsApp template API returns; only id, name, language, status and components are read by this repo."
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "page_details": {
+                    "pageNo": 1,
+                    "limit": 100,
+                    "total": 1
+                  },
+                  "data": [
+                    {
+                      "id": "tmpl_123",
+                      "name": "order_update",
+                      "language": "en",
+                      "status": "Approved",
+                      "category": "UTILITY",
+                      "components": [
+                        {
+                          "type": "BODY",
+                          "text": "Hi {{1}}, your order {{2}} is confirmed."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`shop` missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                },
+                "example": {
+                  "error": "Shop is required"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`id` missing, or session token invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                },
+                "example": {
+                  "error": "API key is required"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Account not found / missing apiKey or wabaId, or OneXtel call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                },
+                "example": {
+                  "error": "Failed to fetch templates"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rcs/templates": {
+      "get": {
+        "operationId": "listOnextelRcsTemplates",
+        "summary": "List OneXtel RCS templates for an account",
+        "description": "Template sync (pull, on demand). Loads RCS account `id` (scoped to `shop`) and calls the OneXtel RCS template API (`RCS_TEMPLATE_URL`, or `GLOBAL_RCS_TEMPLATE_URL`) with `POST {channel:\"rcs\", senderProfile, messageType, status:\"Approved\", pageNo:1, limit:1000}` and header `apiKey`. Keeps `status === \"Approved\"`, sorts by `name`. All template types (text_message, rich_card, carousel) are returned; nothing is skipped or stored. No date window.",
+        "tags": [
+          "RCS",
+          "Template sync"
+        ],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "description": "`Bearer <Shopify session token>` (App Bridge `shopify.idToken()`). Checked by the `verifyRequest` middleware: HMAC-SHA256 signature against `SHOPIFY_API_SECRET`, shop taken from the token's `dest` claim, then token exchange for online/offline sessions if needed. The `shop` query/body value is NOT compared with the token's shop.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "Bearer {{shopifySessionToken}}"
+          },
+          {
+            "name": "shop",
+            "in": "query",
+            "required": true,
+            "description": "Shop domain (`<store>.myshopify.com`). Records are scoped by this value.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "example-store.myshopify.com"
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "description": "RCS account id.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "665f1c2a9b1e8a0012ab34cf"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Approved templates.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "text_message",
+                              "rich_card",
+                              "carousel"
+                            ]
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "textMessageContent": {
+                            "type": "string"
+                          },
+                          "standAlone": {
+                            "type": "object",
+                            "additionalProperties": true
+                          },
+                          "carousel": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "additionalProperties": true
+                            }
+                          },
+                          "carouselList": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "additionalProperties": true
+                            }
+                          }
+                        },
+                        "additionalProperties": true,
+                        "x-unverified": "Shape comes from the OneXtel RCS template API; only the listed fields are read by this repo."
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "data": [
+                    {
+                      "name": "order_update",
+                      "type": "text_message",
+                      "status": "Approved",
+                      "textMessageContent": "Hi [name], order [order_no] is confirmed."
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`shop` missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                },
+                "example": {
+                  "error": "Shop is required"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`id` missing, or session token invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                },
+                "example": {
+                  "error": "API key is required"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Account not found / incomplete, or OneXtel call failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                },
+                "example": {
+                  "error": "Failed to fetch templates"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dlr/sms": {
+      "post": {
+        "operationId": "receiveSmsDeliveryReport",
+        "summary": "Receive an SMS delivery receipt",
+        "description": "OneXtel calls this route, not Shopify. No authentication is checked. The connector does not forward anything to Shopify: the result is stored in MongoDB and shown in the app's DLR tab. 'Shopify app status' below means the status stored for that tab.\n\nTwo receipt shapes:\n- V1 (`/api/jsmslist`): UPPERCASE fields, matched by `CLIENTMSID` (the SMSDLR id) and stored unmapped.\n- V2 (`/send_sms`): camelCase. Matched in order by `custRef.custref1` (SMSDLR id, 24-hex), then `requestId`, then `uuid`/`baseId` against stored `msgId`. Unmatched receipts are logged and still answered 200.\n\n| OneXtel status / code | Shopify app status | Shopify app code | Meaning |\n| --- | --- | --- | --- |\n| status SUBMITTED, ACCEPTED, ACCEPTD, ENROUTE, PENDING, errorCode 111 | (ignored, record unchanged) | - | Interim receipt; answered 200 `Interim DLR ignored`. |\n| errorCode 000 (status not FAILED) | delivered | 000 | Delivered. |\n| errorCode empty + status DELIVRD | delivered |  | Delivered (no code). |\n| status FAILED (any code) | failed | <OneXtel errorCode, passed through> | Refused or failed; `error` = errorDesc or status. |\n| any other errorCode, e.g. 204, 210 | failed | <OneXtel errorCode, passed through> | Fallthrough: any non-000 final code is a failure (204 invalid sender, 210 wrong template id). |\n| V1 receipt (CLIENTMSID present) | <STATUS, passed through> | <ERRORCODE, passed through> | Legacy /api/jsmslist receipts are stored unmapped; `error` = ERRORDESP. |\n| send API 2xx success (request_id or smslist messageid) | pending | 200 | Set at send time; the receipt decides the final status. |\n| send API failure (non-2xx or not SUCCESS) | failed | <code / status_code / HTTP status> | Set at send time. |\n| no response (network/timeout) | failed | 500 | Set at send time. |\n",
+        "tags": [
+          "OneXtel delivery reports",
+          "SMS"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "custRef": {
+                        "type": [
+                          "object",
+                          "string"
+                        ],
+                        "properties": {
+                          "custref1": {
+                            "type": "string"
+                          }
+                        },
+                        "description": "Echo of `custRef1` sent with the message (the SMSDLR id); `custRef1` casing also accepted."
+                      },
+                      "requestId": {
+                        "type": [
+                          "string",
+                          "integer"
+                        ],
+                        "description": "Request id from the send response (19 digits; send as string)."
+                      },
+                      "uuid": {
+                        "type": [
+                          "string",
+                          "integer"
+                        ]
+                      },
+                      "baseId": {
+                        "type": [
+                          "string",
+                          "integer"
+                        ]
+                      },
+                      "status": {
+                        "type": "string",
+                        "description": "e.g. DELIVRD, FAILED, SUBMITTED."
+                      },
+                      "errorCode": {
+                        "type": "string",
+                        "description": "000 = delivered."
+                      },
+                      "errorDesc": {
+                        "type": "string"
+                      },
+                      "doneDate": {
+                        "type": "string"
+                      }
+                    },
+                    "title": "V2 receipt"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "CLIENTMSID": {
+                        "type": "string"
+                      },
+                      "STATUS": {
+                        "type": "string"
+                      },
+                      "STATUSDATETIME": {
+                        "type": "string"
+                      },
+                      "ERRORCODE": {
+                        "type": "string"
+                      },
+                      "ERRORDESP": {
+                        "type": "string"
+                      },
+                      "MSGID": {
+                        "type": "string"
+                      },
+                      "MOBILENUMBER": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "CLIENTMSID"
+                    ],
+                    "title": "V1 receipt"
+                  }
+                ]
+              },
+              "example": {
+                "custRef": {
+                  "custref1": "6660ab009b1e8a0012ab0002"
+                },
+                "requestId": "1796209230281030000",
+                "uuid": "a1b2c3d4-0000-0000-0000-000000000000",
+                "status": "DELIVRD",
+                "errorCode": "000",
+                "errorDesc": "DELIVRD",
+                "doneDate": "2026-12-17 10:00:05"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved, ignored as interim, or no matching record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "DLR saved successfully"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "V2 receipt with no custRef, requestId, uuid or baseId.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                },
+                "example": {
+                  "error": "Missing custRef, requestId and uuid"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Database error (text says WA).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                },
+                "example": {
+                  "error": "Error saving WA DLR"
+                }
+              }
+            }
+          }
+        },
+        "x-error-code-mapping": [
+          {
+            "channel": "SMS",
+            "onextel": [
+              "status SUBMITTED",
+              "ACCEPTED",
+              "ACCEPTD",
+              "ENROUTE",
+              "PENDING",
+              "errorCode 111"
+            ],
+            "platformStatus": "(ignored, record unchanged)",
+            "platformCode": null,
+            "meaning": "Interim receipt; answered 200 `Interim DLR ignored`."
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "errorCode 000 (status not FAILED)"
+            ],
+            "platformStatus": "delivered",
+            "platformCode": "000",
+            "meaning": "Delivered."
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "errorCode empty + status DELIVRD"
+            ],
+            "platformStatus": "delivered",
+            "platformCode": "",
+            "meaning": "Delivered (no code)."
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "status FAILED (any code)"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "<OneXtel errorCode, passed through>",
+            "meaning": "Refused or failed; `error` = errorDesc or status."
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "any other errorCode, e.g. 204",
+              "210"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "<OneXtel errorCode, passed through>",
+            "meaning": "Fallthrough: any non-000 final code is a failure (204 invalid sender, 210 wrong template id)."
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "V1 receipt (CLIENTMSID present)"
+            ],
+            "platformStatus": "<STATUS, passed through>",
+            "platformCode": "<ERRORCODE, passed through>",
+            "meaning": "Legacy /api/jsmslist receipts are stored unmapped; `error` = ERRORDESP."
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "send API 2xx success (request_id or smslist messageid)"
+            ],
+            "platformStatus": "pending",
+            "platformCode": "200",
+            "meaning": "Set at send time; the receipt decides the final status."
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "send API failure (non-2xx or not SUCCESS)"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "<code / status_code / HTTP status>",
+            "meaning": "Set at send time."
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "no response (network/timeout)"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "500",
+            "meaning": "Set at send time."
+          }
+        ]
+      }
+    },
+    "/dlr/wa": {
+      "post": {
+        "operationId": "receiveWhatsappDeliveryReport",
+        "summary": "Receive a WhatsApp delivery receipt",
+        "description": "OneXtel calls this route, not Shopify. No authentication is checked. The connector does not forward anything to Shopify: the result is stored in MongoDB and shown in the app's DLR tab. 'Shopify app status' below means the status stored for that tab.\n\nReads `entry[0].changes[0].value.statuses[0]` (Meta webhook shape) and updates the WADLR record whose `msgId` equals `statuses[0].id`, setting status, timestamp, errorCode and error. Inbound messages (`value.messages`) are not handled.\n\n| OneXtel status / code | Shopify app status | Shopify app code | Meaning |\n| --- | --- | --- | --- |\n| send API returns [ {messageId} ] | INITIATED | null, or response code when != 200 | Set at send time. |\n| send API returns no messageId | FAILED | <response [0].code> | Set at send time. |\n| send threw (HTTP error / network) | (new record) status default NOT TRIGGERED | 500 | A second WADLR record is written with the error message. |\n| statuses[0].status (sent, delivered, read, failed) | <passed through as-is> | <statuses[0].errors.code, passed through> | Receipt values are stored unmapped. Note: `errors` is an array in Meta-style payloads, so `.code` reads undefined and errorCode is stored as an empty string. |\n",
+        "tags": [
+          "OneXtel delivery reports",
+          "WhatsApp"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "entry": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "changes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "value": {
+                                "type": "object",
+                                "properties": {
+                                  "statuses": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "id": {
+                                          "type": "string",
+                                          "description": "Message id returned by the send API."
+                                        },
+                                        "status": {
+                                          "type": "string"
+                                        },
+                                        "timestamp": {
+                                          "type": "string"
+                                        },
+                                        "recipient_id": {
+                                          "type": "string"
+                                        },
+                                        "errors": {
+                                          "description": "Read as `errors.code` / `errors.message` (object access). Must be present: when absent the handler throws and answers 500 and nothing is saved.",
+                                          "type": [
+                                            "object",
+                                            "array"
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "id",
+                                        "status"
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "entry"
+                ]
+              },
+              "example": {
+                "entry": [
+                  {
+                    "changes": [
+                      {
+                        "value": {
+                          "statuses": [
+                            {
+                              "id": "wamid.HBgM0000000000",
+                              "status": "delivered",
+                              "timestamp": "1765960005",
+                              "recipient_id": "919XXXXXXXXX",
+                              "errors": {}
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Processed (also when no record matched).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "DLR saved successfully"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Payload not in the expected shape (including a status with no `errors` field) or database error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                },
+                "example": {
+                  "error": "Error saving WA DLR"
+                }
+              }
+            }
+          }
+        },
+        "x-error-code-mapping": [
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "send API returns [ {messageId} ]"
+            ],
+            "platformStatus": "INITIATED",
+            "platformCode": "null, or response code when != 200",
+            "meaning": "Set at send time."
+          },
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "send API returns no messageId"
+            ],
+            "platformStatus": "FAILED",
+            "platformCode": "<response [0].code>",
+            "meaning": "Set at send time."
+          },
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "send threw (HTTP error / network)"
+            ],
+            "platformStatus": "(new record) status default NOT TRIGGERED",
+            "platformCode": "500",
+            "meaning": "A second WADLR record is written with the error message."
+          },
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "statuses[0].status (sent, delivered, read, failed)"
+            ],
+            "platformStatus": "<passed through as-is>",
+            "platformCode": "<statuses[0].errors.code, passed through>",
+            "meaning": "Receipt values are stored unmapped. Note: `errors` is an array in Meta-style payloads, so `.code` reads undefined and errorCode is stored as an empty string."
+          }
+        ],
+        "x-unverified": "Exact OneXtel WhatsApp DLR envelope not in repo; inferred from the fields the handler reads. Whether OneXtel always includes `errors` is unknown; if not, successful receipts fail with 500."
+      }
+    },
+    "/dlr/rcs": {
+      "post": {
+        "operationId": "receiveRcsDeliveryReport",
+        "summary": "Receive an RCS delivery receipt or suggestion response",
+        "description": "OneXtel calls this route, not Shopify. No authentication is checked. The connector does not forward anything to Shopify: the result is stored in MongoDB and shown in the app's DLR tab. 'Shopify app status' below means the status stored for that tab.\n\nDelivery events update the RCSDLR record with `msgId = entity.messageId`, enforcing order (DELIVERED only after SENT/INITIATED, READ only after DELIVERED). User suggestion responses (`entityType: USER_MESSAGE` with `entity.suggestionResponse`) are saved as Advanced DLR records using `custref1` (shop), `custref2` (webhook id) and `custref3` (template name) echoed from the send. Free-text user messages without a suggestionResponse are rejected with 400 (no eventType).\n\n| OneXtel status / code | Shopify app status | Shopify app code | Meaning |\n| --- | --- | --- | --- |\n| SEND_MESSAGE_SUCCESS | SENT | - | Sent; FAILED instead if entity.error.code is present. |\n| MESSAGE_DELIVERED | DELIVERED | - | Applied only if current status is SENT or INITIATED; FAILED if entity.error.code present. |\n| MESSAGE_READ | READ | - | Applied only if current status is DELIVERED; FAILED if entity.error.code present. |\n| SEND_MESSAGE_FAILURE | FAILED | <entity.error.code, passed through> | Failed; error = entity.error.message. Codes such as 4019 are not mapped. |\n| entityType USER_MESSAGE with suggestionResponse | Advanced DLR ACTION / REPLY | - | Stored as an RCSActionDLR record (not a status change). |\n| any other eventType | (ignored) | - | Fallthrough: 200 `Unknown event type, ignored`. |\n| send API returns [ {messageId, code:200} ] | INITIATED | null (or response code when != 200) | Set at send time. |\n| send API returns no messageId | FAILED | <response [0].code> | Set at send time. |\n| send API HTTP error | FAILED | <HTTP status> or 500 | Set at send time. |\n",
+        "tags": [
+          "OneXtel delivery reports",
+          "RCS"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "entityType": {
+                    "type": "string",
+                    "description": "`USER_MESSAGE` for suggestion responses."
+                  },
+                  "entity": {
+                    "type": "object",
+                    "properties": {
+                      "messageId": {
+                        "type": "string"
+                      },
+                      "eventType": {
+                        "type": "string",
+                        "enum": [
+                          "SEND_MESSAGE_SUCCESS",
+                          "MESSAGE_DELIVERED",
+                          "MESSAGE_READ",
+                          "SEND_MESSAGE_FAILURE"
+                        ]
+                      },
+                      "sendTime": {
+                        "type": "string",
+                        "description": "ISO time; stored as epoch ms."
+                      },
+                      "error": {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "type": [
+                              "string",
+                              "integer"
+                            ]
+                          },
+                          "message": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "suggestionResponse": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "ACTION",
+                              "REPLY"
+                            ]
+                          },
+                          "postBack": {
+                            "type": "object",
+                            "properties": {
+                              "data": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "plainText": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "required": [
+                      "messageId"
+                    ]
+                  },
+                  "userPhoneNumber": {
+                    "type": "string"
+                  },
+                  "sender": {
+                    "type": "string"
+                  },
+                  "custref1": {
+                    "type": "string",
+                    "description": "Shop domain (required for suggestion responses)."
+                  },
+                  "custref2": {
+                    "type": "string",
+                    "description": "Shopify webhook id (required for suggestion responses)."
+                  },
+                  "custref3": {
+                    "type": "string",
+                    "description": "Template name."
+                  }
+                },
+                "required": [
+                  "entity"
+                ]
+              },
+              "example": {
+                "entityType": "STATUS_EVENT",
+                "entity": {
+                  "messageId": "msg_123",
+                  "eventType": "MESSAGE_DELIVERED",
+                  "sendTime": "2026-12-17T04:30:05Z"
+                },
+                "userPhoneNumber": "919XXXXXXXXX",
+                "sender": "brand_agent",
+                "custref1": "example-store.myshopify.com",
+                "custref2": "b1c2d3e4-0000-0000-0000-000000000000",
+                "custref3": "order_update"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Processed, saved as Advanced DLR, or ignored.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "message": "DLR processed successfully"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing `entity.messageId`, `eventType`, or (for suggestion responses) `custref1`/`custref2`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                },
+                "example": {
+                  "error": "Missing messageId"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Database error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                },
+                "example": {
+                  "error": "Error saving RCS DLR"
+                }
+              }
+            }
+          }
+        },
+        "x-error-code-mapping": [
+          {
+            "channel": "RCS",
+            "onextel": [
+              "SEND_MESSAGE_SUCCESS"
+            ],
+            "platformStatus": "SENT",
+            "platformCode": null,
+            "meaning": "Sent; FAILED instead if entity.error.code is present."
+          },
+          {
+            "channel": "RCS",
+            "onextel": [
+              "MESSAGE_DELIVERED"
+            ],
+            "platformStatus": "DELIVERED",
+            "platformCode": null,
+            "meaning": "Applied only if current status is SENT or INITIATED; FAILED if entity.error.code present."
+          },
+          {
+            "channel": "RCS",
+            "onextel": [
+              "MESSAGE_READ"
+            ],
+            "platformStatus": "READ",
+            "platformCode": null,
+            "meaning": "Applied only if current status is DELIVERED; FAILED if entity.error.code present."
+          },
+          {
+            "channel": "RCS",
+            "onextel": [
+              "SEND_MESSAGE_FAILURE"
+            ],
+            "platformStatus": "FAILED",
+            "platformCode": "<entity.error.code, passed through>",
+            "meaning": "Failed; error = entity.error.message. Codes such as 4019 are not mapped."
+          },
+          {
+            "channel": "RCS",
+            "onextel": [
+              "entityType USER_MESSAGE with suggestionResponse"
+            ],
+            "platformStatus": "Advanced DLR ACTION / REPLY",
+            "platformCode": null,
+            "meaning": "Stored as an RCSActionDLR record (not a status change)."
+          },
+          {
+            "channel": "RCS",
+            "onextel": [
+              "any other eventType"
+            ],
+            "platformStatus": "(ignored)",
+            "platformCode": null,
+            "meaning": "Fallthrough: 200 `Unknown event type, ignored`."
+          },
+          {
+            "channel": "RCS",
+            "onextel": [
+              "send API returns [ {messageId, code:200} ]"
+            ],
+            "platformStatus": "INITIATED",
+            "platformCode": "null (or response code when != 200)",
+            "meaning": "Set at send time."
+          },
+          {
+            "channel": "RCS",
+            "onextel": [
+              "send API returns no messageId"
+            ],
+            "platformStatus": "FAILED",
+            "platformCode": "<response [0].code>",
+            "meaning": "Set at send time."
+          },
+          {
+            "channel": "RCS",
+            "onextel": [
+              "send API HTTP error"
+            ],
+            "platformStatus": "FAILED",
+            "platformCode": "<HTTP status> or 500",
+            "meaning": "Set at send time."
+          }
+        ],
+        "x-unverified": "`entityType` value for delivery events (shown as STATUS_EVENT) is not read by the code and is a guess."
+      }
+    },
+    "/api/webhooks/{event}/{shopName}": {
+      "post": {
+        "operationId": "receiveShopifyEvent",
+        "summary": "Receive a Shopify store event and send mapped messages",
+        "description": "Shopify calls this for every topic the connector subscribed to when a mapping was saved. Body is read as raw text. The connector answers 200 immediately, then for the shop + event (from `X-Shopify-Topic`, `/` replaced by `_`) loads all SMS, WhatsApp and RCS mappings and sends one message per mapping:\n- **Recipient**: first non-empty of `phone`, `customer.phone`, `default_address.phone`, `customer.default_address.phone`, `billing_address.phone`, `shipping_address.phone`, `destination.phone`. For `refunds_create` the order is first fetched from Shopify Admin GraphQL to fill these.\n- **Placeholders**: each mapping's dot paths are resolved against the payload, falling back to `secondary`.\n- **SMS**: `POST SMS_SEND_URL` (OneXtel V2 `/send_sms`; `GLOBAL_SMS_SEND_URL` for global) header `apikey`, body `{sms:[{sender, recipient (digits only), type:\"SI\", messageBody, templateId, entityId, unicode, custRef1:<SMSDLR id>}], validation:true}`. Empty sender/recipient/body is refused before sending.\n- **WhatsApp**: `POST WA_MSG_URL` header `apikey`, body `{wa:[{messaging_product:\"whatsapp\", recipient, sender, type:\"template\", template:{name, language:{code}, components}, custref1:shop, custref2:\"<webhookId>#<templateId>\", custref3:\"<event>#<accountId>\"}]}`.\n- **RCS**: `POST RCS_API_URL` header `apiKey`, body `{rcs:[{messageType, recipient, sender:senderProfile, contentMessage:{templateMessage:{templateCode, customParams:<JSON string>}, ttl?}, custref1:shop, custref2:webhookId, custref3:templateName}]}`. `[name]` placeholders are collected from the template text, card fields and suggestions.\n- **fulfillments_update**: skipped if there is no `tracking_number`/`tracking_numbers[0]`; deduplicated on (shop, fulfillment id, tracking number) via a unique index, so each tracking number notifies once; the order is fetched and attached as `body.order`.\nNo other deduplication: a Shopify redelivery of the same webhook id sends again. No retries on OneXtel errors; each outcome is written to the channel's DLR log. The UI offers these topics: customers_create, customers_enable, customers_disable, orders_cancelled, orders_create, orders_fulfilled, orders_paid, orders_partially_fulfilled, fulfillments_update, refunds_create.",
+        "tags": [
+          "Platform events",
+          "SMS",
+          "WhatsApp",
+          "RCS"
+        ],
+        "parameters": [
+          {
+            "name": "event",
+            "in": "path",
+            "required": true,
+            "description": "Topic in snake_case as registered. Routing only; the handler reads `X-Shopify-Topic`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "customers_create",
+                "customers_enable",
+                "customers_disable",
+                "orders_cancelled",
+                "orders_create",
+                "orders_fulfilled",
+                "orders_paid",
+                "orders_partially_fulfilled",
+                "fulfillments_update",
+                "refunds_create"
+              ],
+              "description": "Shopify webhook topic in snake_case. The UI offers these values (client/utils/payloadMapper.js `ProductEvents`). The server does not validate the value; it upper-cases it and passes it to Shopify `webhookSubscriptionCreate` as the topic, so an unknown topic fails there."
+            },
+            "example": "orders_create"
+          },
+          {
+            "name": "shopName",
+            "in": "path",
+            "required": true,
+            "description": "Shop domain the subscription was registered with (`/api/webhooks/<event>/<shop>`). Routing only; the handler uses the `X-Shopify-Shop-Domain` header instead.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "example-store.myshopify.com"
+          },
+          {
+            "name": "X-Shopify-Topic",
+            "in": "header",
+            "required": true,
+            "description": "Webhook topic, e.g. `orders/create`. Converted to snake_case and used to look up mappings.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "orders/create"
+          },
+          {
+            "name": "X-Shopify-Shop-Domain",
+            "in": "header",
+            "required": true,
+            "description": "Shop the event belongs to; mappings are looked up for this shop.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "example-store.myshopify.com"
+          },
+          {
+            "name": "X-Shopify-Webhook-Id",
+            "in": "header",
+            "required": false,
+            "description": "Stored on every delivery record as `webhookId` and echoed in the response text.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "b1c2d3e4-0000-0000-0000-000000000000"
+          },
+          {
+            "name": "X-Shopify-Hmac-Sha256",
+            "in": "header",
+            "required": false,
+            "description": "Validated by `shopify.webhooks.validate`, but the result is NOT enforced (the reject lines are commented out in server/webhooks/middleware.js), so unsigned requests are processed.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{shopifyWebhookHmac}}"
+          },
+          {
+            "name": "X-Shopify-API-Version",
+            "in": "header",
+            "required": false,
+            "description": "Read by the Shopify library during validation.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "2025-01"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "phone": {
+                    "type": "string"
+                  },
+                  "customer": {
+                    "type": "object",
+                    "properties": {
+                      "phone": {
+                        "type": "string"
+                      },
+                      "first_name": {
+                        "type": "string"
+                      },
+                      "default_address": {
+                        "type": "object",
+                        "properties": {
+                          "phone": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "default_address": {
+                    "type": "object",
+                    "properties": {
+                      "phone": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "billing_address": {
+                    "type": "object",
+                    "properties": {
+                      "phone": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "shipping_address": {
+                    "type": "object",
+                    "properties": {
+                      "phone": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "destination": {
+                    "type": "object",
+                    "properties": {
+                      "phone": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "order_id": {
+                    "type": "integer",
+                    "description": "refunds_create / fulfillments_update: used to fetch the order from Shopify Admin GraphQL."
+                  },
+                  "tracking_number": {
+                    "type": "string"
+                  },
+                  "tracking_numbers": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "additionalProperties": true,
+                "description": "Standard Shopify webhook payload for the topic (read as raw text, parsed per handler). Only the fields listed are read directly; placeholder paths can address any field."
+              },
+              "example": {
+                "id": 5000000000001,
+                "name": "#1001",
+                "email": "customer@example.com",
+                "phone": "+919XXXXXXXXX",
+                "total_price": "1499.00",
+                "currency": "INR",
+                "customer": {
+                  "id": 7000000000001,
+                  "first_name": "Asha",
+                  "last_name": "K",
+                  "phone": "+919XXXXXXXXX",
+                  "default_address": {
+                    "phone": "+919XXXXXXXXX"
+                  }
+                },
+                "billing_address": {
+                  "phone": "+919XXXXXXXXX"
+                },
+                "shipping_address": {
+                  "phone": "+919XXXXXXXXX"
+                },
+                "line_items": [
+                  {
+                    "title": "T-shirt",
+                    "quantity": 1
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Accepted; sending continues in the background.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "webhookId: b1c2d3e4-0000-0000-0000-000000000000 => Processing orders_create webhook"
+              }
+            }
+          },
+          "400": {
+            "description": "`X-Shopify-Shop-Domain` missing.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "webhookId: b1c2d3e4-0000-0000-0000-000000000000 => Invalid Shop"
+              }
+            }
+          },
+          "500": {
+            "description": "Webhook validation threw, or `X-Shopify-Topic` missing (Express default error page).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                },
+                "example": {
+                  "error": "Unable to authenticate webhook for undefined"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/webhooks/app_uninstalled/{shopName}": {
+      "post": {
+        "operationId": "receiveAppUninstalled",
+        "summary": "Receive app/uninstalled",
+        "description": "Marks the store inactive and deletes all its sessions. Shop comes from the validated webhook domain. Accounts, mappings and DLR records are kept. The subscription is expected to be declared in the app's TOML/managed webhooks.",
+        "tags": [
+          "Platform events"
+        ],
+        "parameters": [
+          {
+            "name": "shopName",
+            "in": "path",
+            "required": true,
+            "description": "Shop domain the subscription was registered with (`/api/webhooks/<event>/<shop>`). Routing only; the handler uses the `X-Shopify-Shop-Domain` header instead.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "example-store.myshopify.com"
+          },
+          {
+            "name": "X-Shopify-Topic",
+            "in": "header",
+            "required": true,
+            "description": "Webhook topic, e.g. `orders/create`. Converted to snake_case and used to look up mappings.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "orders/create"
+          },
+          {
+            "name": "X-Shopify-Shop-Domain",
+            "in": "header",
+            "required": true,
+            "description": "Shop the event belongs to; mappings are looked up for this shop.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "example-store.myshopify.com"
+          },
+          {
+            "name": "X-Shopify-Webhook-Id",
+            "in": "header",
+            "required": false,
+            "description": "Stored on every delivery record as `webhookId` and echoed in the response text.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "b1c2d3e4-0000-0000-0000-000000000000"
+          },
+          {
+            "name": "X-Shopify-Hmac-Sha256",
+            "in": "header",
+            "required": false,
+            "description": "Validated by `shopify.webhooks.validate`, but the result is NOT enforced (the reject lines are commented out in server/webhooks/middleware.js), so unsigned requests are processed.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{shopifyWebhookHmac}}"
+          },
+          {
+            "name": "X-Shopify-API-Version",
+            "in": "header",
+            "required": false,
+            "description": "Read by the Shopify library during validation.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "2025-01"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "example": {
+                "id": 60000000001,
+                "name": "Example Store",
+                "myshopify_domain": "example-store.myshopify.com"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Uninstall processed.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "example-store.myshopify.com uninstalled successfully"
+              }
+            }
+          },
+          "500": {
+            "description": "Validation or database error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                },
+                "example": {
+                  "error": "Unable to process webhook for example-store.myshopify.com/APP_UNINSTALLED"
+                }
+              }
+            }
+          }
+        },
+        "x-unverified": "How app/uninstalled is subscribed is not in server code (no registration call for it); assumed to be the app TOML/managed webhook config."
+      }
+    },
+    "/api/webhooks/checkouts_create/{shopName}": {
+      "post": {
+        "operationId": "receiveCheckoutsCreate",
+        "summary": "Receive checkouts/create (log only)",
+        "description": "Logs the payload and answers 200. No message is sent. The UI no longer offers this event (removed for missing scope / no phone).",
+        "tags": [
+          "Platform events"
+        ],
+        "parameters": [
+          {
+            "name": "shopName",
+            "in": "path",
+            "required": true,
+            "description": "Shop domain the subscription was registered with (`/api/webhooks/<event>/<shop>`). Routing only; the handler uses the `X-Shopify-Shop-Domain` header instead.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "example-store.myshopify.com"
+          },
+          {
+            "name": "X-Shopify-Topic",
+            "in": "header",
+            "required": false,
+            "description": "Webhook topic, e.g. `orders/create`. Converted to snake_case and used to look up mappings.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "orders/create"
+          },
+          {
+            "name": "X-Shopify-Shop-Domain",
+            "in": "header",
+            "required": true,
+            "description": "Shop the event belongs to; mappings are looked up for this shop.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "example-store.myshopify.com"
+          },
+          {
+            "name": "X-Shopify-Webhook-Id",
+            "in": "header",
+            "required": false,
+            "description": "Stored on every delivery record as `webhookId` and echoed in the response text.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "b1c2d3e4-0000-0000-0000-000000000000"
+          },
+          {
+            "name": "X-Shopify-Hmac-Sha256",
+            "in": "header",
+            "required": false,
+            "description": "Validated by `shopify.webhooks.validate`, but the result is NOT enforced (the reject lines are commented out in server/webhooks/middleware.js), so unsigned requests are processed.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{shopifyWebhookHmac}}"
+          },
+          {
+            "name": "X-Shopify-API-Version",
+            "in": "header",
+            "required": false,
+            "description": "Read by the Shopify library during validation.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "2025-01"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "example": {
+                "id": 900000001,
+                "token": "chk_123",
+                "phone": "+919XXXXXXXXX"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Logged.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "webhookId: b1c2d3e4-0000-0000-0000-000000000000 => checkouts_create received"
+              }
+            }
+          },
+          "500": {
+            "description": "Webhook validation threw.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                },
+                "example": {
+                  "error": "Unable to authenticate webhook for undefined"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/webhooks/checkouts_delete/{shopName}": {
+      "post": {
+        "operationId": "receiveCheckoutsDelete",
+        "summary": "Receive checkouts/delete (log only)",
+        "description": "Logs the payload and answers 200. No message is sent. The UI no longer offers this event (removed for missing scope / no phone).",
+        "tags": [
+          "Platform events"
+        ],
+        "parameters": [
+          {
+            "name": "shopName",
+            "in": "path",
+            "required": true,
+            "description": "Shop domain the subscription was registered with (`/api/webhooks/<event>/<shop>`). Routing only; the handler uses the `X-Shopify-Shop-Domain` header instead.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "example-store.myshopify.com"
+          },
+          {
+            "name": "X-Shopify-Topic",
+            "in": "header",
+            "required": false,
+            "description": "Webhook topic, e.g. `orders/create`. Converted to snake_case and used to look up mappings.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "orders/create"
+          },
+          {
+            "name": "X-Shopify-Shop-Domain",
+            "in": "header",
+            "required": true,
+            "description": "Shop the event belongs to; mappings are looked up for this shop.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "example-store.myshopify.com"
+          },
+          {
+            "name": "X-Shopify-Webhook-Id",
+            "in": "header",
+            "required": false,
+            "description": "Stored on every delivery record as `webhookId` and echoed in the response text.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "b1c2d3e4-0000-0000-0000-000000000000"
+          },
+          {
+            "name": "X-Shopify-Hmac-Sha256",
+            "in": "header",
+            "required": false,
+            "description": "Validated by `shopify.webhooks.validate`, but the result is NOT enforced (the reject lines are commented out in server/webhooks/middleware.js), so unsigned requests are processed.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{shopifyWebhookHmac}}"
+          },
+          {
+            "name": "X-Shopify-API-Version",
+            "in": "header",
+            "required": false,
+            "description": "Read by the Shopify library during validation.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "2025-01"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "example": {
+                "id": 900000001,
+                "token": "chk_123",
+                "phone": "+919XXXXXXXXX"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Logged.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "webhookId: b1c2d3e4-0000-0000-0000-000000000000 => checkouts_delete received"
+              }
+            }
+          },
+          "500": {
+            "description": "Webhook validation threw.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                },
+                "example": {
+                  "error": "Unable to authenticate webhook for undefined"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/gdpr/{topic}": {
+      "post": {
+        "operationId": "receiveGdprWebhook",
+        "summary": "Receive a Shopify mandatory compliance webhook",
+        "description": "GDPR topics. `verifyHmac` computes HMAC-SHA256 (base64) of `JSON.stringify(req.body)` with `SHOPIFY_API_SECRET` and compares it with `X-Shopify-Hmac-Sha256`. Handlers only log the request; no data is exported or deleted.",
+        "tags": [
+          "Platform events"
+        ],
+        "parameters": [
+          {
+            "name": "topic",
+            "in": "path",
+            "required": true,
+            "description": "Compliance topic. Any other value returns 403.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "customers_data_request",
+                "customers_redact",
+                "shop_redact"
+              ]
+            },
+            "example": "customers_redact"
+          },
+          {
+            "name": "X-Shopify-Hmac-Sha256",
+            "in": "header",
+            "required": true,
+            "description": "Base64 HMAC-SHA256 of the body.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{shopifyWebhookHmac}}"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "shop_id": {
+                    "type": "integer"
+                  },
+                  "shop_domain": {
+                    "type": "string"
+                  },
+                  "customer": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      },
+                      "email": {
+                        "type": "string"
+                      },
+                      "phone": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "orders_to_redact": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "orders_requested": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    }
+                  },
+                  "data_request": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "shop_domain"
+                ]
+              },
+              "example": {
+                "shop_id": 60000000001,
+                "shop_domain": "example-store.myshopify.com",
+                "customer": {
+                  "id": 7000000000001,
+                  "email": "customer@example.com",
+                  "phone": "+919XXXXXXXXX"
+                },
+                "orders_to_redact": [
+                  5000000000001
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Acknowledged (empty body)."
+          },
+          "401": {
+            "description": "HMAC mismatch (empty body)."
+          },
+          "403": {
+            "description": "Unknown topic or handler error.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "An error occured"
+              }
+            }
+          }
+        },
+        "x-unverified": "HMAC is computed over re-serialised JSON, not the raw body; it matches only when Shopify's serialisation round-trips identically."
+      }
+    }
+  },
+  "webhooks": {
+    "shopifyWebhookSubscriptionCreate": {
+      "post": {
+        "operationId": "shopifyWebhookSubscriptionCreate",
+        "summary": "Subscribe the connector to a Shopify topic",
+        "description": "Sent when a mapping is saved for an event that has no stored subscription. This is an outbound call to Shopify Admin GraphQL (`POST https://<shop>/admin/api/<SHOPIFY_API_VERSION>/graphql.json`, header `X-Shopify-Access-Token: <offline token>`, set by @shopify/shopify-api). It is NOT a status webhook: the connector never pushes delivery status, inbound replies or clicks to Shopify; those stay in the connector's MongoDB and the embedded app's DLR tab, so no error-code mapping applies here (see the `/dlr/*` operations for the mapping into the app's DLR status).",
+        "tags": [
+          "Platform events"
+        ],
+        "parameters": [
+          {
+            "name": "X-Shopify-Access-Token",
+            "in": "header",
+            "required": true,
+            "description": "Shop's offline access token from token exchange.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{shopifyOfflineAccessToken}}"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "query": {
+                    "type": "string"
+                  },
+                  "variables": {
+                    "type": "object",
+                    "properties": {
+                      "topic": {
+                        "type": "string"
+                      },
+                      "webhookSubscription": {
+                        "type": "object",
+                        "properties": {
+                          "callbackUrl": {
+                            "type": "string"
+                          },
+                          "format": {
+                            "type": "string",
+                            "const": "JSON"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "query": "mutation webhookSubscriptionCreate($topic: WebhookSubscriptionTopic!, $webhookSubscription: WebhookSubscriptionInput!) { webhookSubscriptionCreate(topic: $topic, webhookSubscription: $webhookSubscription) { userErrors { field message } webhookSubscription { id } } }",
+                "variables": {
+                  "topic": "ORDERS_CREATE",
+                  "webhookSubscription": {
+                    "callbackUrl": "https://{{connectorHost}}/api/webhooks/orders_create/example-store.myshopify.com",
+                    "format": "JSON"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Subscription id or userErrors.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "data": {
+                    "webhookSubscriptionCreate": {
+                      "userErrors": [],
+                      "webhookSubscription": {
+                        "id": "gid://shopify/WebhookSubscription/1000000001"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "shopifyWebhookSubscriptionDelete": {
+      "post": {
+        "operationId": "shopifyWebhookSubscriptionDelete",
+        "summary": "Remove a Shopify topic subscription",
+        "description": "Sent when the last mapping for an event is deleted or moved to another event. This is an outbound call to Shopify Admin GraphQL (`POST https://<shop>/admin/api/<SHOPIFY_API_VERSION>/graphql.json`, header `X-Shopify-Access-Token: <offline token>`, set by @shopify/shopify-api). It is NOT a status webhook: the connector never pushes delivery status, inbound replies or clicks to Shopify; those stay in the connector's MongoDB and the embedded app's DLR tab, so no error-code mapping applies here (see the `/dlr/*` operations for the mapping into the app's DLR status).",
+        "tags": [
+          "Platform events"
+        ],
+        "parameters": [
+          {
+            "name": "X-Shopify-Access-Token",
+            "in": "header",
+            "required": true,
+            "description": "Shop's offline access token from token exchange.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{shopifyOfflineAccessToken}}"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "query": {
+                    "type": "string"
+                  },
+                  "variables": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "query": "mutation webhookSubscriptionDelete($id: ID!) { webhookSubscriptionDelete(id: $id) { deletedWebhookSubscriptionId userErrors { field message } } }",
+                "variables": {
+                  "id": "gid://shopify/WebhookSubscription/1000000001"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Deleted id or userErrors.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "data": {
+                    "webhookSubscriptionDelete": {
+                      "deletedWebhookSubscriptionId": "gid://shopify/WebhookSubscription/1000000001",
+                      "userErrors": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "shopifyOrderLookup": {
+      "post": {
+        "operationId": "shopifyOrderLookup",
+        "summary": "Fetch an order for phone and name enrichment",
+        "description": "Sent while handling `refunds_create` (to find a phone) and `fulfillments_update` (to attach `body.order`). On failure, refunds_create records an error and sends nothing; fulfillments_update still sends with what it has. This is an outbound call to Shopify Admin GraphQL (`POST https://<shop>/admin/api/<SHOPIFY_API_VERSION>/graphql.json`, header `X-Shopify-Access-Token: <offline token>`, set by @shopify/shopify-api). It is NOT a status webhook: the connector never pushes delivery status, inbound replies or clicks to Shopify; those stay in the connector's MongoDB and the embedded app's DLR tab, so no error-code mapping applies here (see the `/dlr/*` operations for the mapping into the app's DLR status).",
+        "tags": [
+          "Platform events"
+        ],
+        "parameters": [
+          {
+            "name": "X-Shopify-Access-Token",
+            "in": "header",
+            "required": true,
+            "description": "Shop's offline access token from token exchange.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{shopifyOfflineAccessToken}}"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "query": {
+                    "type": "string"
+                  },
+                  "variables": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "query": "query getOrder($id: ID!) { order(id: $id) { id name email phone customer { firstName lastName phone defaultAddress { phone } } billingAddress { phone } shippingAddress { firstName lastName phone } } }",
+                "variables": {
+                  "id": "gid://shopify/Order/5000000000001"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Order fields.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "example": {
+                  "data": {
+                    "order": {
+                      "id": "gid://shopify/Order/5000000000001",
+                      "name": "#1001",
+                      "email": "customer@example.com",
+                      "phone": "+919XXXXXXXXX",
+                      "customer": {
+                        "firstName": "Asha",
+                        "lastName": "K",
+                        "phone": "+919XXXXXXXXX",
+                        "defaultAddress": {
+                          "phone": "+919XXXXXXXXX"
+                        }
+                      },
+                      "billingAddress": {
+                        "phone": "+919XXXXXXXXX"
+                      },
+                      "shippingAddress": {
+                        "firstName": "Asha",
+                        "lastName": "K",
+                        "phone": "+919XXXXXXXXX"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
