@@ -110,7 +110,7 @@ send.
 | Channel | Purpose | Where you enter it | URL |
 | --- | --- | --- | --- |
 | WhatsApp | Outbound | MoEngage sender — URL | `https://mo.onexaura.com/moengage/whatsapp/outbound` |
-| WhatsApp | Delivery reports — only on senders with RCS fallback | OneXtel callback — Callback URL, header `callback` | `https://mo.onexaura.com/moengage/whatsapp/dlr` |
+| WhatsApp | Delivery reports | OneXtel callback — Callback URL, header `callback` | `https://mo.onexaura.com/moengage/whatsapp/dlr` |
 | WhatsApp | Inbound and button clicks | OneXtel callback — Callback URL, `?callback_url=` query param | `https://mo.onexaura.com/moengage/whatsapp/inbound` |
 | RCS | Outbound | MoEngage sender — API URL | `https://mo.onexaura.com/moengage/rcs/outbound` |
 | RCS | Button clicks | OneXtel callback — Callback URL, header `callback` | `https://mo.onexaura.com/moengage/rcs/inbound` |
@@ -119,14 +119,16 @@ send.
 | SMS | Delivery reports — plain SMS, and the SMS leg of an RCS fallback | OneXtel callback — Callback URL, header `callback` | `https://mo.onexaura.com/moengage/sms/dlr` |
 
 <Note>
-The WhatsApp **delivery notification** callback is the exception. On an API key whose senders
-all go without RCS fallback, it can take the callback URL MoEngage generates for you and go
-straight to MoEngage. Once any sender on the key has RCS fallback, it goes through the connector
-instead, so the connector can hold a WhatsApp failure while the RCS leg runs; receipts of that
-key's senders without fallback pass through unchanged. Every RCS and SMS callback goes through
-the connector, with MoEngage's URL in the `callback` header. That puts every receipt in the
-connector's logs, which is the only way to tell later whether OneXtel sent a report that MoEngage
-did not count.
+Every delivery report goes through the connector, with MoEngage's URL in the `callback` header.
+The connector turns each failure into one of MoEngage's codes (see
+[Error code mapping](#error-code-mapping)), holds a WhatsApp failure while an RCS fallback runs,
+and logs every receipt, which is the only way to tell later whether OneXtel sent a report that
+MoEngage did not count.
+
+Older WhatsApp setups send delivery reports straight to MoEngage, with **Callback Format Type**
+`MoEngage` and MoEngage's URL as the **Callback URL**. They keep working, without MoEngage's
+failure codes. Move them to the connector before adding RCS fallback, or when you want those
+codes.
 </Note>
 
 <Warning>
@@ -169,22 +171,44 @@ hosts, so check it before saving.
     </Frame>
   </Step>
   <Step title="Configure the delivery report callback">
-    In OneXtel, go to **Configuration → Add New Callback**. Give it a title, set **Channel**
-    to `WhatsApp` and **Callback Format Type** to `MoEngage`, and select the same API key you
-    used in MoEngage.
+    In MoEngage, copy the delivery tracking URL from the OneXtel sender. It is shown under
+    **Enable delivery tracking**, with a copy button.
 
-    Under **Request Configuration**, set **Type** to `Delivery Notification` and **HTTP
-    Method** to `POST`. Paste the MoEngage delivery tracking URL, then save. MoEngage shows it
-    under **Enable delivery tracking** on the OneXtel sender, with a copy button.
+    In OneXtel, go to **Configuration → Add New Callback** and add a callback with the same API
+    key you used in MoEngage:
+
+    | Field | Value |
+    | --- | --- |
+    | Title | Any name, for example `MoEngage_DN` |
+    | Channel | `WhatsApp` |
+    | Callback Format Type | `Meta` |
+    | Type | `Delivery Notification` |
+    | HTTP Method | `POST` |
+    | Callback URL | `https://mo.onexaura.com/moengage/whatsapp/dlr` |
+    | Header | Click **+** under **Add Header**. Key `callback`, value = the MoEngage delivery tracking URL, the URL alone |
+
+    Keep `custref1` and `custref2` ticked in the callback's field list, then save.
 
     <Frame caption="Callback Configuration — Add New Callback">
       <img src="/images/plugins/moengage-rcs-callback-list.png" alt="OneXtel Config page on the Callback Configuration tab with the Add New Callback button highlighted" />
     </Frame>
+
+    <Frame caption="WhatsApp delivery callback: Callback Format Meta, the connector whatsapp/dlr URL, and your MoEngage delivery tracking URL in the `callback` header at the bottom of the form">
+      <img src="/images/plugins/moengage-whatsapp-fallback-callback-wa.png" alt="OneXtel Edit Callback screen with Channel WhatsApp, Callback Format Meta, Type Delivery Notification, method POST, the connector whatsapp/dlr URL, a request preview that starts with custref1 to custref5, and a callback header row with a MoEngage URL" />
+    </Frame>
+
+    <Warning>
+    **Set Callback Format Type to `Meta`, not `MoEngage`, and add the `callback` header.** The
+    connector reads OneXtel's Meta format and forwards each report to the URL in the header.
+    Without the header, reports never reach your MoEngage account. Without `custref1`, which
+    carries MoEngage's message ID, the connector cannot match a report to its message and drops
+    it.
+    </Warning>
   </Step>
   <Step title="Configure the inbound callback">
-    Add a second callback in OneXtel with the same channel, format type, and API key. Under
-    **Request Configuration**, set **Type** to `Incoming` and **HTTP Method** to `POST`, and
-    enter this URL:
+    Add a second callback in OneXtel with **Channel** `WhatsApp`, **Callback Format Type**
+    `MoEngage`, and the same API key. Under **Request Configuration**, set **Type** to
+    `Incoming` and **HTTP Method** to `POST`, and enter this URL:
 
     ```
     https://mo.onexaura.com/moengage/whatsapp/inbound?callback_url=YOUR_MOENGAGE_DLR_URL
@@ -349,19 +373,17 @@ fallback on some campaigns only, see [Fallback on some campaigns only](#fallback
     as the WhatsApp template, using the variable names above, must already exist.
   </Step>
   <Step title="Route the delivery callbacks through the connector">
-    On the same API key, replace the WhatsApp delivery callback from step 3 and add an RCS one:
+    The fallback needs both delivery callbacks on the same API key to go through the connector:
 
     | Channel | Type | Callback Format Type | Callback URL | Header `callback` |
     | --- | --- | --- | --- | --- |
     | WhatsApp | Delivery Notification | Meta | `https://mo.onexaura.com/moengage/whatsapp/dlr` | Your MoEngage WhatsApp DLR URL |
     | RCS | Delivery Notification | RCS | `https://mo.onexaura.com/moengage/rcs/dlr` | Your MoEngage RCS DLR URL |
 
-    Tick `custref1` and `custref2` in both callbacks' field lists. If the key already has an RCS
-    delivery callback for RCS campaigns, keep it — WhatsApp fallback receipts use the same one.
-
-    <Frame caption="WhatsApp delivery callback for a sender with RCS fallback: Callback Format Meta, the connector whatsapp/dlr URL, and your MoEngage WhatsApp DLR URL in the `callback` header">
-      <img src="/images/plugins/moengage-whatsapp-fallback-callback-wa.png" alt="OneXtel Edit Callback screen with Channel WhatsApp, Callback Format Meta, Type Delivery Notification, method POST, the connector whatsapp/dlr URL, a request preview that starts with custref1 to custref5, and a callback header row" />
-    </Frame>
+    The WhatsApp one is the callback from step 3. If yours is an older one that goes straight to
+    MoEngage, with Callback Format Type `MoEngage`, change it to match step 3. Then add the RCS
+    one. Tick `custref1` and `custref2` in both callbacks' field lists. If the key already has an
+    RCS delivery callback for RCS campaigns, keep it — WhatsApp fallback receipts use the same one.
 
     <Frame caption="RCS delivery callback on the same API key: Callback Format RCS, the connector rcs/dlr URL, and your MoEngage RCS DLR URL in the `callback` header">
       <img src="/images/plugins/moengage-whatsapp-fallback-callback-rcs.png" alt="OneXtel Edit Callback screen with Channel RCS, Callback Format RCS, Type Delivery Notification, method POST, the connector rcs/dlr URL, a request preview that starts with botId and custref1 to custref5, and a callback header row" />
@@ -405,8 +427,8 @@ WhatsApp senders in MoEngage for the same WABA:
 | Without fallback | `<apikey>~<wabaId>` | WhatsApp only |
 
 Both senders can use the same OneXtel API key and the same two callbacks from the previous steps.
-Every send carries MoEngage's `msg_id` in `custref1`, and the connector passes a receipt from the
-sender without fallback straight to MoEngage, so nothing else changes.
+Every send carries MoEngage's `msg_id` in `custref1`, and the connector forwards a receipt from the
+sender without fallback to MoEngage at once, so nothing else changes.
 
 Some sends go out on WhatsApp only even on a sender with fallback: templates with a document
 header, and templates whose RCS version is not yet approved.
@@ -1069,7 +1091,7 @@ Using the wrong one silently breaks callback routing.
 ## Error code mapping
 
 MoEngage's SMS and WhatsApp providers use five failure codes. The connector returns them on send
-replies, and — for SMS — on every delivery report:
+replies, and on every SMS and WhatsApp delivery report that goes through it:
 
 | Code | MoEngage meaning |
 | --- | --- |
@@ -1084,12 +1106,8 @@ replies, and — for SMS — on every delivery report:
 
 **Delivery reports**
 
-On a sender without RCS fallback, WhatsApp delivery reports go straight from OneXtel to MoEngage,
-on the callback URL MoEngage generated for your sender, without passing through the connector.
-For what a failure code means, see [WhatsApp error codes](/api-reference/whatsapp/error-codes).
-
-On a sender with RCS fallback, the connector maps each failure itself. A WhatsApp failure uses
-Meta's code:
+The connector maps each WhatsApp failure onto MoEngage's codes, using Meta's code. For what a Meta
+code means, see [WhatsApp error codes](/api-reference/whatsapp/error-codes).
 
 | Meta code | MoEngage code |
 | --- | --- |
