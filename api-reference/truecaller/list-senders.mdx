@@ -5,8 +5,11 @@ openapi: "/api-reference/truecaller/openapi.yaml GET /v1/senders"
 ---
 
 import TruecallerBeta from '/snippets/truecaller-beta.mdx';
+import { PostmanButton } from '/snippets/download-button.jsx';
 
 <TruecallerBeta />
+
+<PostmanButton href="/api-reference/truecaller/openapi.yaml" file="onextel-truecaller.openapi.yaml" label="Download for Postman" />
 
 A workspace with no senders of its own sends from the platform default sender. New senders are
 requested from the portal's **Senders** page and registered with Truecaller by OneXtel.

@@ -421,3 +421,35 @@ html[data-current-path="/api-reference/payload-validator"] [data-layout-item="pa
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* ---------- Postman download button (snippets/download-button.jsx) ---------- */
+.ox-postman-row {
+  margin: 0 0 20px;
+}
+
+.ox-postman {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 10px;
+  border: 1px solid var(--ox-border-strong);
+  border-radius: var(--ox-radius-lg);
+  background: var(--ox-panel);
+  box-shadow: var(--ox-shadow-soft);
+  color: var(--ox-navy-900);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+  text-decoration: none;
+}
+
+.ox-postman:hover {
+  border-color: #ff6c37;
+  color: var(--ox-navy-950);
+}
+
+.ox-postman-logo {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}

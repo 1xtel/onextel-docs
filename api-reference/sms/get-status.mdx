@@ -3,6 +3,10 @@ title: "Pull Message Status"
 description: "Look up the delivery status of a submitted SMS by its UUID, as an alternative to receiving the delivery report."
 ---
 
+import { PostmanButton } from '/snippets/download-button.jsx';
+
+<PostmanButton href="/openapi/sms.json" file="onextel-sms.openapi.json" label="Download for Postman" />
+
 Retrieve the delivery status of an SMS you've already sent, using the `uuid` (message ID)
 returned at submission. Use this when you'd rather poll for an outcome than wait for the
 [delivery report](/api-reference/sms/dlr-callback) to arrive.
