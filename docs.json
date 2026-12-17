@@ -18,10 +18,10 @@
   },
   "favicon": {
     "light": "/images/Xsymbol.png",
-    "dark": "/images/logo.png"
+    "dark": "/images/Xsymbol.png"
   },
   "logo": {
-    "light": "/images/Xsymbol.png",
+    "light": "/images/logo.png",
     "dark": "/images/logo.png"
   },
   "banner": {
