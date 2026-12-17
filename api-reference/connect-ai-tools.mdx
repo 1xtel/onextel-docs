@@ -1,0 +1,158 @@
+---
+title: "Connect your AI tool to the OneXtel docs"
+sidebarTitle: "Connect your AI tool"
+description: "Let your AI assistant or code editor search and read these docs while you build, through the OneXtel docs MCP server."
+keywords: ["MCP", "AI", "Cursor", "VS Code", "Claude", "llms.txt", "assistant"]
+---
+
+Connect your AI assistant or code editor to the OneXtel docs MCP server, and it can search these
+docs and read whole pages while it helps you build. It then writes requests from the current API
+reference rather than from memory, and names the page each answer comes from.
+
+MCP (Model Context Protocol) is an open standard that lets AI tools fetch content from other
+services. The OneXtel docs MCP server is **read-only**: it searches and reads the public pages of
+this site. It can't see your OneXtel account, messages or API keys, and needs no sign-in.
+
+## The server address
+
+Use this address wherever your tool asks for a remote MCP server or a custom connector:
+
+```text MCP server
+https://onextel-09023014.mintlify.site/mcp
+```
+
+The **Copy page** menu at the top of every page also has **Copy MCP server URL**, **Connect to
+Cursor** and **Connect to VS Code**.
+
+## Connect your tool
+
+<Tabs>
+  <Tab title="Claude">
+    1. Open **Settings → Connectors** and click **Add custom connector**.
+    2. Enter a name, for example `OneXtel docs`, and the server address above. Click **Add**.
+    3. In a chat, open the tools menu (the **+** button) and turn on **OneXtel docs**.
+  </Tab>
+  <Tab title="Claude Code">
+    Run:
+
+    ```bash
+    claude mcp add --transport http onextel-docs https://onextel-09023014.mintlify.site/mcp
+    ```
+
+    Then run `claude mcp list` and check that `onextel-docs` is connected.
+  </Tab>
+  <Tab title="Cursor">
+    1. Open the command palette (<kbd>Cmd+Shift+P</kbd>, or <kbd>Ctrl+Shift+P</kbd> on Windows)
+       and run **Open MCP settings**.
+    2. Click **Add custom MCP**. Cursor opens `mcp.json`.
+    3. Add the server:
+
+       ```json mcp.json
+       {
+         "mcpServers": {
+           "onextel-docs": {
+             "url": "https://onextel-09023014.mintlify.site/mcp"
+           }
+         }
+       }
+       ```
+
+    Or choose **Connect to Cursor** in the **Copy page** menu of any page.
+  </Tab>
+  <Tab title="VS Code">
+    Needs GitHub Copilot in **Agent** mode.
+
+    1. Create `.vscode/mcp.json` in your project.
+    2. Add the server:
+
+       ```json .vscode/mcp.json
+       {
+         "servers": {
+           "onextel-docs": {
+             "type": "http",
+             "url": "https://onextel-09023014.mintlify.site/mcp"
+           }
+         }
+       }
+       ```
+
+    3. Open Copilot Chat and switch to **Agent** mode. The OneXtel docs tools appear in the tools
+       picker.
+
+    Or choose **Connect to VS Code** in the **Copy page** menu of any page.
+  </Tab>
+  <Tab title="Codex">
+    Add the server to `~/.codex/config.toml`:
+
+    ```toml ~/.codex/config.toml
+    [mcp_servers.onextel-docs]
+    url = "https://onextel-09023014.mintlify.site/mcp"
+    ```
+  </Tab>
+</Tabs>
+
+Most tools load a new MCP server only after a restart. If the OneXtel docs tools don't appear,
+check that the address is exactly as above and that the tool is set to HTTP, not stdio.
+
+## What the server gives your tool
+
+| Tool | What it does |
+| --- | --- |
+| Search | Finds pages and sections that match a question, with titles and links |
+| Read the docs | Reads whole pages, or parts of them, by path |
+| Submit feedback | Reports a page that is wrong, out of date or unclear to the docs team |
+
+Your tool decides when to use them. Connected tools also get the OneXtel skill file, a short
+summary of the APIs, their hosts and their authentication.
+
+## Check the connection
+
+Ask a question only the docs can answer, and check that the reply cites a page on this site:
+
+```text Prompt
+Search the OneXtel docs for how to send an approved WhatsApp template, and tell me which page you found it on.
+```
+
+## Prompts that work well
+
+Name the channel, the API and the task. The assistant can then find the right page before it
+writes code.
+
+```text WhatsApp
+Using the OneXtel docs, write a curl request that sends an approved WhatsApp template with two body variables to one number.
+```
+
+```text SMS (India)
+Using the OneXtel docs, send an SMS to an Indian number with a DLT template ID and entity ID, and list the required fields.
+```
+
+```text Fallback
+Using the OneXtel docs, set up WhatsApp to RCS fallback for a send, and explain which delivery reports I will get back.
+```
+
+```text Errors
+Using the OneXtel docs, what does SMS error code 227 mean, and what should I do about it?
+```
+
+<Tip>
+Check the request your assistant writes with the [payload validator](/api-reference/payload-validator)
+before you send it. It shows what the API would reject, without sending anything.
+</Tip>
+
+## Keep your keys out of prompts
+
+Your prompts, and the pages the server returns, pass through your AI tool's provider. Don't
+paste API keys, customer numbers or message content into a prompt. Use placeholders such as
+`YOUR_API_KEY`, and put the real values in your code yourself.
+
+## Plain-text versions of the docs
+
+For tools that read text files instead of connecting to an MCP server:
+
+| File | What it holds |
+| --- | --- |
+| [llms.txt](https://onextel-09023014.mintlify.site/llms.txt) | An index of every page, with a short description of each |
+| [llms-full.txt](https://onextel-09023014.mintlify.site/llms-full.txt) | The full text of the docs in one file |
+| [skill.md](https://onextel-09023014.mintlify.site/skill.md) | A short summary of the OneXtel APIs for AI agents |
+
+Every page is also available as Markdown: choose **View as Markdown** in its **Copy page** menu.
