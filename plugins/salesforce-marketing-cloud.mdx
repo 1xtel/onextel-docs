@@ -95,9 +95,11 @@ the URLs below as `{MID}` and `{connectorBaseUrl}`.
     step 2: Client ID, Client Secret, Auth Base URL, REST Base URL, and JWT Signing Secret.
   </Step>
   <Step title="Add channel credentials">
-    Under **SMS Configuration** and **WhatsApp Configuration**, add your OneXtel API keys. Each
-    generates a DLR URL — copy it and register it as the delivery callback in OneXtel. For
-    WhatsApp, also copy the inbound URL and configure it in your OneXtel account.
+    Under **SMS Configuration** and **WhatsApp Configuration**, add your OneXtel API keys. The
+    app shows a DLR URL for each channel — copy it and register it as the delivery callback in
+    OneXtel for every key you added. For WhatsApp, also copy the inbound URL and configure it in
+    your OneXtel account. The inbound URL carries your MID, so each Marketing Cloud account has
+    its own.
   </Step>
 </Steps>
 
@@ -146,8 +148,8 @@ Delivery and inbound data is written to data extensions under
 
 | Data extension | Contents |
 | --- | --- |
-| `Onextel_SMS_Message_Report` | SMS delivery status |
-| `Onextel_WhatsApp_Message_Report` | WhatsApp delivery status and inbound messages |
+| `Onextel_SMS_Message_Reports_API` | SMS delivery status |
+| `Onextel_Whatsapp_Message_Reports_API` | WhatsApp delivery status and inbound messages |
 
 ## Requirements
 
@@ -162,8 +164,9 @@ Delivery and inbound data is written to data extensions under
   [Coming soon](/plugins/overview#coming-soon).
 - **A reports and dashboard module is in development.** Until it ships, delivery data is read
   from the data extensions directly rather than through a built-in dashboard.
-- **DLR is a polled activity, not a push.** Status is read when the journey reaches the DLR
-  activity, so a contact's status is only as current as the last check.
+- **Check DLR reads status at one moment.** Reports are written to the data extensions as
+  OneXtel sends them, but the **Check DLR** activity reads the status when the journey reaches
+  it, so a decision split branches on whatever had arrived by then.
 
 ## Related
 
