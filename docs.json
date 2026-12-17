@@ -232,7 +232,8 @@
           {
             "group": "Tools",
             "pages": [
-              "api-reference/payload-validator"
+              "api-reference/payload-validator",
+              "api-reference/connect-ai-tools"
             ]
           },
           {
@@ -449,7 +450,11 @@
       },
       "download-spec",
       "chatgpt",
-      "claude"
+      "claude",
+      "mcp",
+      "add-mcp",
+      "cursor",
+      "vscode"
     ]
   },
   "footer": {
