@@ -68,6 +68,29 @@ items that customers notice are added in one pull request, dated with the releas
 Internal notes, sales guidance, internal tools and anything not yet promised to customers stay
 out.
 
+## Connector APIs
+
+Everything about the connectors' own APIs lives in one folder, `openapi/connectors/`:
+
+- `registry.json` lists every connector: its name, status, setup page and repository.
+- `<id>.json` is that connector's OpenAPI 3.1 spec, read from its code. `paths` are the requests
+  the platform (or OneXtel, for delivery reports) sends to the connector; `webhooks` are the
+  callbacks the connector sends back. Every status webhook carries an `x-error-code-mapping`
+  list, and the build refuses one without it.
+
+To add a connector, or change one, edit only those files, then run:
+
+```bash
+python3 scripts/build-connectors.py
+```
+
+It rebuilds the Postman collections in `collections/`, the **Connector APIs** navigation in
+`docs.json`, and the table and error-code tables on `plugins/connector-apis.mdx`. Commit
+everything it changed. The **Build and links** check fails if you forget.
+
+Never put internal or credential routes, customer names, real keys, phone numbers or private
+addresses in a spec: the site serves the spec files as they are.
+
 ## The site's look
 
 The site follows the OneXtel design system (version 1.0.0, Navy Blue theme). The brand colour,

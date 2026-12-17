@@ -1,0 +1,4739 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OneXtel CleverTap connector",
+    "version": "7cede38",
+    "description": "CleverTap's Generic RCS, Generic SMS and Generic WhatsApp providers call this connector to send RCS, SMS and WhatsApp (with optional RCS or SMS fallback) through OneXtel, and CleverTap's WhatsApp template import reads approved templates from it. OneXtel posts delivery reports, replies and clicks to the connector's callback routes; the connector translates them into CleverTap's callback formats and POSTs them to the CleverTap URL carried in each OneXtel callback's `callback` header."
+  },
+  "servers": [
+    {
+      "url": "https://ct.onex-aura.com",
+      "description": "Production CleverTap connector"
+    }
+  ],
+  "tags": [
+    {
+      "name": "RCS",
+      "description": "RCS sends from CleverTap's Generic RCS provider, with optional SMS fallback."
+    },
+    {
+      "name": "SMS",
+      "description": "Standalone SMS sends from CleverTap's Generic SMS provider."
+    },
+    {
+      "name": "WhatsApp",
+      "description": "WhatsApp template and session sends from CleverTap's Generic WhatsApp provider, with optional RCS/SMS fallback."
+    },
+    {
+      "name": "Template sync",
+      "description": "WhatsApp template import that CleverTap pulls from the connector."
+    },
+    {
+      "name": "OneXtel delivery reports",
+      "description": "Routes OneXtel (not CleverTap) calls to deliver DLRs, inbound replies and clicks; useful for testing."
+    },
+    {
+      "name": "Health",
+      "description": "Liveness and load."
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Health and load",
+        "tags": [
+          "Health"
+        ],
+        "description": "Liveness plus load. Not gated by the in-flight limit. Rising `sends.inFlight` against `sends.limit`, or a growing `shedTotal`, means the connector is at capacity.",
+        "responses": {
+          "200": {
+            "description": "Up.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status"
+                  ],
+                  "properties": {
+                    "status": {
+                      "const": "ok"
+                    },
+                    "uptimeSeconds": {
+                      "type": "integer"
+                    },
+                    "sends": {
+                      "type": "object",
+                      "properties": {
+                        "inFlight": {
+                          "type": "integer"
+                        },
+                        "limit": {
+                          "type": "integer"
+                        },
+                        "shedTotal": {
+                          "type": "integer"
+                        }
+                      }
+                    },
+                    "memory": {
+                      "type": "object",
+                      "properties": {
+                        "heapUsedMb": {
+                          "type": "integer"
+                        },
+                        "heapTotalMb": {
+                          "type": "integer"
+                        },
+                        "rssMb": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "status": "ok",
+                  "uptimeSeconds": 86400,
+                  "sends": {
+                    "inFlight": 3,
+                    "limit": 512,
+                    "shedTotal": 0
+                  },
+                  "memory": {
+                    "heapUsedMb": 80,
+                    "heapTotalMb": 120,
+                    "rssMb": 180
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rcs/send": {
+      "post": {
+        "operationId": "sendRcs",
+        "summary": "Send an RCS message",
+        "tags": [
+          "RCS"
+        ],
+        "description": "CleverTap Generic RCS provider sends one message. Normal provider endpoint. Pipeline: in-flight gate (MAX_IN_FLIGHT_SENDS, default 512; when full answers 200 code 2014 without logging/validation) -> `apikey` check -> body validation -> `templateid`/`template_id` override -> flow detection from senderId markers (`<brand>_onextel_rcs` / `<brand>_onextel_sms`, independently for RCS and the SMS fallback) -> context resolution -> OneXtel `POST {ONEXTEL_BASE_URL}{ONEXTEL_SEND_PATH}` (default https://api.onexaura.com/oapi/send_sms) with an `rcs[]` array, optional `fallback` (fallback_id, wait_time default 30, fallback_priority 0, sms{...custRef1{CustomReference1,CustomReference2}}) and `prefix`. OneXtel HTTP 401/403 -> code 2000, 400 -> 2001, anything else or a non-success entry -> 2014. Reply deadline: if OneXtel has not answered within CLEVERTAP_REPLY_DEADLINE_MS (default 4000 ms from arrival) the connector answers `{status:success}` and keeps the call running (ONEXTEL_SEND_TIMEOUT_MS, default 30 s); a later failure is posted to CleverTap as a `failed` RCS event (see webhook `lateSendFailure`). No dedup and no retries.",
+        "parameters": [
+          {
+            "name": "apikey",
+            "in": "header",
+            "required": true,
+            "description": "OneXtel API key, set once in the CleverTap provider's Headers section. Read per request and passed straight to OneXtel as its `apikey` header; never stored.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{onextelApiKey}}"
+          },
+          {
+            "name": "x-request-id",
+            "in": "header",
+            "required": false,
+            "description": "Optional correlation id used in the connector's request log; a UUID is generated when absent.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "req_123"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RcsSendRequest"
+              },
+              "example": {
+                "payloadVersion": 1,
+                "msgId": "1|cmp_123|b_1|0|0",
+                "to": "919XXXXXXXXX",
+                "callbackURL": "{{clevertapCallbackUrl}}",
+                "rcsContent": {
+                  "senderId": "rcs_bot_123",
+                  "customParam": [
+                    {
+                      "name": "message_type",
+                      "value": "Transactional"
+                    },
+                    {
+                      "name": "templateid",
+                      "value": "order_update"
+                    },
+                    {
+                      "name": "customer_name",
+                      "value": "Asha"
+                    }
+                  ],
+                  "content": {
+                    "type": "TEXT",
+                    "text": "Hi Asha, your order ships today."
+                  }
+                },
+                "smsContent": {
+                  "senderId": "ONEXTL",
+                  "body": "Hi Asha, your order ships today.",
+                  "customParam": [
+                    {
+                      "name": "fallback_id",
+                      "value": "fb_123"
+                    },
+                    {
+                      "name": "templateId",
+                      "value": "1107XXXXXXXXXXXXXXX"
+                    },
+                    {
+                      "name": "entityId",
+                      "value": "1101XXXXXXXXXXXXXXX"
+                    },
+                    {
+                      "name": "type",
+                      "value": "SI"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Accepted, or a business-level rejection (HTTP 200 with `failure`): 2001 missing/invalid message_type, missing sender_id on a marker flow, missing smsContent.senderId or fallback_id; 2000 OneXtel rejected the key; 2001 OneXtel HTTP 400; 2014 OneXtel did not confirm, other upstream failure, or connector at capacity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Ack"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ConnectorError"
+                    }
+                  ]
+                },
+                "example": {
+                  "status": "success"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing `apikey` (code 2000) or body failed validation (code 2001, message lists the failing paths).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectorError"
+                },
+                "example": {
+                  "status": "failure",
+                  "error": {
+                    "code": 2001,
+                    "message": "Invalid request body: to: not a valid mobile number (India: 10 digits in the 6-9 series, with or without 91)"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unhandled error (including malformed JSON, which the error handler also answers as 500).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectorError"
+                },
+                "example": {
+                  "status": "failure",
+                  "error": {
+                    "code": 2014,
+                    "message": "Unable to process the request"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sms/send": {
+      "post": {
+        "operationId": "sendSms",
+        "summary": "Send an SMS",
+        "tags": [
+          "SMS"
+        ],
+        "description": "CleverTap Generic SMS provider sends one message (body accepted as application/json or text/plain). Normal provider endpoint. Flow: in-flight gate (full -> 200 `fail` with code 900) -> `apikey` check -> validation -> sender resolution (`<brand>_onextel_sms` marker means the real sender is `sender_id`) -> OneXtel `POST {ONEXTEL_SMS_BASE_URL}{ONEXTEL_SMS_SEND_PATH}` (defaults https://api.onexaura.com/send_sms) with `sms[]` (custRef1.CustomReference1 = msgId), campaignName, prefix, validation:true and, only when urlTracking is on, urlShortener{flag:1}. All rejections are HTTP 200 in Generic SMS shape with code 900 and the reason in `error`. Note OneXtel's current API answers SUCCESS for almost everything; real refusals arrive later on `/delivery` as failed. Same 4 s reply deadline and late-failure report as RCS. No dedup and no retries.",
+        "parameters": [
+          {
+            "name": "apikey",
+            "in": "header",
+            "required": true,
+            "description": "OneXtel API key, set once in the CleverTap provider's Headers section. Read per request and passed straight to OneXtel as its `apikey` header; never stored.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{onextelApiKey}}"
+          },
+          {
+            "name": "x-request-id",
+            "in": "header",
+            "required": false,
+            "description": "Optional correlation id used in the connector's request log; a UUID is generated when absent.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "req_123"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmsSendRequest"
+              },
+              "example": {
+                "to": "919XXXXXXXXX",
+                "body": "Hi Asha, your order OX-1042 ships today. - ONEXTL",
+                "templateId": "1107XXXXXXXXXXXXXXX",
+                "msgId": "1|cmp_123|b_1|0|0",
+                "campaignId": "cmp_123",
+                "senderId": "ONEXTL",
+                "entityId": "1101XXXXXXXXXXXXXXX",
+                "type": "SI",
+                "unicode": "0"
+              }
+            },
+            "text/plain": {
+              "schema": {
+                "type": "string",
+                "description": "The same JSON object, sent with Content-Type text/plain (CleverTap's behaviour)."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "`success` (processed 1), `partial`, or `fail` with the record under `unprocessed` (validation failure, invalid `type`, missing sender_id, OneXtel rejection or unreachable, connector at capacity).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SmsSendResponse"
+                },
+                "example": {
+                  "status": "success",
+                  "processed": 1
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing `apikey` header (RCS-shaped body, also on SMS, WhatsApp and template routes).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectorError"
+                },
+                "example": {
+                  "status": "failure",
+                  "error": {
+                    "code": 2000,
+                    "message": "Missing required \"apikey\" header"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unhandled error (including malformed JSON, which the error handler also answers as 500).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectorError"
+                },
+                "example": {
+                  "status": "failure",
+                  "error": {
+                    "code": 2014,
+                    "message": "Unable to process the request"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whatsapp/send": {
+      "post": {
+        "operationId": "sendWhatsapp",
+        "summary": "Send a WhatsApp message",
+        "tags": [
+          "WhatsApp"
+        ],
+        "description": "CleverTap Generic WhatsApp provider sends one template or session (freeform) message. Provider-save probe: a body wrapped in `{body:{...}}` (with no top-level `to`/`wabaNumber`), or any body whose template namespace/name is `whatsapp:hsm:technology:generic:verify`, is answered `{status:success}` and nothing is sent. Otherwise: in-flight gate (full -> 200 code 2004) -> `apikey` -> validation -> context resolution -> OneXtel `POST {ONEXTEL_WA_BASE_URL}{ONEXTEL_SEND_PATH}` (default https://api.onexaura.com/oapi/send_sms) with a `wa[]` array: template sends use recipient as an array and template{name,language.code (default en),components}; session sends use recipient as a string and type text/image/video/document/audio/sticker. custref1 = msgId; custref2 = `ct_wa_fb` when a fallback is attached. Fallback (when customProps has `fallback_id`): needs fallback_rcs_sender and/or fallback_sms_sender. RCS leg needs fallback_rcs_template and gets customParams built from positional values (body {{n}} -> varN, text header -> header_var1, media header -> media_url, URL button index i -> button<i+1>_url); carousel templates cannot fall back to RCS. SMS leg needs fallback_sms_body; fallback_sms_templateId and fallback_sms_entityId must be both present or both absent. With a fallback, location/product headers, catalog/mpm/flow/order_details/voice_call/otp buttons and order_status/product_list/catalog components are refused (code 2001). Outcomes: resolution or mapping problems -> 2001; OneXtel per-message rejection -> 2001 if the reason mentions a template, else 2004; OneXtel unreachable/HTTP error -> 2004. Same 4 s reply deadline and late-failure report as RCS. No dedup, no retries.",
+        "parameters": [
+          {
+            "name": "apikey",
+            "in": "header",
+            "required": true,
+            "description": "OneXtel API key, set once in the CleverTap provider's Headers section. Read per request and passed straight to OneXtel as its `apikey` header; never stored.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{onextelApiKey}}"
+          },
+          {
+            "name": "x-request-id",
+            "in": "header",
+            "required": false,
+            "description": "Optional correlation id used in the connector's request log; a UUID is generated when absent.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "req_123"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WhatsappSendRequest"
+              },
+              "example": {
+                "payloadVersion": "0.1",
+                "to": "919XXXXXXXXX",
+                "wabaNumber": "919XXXXXXXXX",
+                "msgId": "1|cmp_123|b_1|0|0",
+                "isTemplate": true,
+                "template": {
+                  "namespace": "order_update",
+                  "languageCode": "en"
+                },
+                "components": [
+                  {
+                    "type": "body",
+                    "parameters": [
+                      {
+                        "type": "text",
+                        "text": "Asha"
+                      },
+                      {
+                        "type": "text",
+                        "text": "OX-1042"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "button",
+                    "subType": "url",
+                    "index": 0,
+                    "parameters": [
+                      {
+                        "type": "text",
+                        "text": "OX-1042"
+                      }
+                    ]
+                  }
+                ],
+                "customProps": [
+                  {
+                    "fallback_id": "fb_123"
+                  },
+                  {
+                    "fallback_sms_sender": "ONEXTL"
+                  },
+                  {
+                    "fallback_sms_body": "Hi Asha, order OX-1042 ships today."
+                  },
+                  {
+                    "fallback_sms_templateId": "1107XXXXXXXXXXXXXXX"
+                  },
+                  {
+                    "fallback_sms_entityId": "1101XXXXXXXXXXXXXXX"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "`success`, the probe answer, or `failure` with code 2001 or 2004 (CleverTap reads the body on HTTP 200).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatsappSendResponse"
+                },
+                "example": {
+                  "status": "success"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing `apikey` (code 2000) or body failed validation (code 2001), e.g. missing msgId/msg_id, undialable `to`, missing wabaNumber.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectorError"
+                },
+                "example": {
+                  "status": "failure",
+                  "error": {
+                    "code": 2001,
+                    "message": "Invalid request body: msgId: either \"msgId\" or \"msg_id\" is required — CleverTap matches delivery reports by it"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unhandled error (including malformed JSON, which the error handler also answers as 500).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectorError"
+                },
+                "example": {
+                  "status": "failure",
+                  "error": {
+                    "code": 2014,
+                    "message": "Unable to process the request"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whatsapp/templates": {
+      "get": {
+        "operationId": "listWhatsappTemplates",
+        "summary": "List WhatsApp templates for import",
+        "tags": [
+          "Template sync",
+          "WhatsApp"
+        ],
+        "description": "CleverTap's WhatsApp template import (GET, configured in the provider's template import settings with two headers). Pulls one page from OneXtel `POST {ONEXTEL_WA_BASE_URL}{ONEXTEL_TEMPLATE_FETCH_PATH}` (default https://api.onexaura.com/oapi/templates/fetch) with body `{channel:\"WhatsApp\", wabaId, pageNo, limit, status}` and the `apikey` header, and returns it in Meta's list envelope. Paging: `limit` default 50, max 200 (invalid -> 50). The cursor is stateless base64url of `{\"p\":<pageNo>}`; `after` is emitted only while `pageNo*limit < total_count` (or, without total_count, when the page was full). No date window. Per template only id, name, status (upper-cased), category, language, components (untouched) and parameter_format are returned; nulls are omitted; repeats of the same name+language within a page are dropped (first wins). No template type or button kind is filtered out; only the `status` filter applies (default Approved). Not gated by the in-flight limit.",
+        "parameters": [
+          {
+            "name": "apikey",
+            "in": "header",
+            "required": true,
+            "description": "OneXtel API key, set once in the CleverTap provider's Headers section. Read per request and passed straight to OneXtel as its `apikey` header; never stored.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{onextelApiKey}}"
+          },
+          {
+            "name": "wabaid",
+            "in": "header",
+            "required": true,
+            "description": "WABA id whose templates to list.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{wabaId}}"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Page size, default 50, capped at 200.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            },
+            "example": 50
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "description": "Cursor from a previous page's paging.cursors.after. An undecodable cursor is refused with 400.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "eyJwIjoyfQ"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "OneXtel template status filter, passed through as-is (title case).",
+            "schema": {
+              "type": "string",
+              "default": "Approved"
+            },
+            "example": "Approved"
+          },
+          {
+            "name": "x-request-id",
+            "in": "header",
+            "required": false,
+            "description": "Optional correlation id used in the connector's request log; a UUID is generated when absent.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "req_123"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateListResponse"
+                },
+                "example": {
+                  "paging": {
+                    "cursors": {
+                      "before": "eyJwIjoxfQ",
+                      "after": "eyJwIjozfQ"
+                    },
+                    "next": "https://ct.onex-aura.com/whatsapp/templates?limit=50&after=eyJwIjozfQ"
+                  },
+                  "data": [
+                    {
+                      "id": "tmpl_123",
+                      "name": "order_update",
+                      "status": "APPROVED",
+                      "category": "UTILITY",
+                      "language": "en",
+                      "components": [
+                        {
+                          "type": "BODY",
+                          "text": "Hi {{1}}, your order {{2}} ships today."
+                        }
+                      ],
+                      "parameter_format": "POSITIONAL"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing `apikey` (RCS-shaped body, code 2000), missing `wabaid`, or invalid `after` cursor (`{error}` body).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "error"
+                      ],
+                      "properties": {
+                        "error": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/ConnectorError"
+                    }
+                  ]
+                },
+                "example": {
+                  "error": "Missing required \"wabaid\" header"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Template import failed"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "OneXtel template fetch failed or returned an unexpected shape.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "Onextel template fetch failed: Request failed with status code 401"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dlr": {
+      "post": {
+        "operationId": "receiveRcsDlr",
+        "summary": "Receive an RCS delivery report or suggestion response",
+        "tags": [
+          "OneXtel delivery reports"
+        ],
+        "description": "Called by OneXtel (a callback configured on the OneXtel portal), not by CleverTap. OneXtel RCS Delivery Notification webhook: status events and suggestion (button) responses. Translated to CleverTap `{event,data[]}` events and POSTed as a one-element array to the `callback` header URL (webhooks `rcsDeliveryEvent`, `rcsReplyEvent`, `rcsClickEvent`). A report with custref2 = `ct_wa_fb` is a WhatsApp campaign's RCS fallback leg: it is translated into CleverTap's WhatsApp status envelope and run through the fallback state machine (webhook `whatsappDeliveryStatus`) instead; a 4xx from CleverTap on that relay is absorbed (200 to OneXtel). Also remembers the callback URL for late RCS send failures.",
+        "parameters": [
+          {
+            "name": "callback",
+            "in": "header",
+            "required": true,
+            "description": "CleverTap URL the translated event is POSTed to (the provider's Delivery Report or Inbound Message URL), configured as a custom header on the OneXtel callback. Missing -> HTTP 400, code 2004.",
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "example": "{{clevertapCallbackUrl}}"
+          },
+          {
+            "name": "x-request-id",
+            "in": "header",
+            "required": false,
+            "description": "Optional correlation id used in the connector's request log; a UUID is generated when absent.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "req_123"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "properties": {
+                  "botId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "custref1": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "CleverTap msgId."
+                  },
+                  "custref2": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "`ct_wa_fb` marks a WhatsApp campaign's RCS fallback leg."
+                  },
+                  "custref3": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "custref4": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "custref5": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "entityType": {
+                    "type": "string"
+                  },
+                  "sender": {
+                    "type": "string"
+                  },
+                  "userPhoneNumber": {
+                    "type": "string"
+                  },
+                  "apiKey": {
+                    "type": "string",
+                    "description": "Read if present (also api_key/apikey) only to key the remembered callback URL (stored as a hash).",
+                    "x-unverified": "Not confirmed that OneXtel's RCS DLR carries an API key; the code reads it opportunistically."
+                  },
+                  "entity": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "properties": {
+                      "eventType": {
+                        "type": "string",
+                        "description": "MESSAGE_DELIVERED | MESSAGE_READ | SEND_MESSAGE_FAILURE | SEND_MESSAGE_SUCCESS | MESSAGE_SENT | ..."
+                      },
+                      "eventId": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "messageId": {
+                        "type": "string"
+                      },
+                      "sendTime": {
+                        "type": [
+                          "string",
+                          "number"
+                        ],
+                        "description": "ISO string or epoch seconds."
+                      },
+                      "senderPhoneNumber": {
+                        "type": "string"
+                      },
+                      "text": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "error": {
+                        "type": "object",
+                        "additionalProperties": true,
+                        "properties": {
+                          "code": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "errCode": {
+                            "type": [
+                              "string",
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "message": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        }
+                      },
+                      "metaData": {
+                        "type": "object",
+                        "properties": {
+                          "orgMsgId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "orgMsgSendTime": {
+                            "type": [
+                              "string",
+                              "number",
+                              "null"
+                            ]
+                          }
+                        }
+                      },
+                      "suggestionResponse": {
+                        "type": "object",
+                        "additionalProperties": true,
+                        "properties": {
+                          "type": {
+                            "enum": [
+                              "REPLY",
+                              "ACTION"
+                            ]
+                          },
+                          "plainText": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "postBack": {
+                            "type": "object",
+                            "properties": {
+                              "data": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "botId": "rcs_bot_123",
+                "custref1": "1|cmp_123|b_1|0|0",
+                "custref2": null,
+                "sender": "rcs_bot_123",
+                "userPhoneNumber": "919XXXXXXXXX",
+                "entity": {
+                  "eventType": "SEND_MESSAGE_FAILURE",
+                  "eventId": "evt_123",
+                  "messageId": "msg_123",
+                  "sendTime": "2026-12-01T10:00:00Z",
+                  "error": {
+                    "code": "404",
+                    "errCode": 404,
+                    "message": "Number is rcs disabled"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Processed (relayed, or intentionally not forwarded).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                },
+                "example": {
+                  "status": "success"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing `callback` header (code 2004) or body failed validation (code 2001).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectorError"
+                },
+                "example": {
+                  "status": "failure",
+                  "error": {
+                    "code": 2004,
+                    "message": "Missing required \"callback\" header"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The relay to CleverTap failed at the transport level (non-2xx or network error) or another unhandled error; OneXtel may retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectorError"
+                },
+                "example": {
+                  "status": "failure",
+                  "error": {
+                    "code": 2014,
+                    "message": "Unable to process the request"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/inbound": {
+      "post": {
+        "operationId": "receiveRcsInbound",
+        "summary": "Receive an RCS inbound message",
+        "tags": [
+          "OneXtel delivery reports"
+        ],
+        "description": "Called by OneXtel (a callback configured on the OneXtel portal), not by CleverTap. OneXtel RCS Incoming webhook. Location -> `replied` type location; userFile -> `replied` with mediaUrl and type = mimeType; text -> `replied` type text. Anything else is acknowledged and not forwarded. Posted to the `callback` header URL (webhook `rcsReplyEvent`).",
+        "parameters": [
+          {
+            "name": "callback",
+            "in": "header",
+            "required": true,
+            "description": "CleverTap URL the translated event is POSTed to (the provider's Delivery Report or Inbound Message URL), configured as a custom header on the OneXtel callback. Missing -> HTTP 400, code 2004.",
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "example": "{{clevertapCallbackUrl}}"
+          },
+          {
+            "name": "x-request-id",
+            "in": "header",
+            "required": false,
+            "description": "Optional correlation id used in the connector's request log; a UUID is generated when absent.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "req_123"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "properties": {
+                  "sender": {
+                    "type": "string"
+                  },
+                  "custref1": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "custref2": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "custref3": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "custref4": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "custref5": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "entityType": {
+                    "type": "string"
+                  },
+                  "userPhoneNumber": {
+                    "type": "string"
+                  },
+                  "entity": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "properties": {
+                      "messageId": {
+                        "type": "string"
+                      },
+                      "referenceID": {
+                        "type": "string"
+                      },
+                      "sendTime": {
+                        "type": "string"
+                      },
+                      "text": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "location": {
+                        "type": "object",
+                        "properties": {
+                          "latitude": {
+                            "type": "string"
+                          },
+                          "longitude": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "userFile": {
+                        "type": "object",
+                        "properties": {
+                          "payload": {
+                            "type": "object",
+                            "properties": {
+                              "fileName": {
+                                "type": "string"
+                              },
+                              "fileSizeBytes": {
+                                "type": "number"
+                              },
+                              "fileUri": {
+                                "type": "string"
+                              },
+                              "mimeType": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "sender": "rcs_bot_123",
+                "userPhoneNumber": "919XXXXXXXXX",
+                "custref1": "1|cmp_123|b_1|0|0",
+                "entity": {
+                  "messageId": "msg_456",
+                  "sendTime": "2026-12-01T10:05:00Z",
+                  "text": "Yes, please call me"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Processed (relayed, or intentionally not forwarded).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                },
+                "example": {
+                  "status": "success"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing `callback` header (code 2004) or body failed validation (code 2001).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectorError"
+                },
+                "example": {
+                  "status": "failure",
+                  "error": {
+                    "code": 2004,
+                    "message": "Missing required \"callback\" header"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The relay to CleverTap failed at the transport level (non-2xx or network error) or another unhandled error; OneXtel may retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectorError"
+                },
+                "example": {
+                  "status": "failure",
+                  "error": {
+                    "code": 2014,
+                    "message": "Unable to process the request"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/click": {
+      "post": {
+        "operationId": "receiveRcsClick",
+        "summary": "Receive an RCS URL click",
+        "tags": [
+          "OneXtel delivery reports"
+        ],
+        "description": "Called by OneXtel (a callback configured on the OneXtel portal), not by CleverTap. OneXtel RCS URL Click webhook. Always relayed as a `clicked` event (url = long_url, shortUrl = short_url, userAgent = browser or 'unknown', ts from clicked_time) to the `callback` header URL (webhook `rcsClickEvent`).",
+        "parameters": [
+          {
+            "name": "callback",
+            "in": "header",
+            "required": true,
+            "description": "CleverTap URL the translated event is POSTed to (the provider's Delivery Report or Inbound Message URL), configured as a custom header on the OneXtel callback. Missing -> HTTP 400, code 2004.",
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "example": "{{clevertapCallbackUrl}}"
+          },
+          {
+            "name": "x-request-id",
+            "in": "header",
+            "required": false,
+            "description": "Optional correlation id used in the connector's request log; a UUID is generated when absent.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "req_123"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "properties": {
+                  "custref1": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "CleverTap msgId."
+                  },
+                  "custref2": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "long_url": {
+                    "type": "string"
+                  },
+                  "short_url": {
+                    "type": "string"
+                  },
+                  "phone_number": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "to_number": {
+                    "type": "string"
+                  },
+                  "clicked_time": {
+                    "type": [
+                      "string",
+                      "number",
+                      "null"
+                    ],
+                    "description": "Epoch milliseconds (number) or ISO string."
+                  },
+                  "browser": {
+                    "type": "string"
+                  },
+                  "template_name": {
+                    "type": "string"
+                  },
+                  "msg_type": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "custref1": "1|cmp_123|b_1|0|0",
+                "custref2": null,
+                "long_url": "https://example.com/track/OX-1042",
+                "short_url": "https://short.example.com/abc123",
+                "phone_number": null,
+                "to_number": "919XXXXXXXXX",
+                "clicked_time": 1796200000000,
+                "browser": "Chrome",
+                "template_name": "order_update",
+                "msg_type": "RCS"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Processed (relayed, or intentionally not forwarded).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                },
+                "example": {
+                  "status": "success"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing `callback` header (code 2004) or body failed validation (code 2001).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectorError"
+                },
+                "example": {
+                  "status": "failure",
+                  "error": {
+                    "code": 2004,
+                    "message": "Missing required \"callback\" header"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The relay to CleverTap failed at the transport level (non-2xx or network error) or another unhandled error; OneXtel may retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectorError"
+                },
+                "example": {
+                  "status": "failure",
+                  "error": {
+                    "code": 2014,
+                    "message": "Unable to process the request"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/delivery": {
+      "post": {
+        "operationId": "receiveSmsDlr",
+        "summary": "Receive an SMS delivery report",
+        "tags": [
+          "OneXtel delivery reports"
+        ],
+        "description": "Called by OneXtel (a callback configured on the OneXtel portal), not by CleverTap. OneXtel SMS Delivery Notification webhook, used for both standalone SMS and the SMS leg of an RCS fallback. msgId is read from custref1 / custRef (CustomReference1). Relayed as a `delivered` or `failed` event with channel SMS (webhook `smsDeliveryEvent`). A report whose CustomReference2 is `ct_wa_fb` is a WhatsApp fallback leg and goes to `whatsappDeliveryStatus` instead. Also remembers the callback URL (keyed by the report's API key, if present) for late SMS send failures.",
+        "parameters": [
+          {
+            "name": "callback",
+            "in": "header",
+            "required": true,
+            "description": "CleverTap URL the translated event is POSTed to (the provider's Delivery Report or Inbound Message URL), configured as a custom header on the OneXtel callback. Missing -> HTTP 400, code 2004.",
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "example": "{{clevertapCallbackUrl}}"
+          },
+          {
+            "name": "x-request-id",
+            "in": "header",
+            "required": false,
+            "description": "Optional correlation id used in the connector's request log; a UUID is generated when absent.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "req_123"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "properties": {
+                  "dlrCode": {
+                    "type": "string",
+                    "description": "Not used for the outcome (001 accompanies a delivered 000)."
+                  },
+                  "status": {
+                    "type": "string",
+                    "description": "DELIVRD / UNDELIVRD / UNDLVRD / EXPIRED / REJECTD / FAILED ..."
+                  },
+                  "errorCode": {
+                    "type": "string",
+                    "description": "Authoritative outcome: 000 = delivered, anything else = failed."
+                  },
+                  "errorDesc": {
+                    "type": "string"
+                  },
+                  "submitDate": {
+                    "type": "string",
+                    "description": "YYMMDDhhmm[ss], IST."
+                  },
+                  "doneDate": {
+                    "type": "string",
+                    "description": "YYMMDDhhmm[ss], IST."
+                  },
+                  "subCode": {
+                    "type": "string"
+                  },
+                  "custRef": {
+                    "type": [
+                      "string",
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "CustomReference1": {
+                        "type": "string"
+                      },
+                      "CustomReference2": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": true,
+                    "description": "Correlation object (flat, or nested under custref1/custRef1). CustomReference1 = CleverTap msgId; CustomReference2 = `ct_wa_fb` on a WhatsApp fallback leg."
+                  },
+                  "custref1": {
+                    "type": [
+                      "string",
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "CustomReference1": {
+                        "type": "string"
+                      },
+                      "CustomReference2": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": true,
+                    "description": "Same correlation object under a lowercase key (checked first)."
+                  },
+                  "operator": {
+                    "type": "string"
+                  },
+                  "destination": {
+                    "type": "string"
+                  },
+                  "incomingTs": {
+                    "type": [
+                      "string",
+                      "number"
+                    ]
+                  },
+                  "submitTs": {
+                    "type": [
+                      "string",
+                      "number"
+                    ]
+                  },
+                  "header": {
+                    "type": "string"
+                  },
+                  "messageTxt": {
+                    "type": "string"
+                  },
+                  "tucId": {
+                    "type": [
+                      "string",
+                      "number"
+                    ]
+                  },
+                  "templateId": {
+                    "type": "string"
+                  },
+                  "requestId": {
+                    "type": "string",
+                    "description": "Passthrough, not read."
+                  },
+                  "baseId": {
+                    "type": "string",
+                    "description": "Passthrough, not read."
+                  },
+                  "apiKey": {
+                    "type": "string",
+                    "description": "Read if present (also api_key/apikey) to remember this callback URL per API key (hashed), used for late SMS send failures."
+                  }
+                }
+              },
+              "example": {
+                "status": "UNDELIVRD",
+                "errorCode": "029",
+                "errorDesc": "Absent Subscriber",
+                "submitDate": "261201100000",
+                "doneDate": "261201100130",
+                "custref1": {
+                  "CustomReference1": "1|cmp_123|b_1|0|0"
+                },
+                "operator": "Jio",
+                "destination": "919XXXXXXXXX",
+                "tucId": 12345,
+                "requestId": "1796209230281030000"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Processed (relayed, or intentionally not forwarded).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                },
+                "example": {
+                  "status": "success"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing `callback` header (code 2004) or body failed validation (code 2001).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectorError"
+                },
+                "example": {
+                  "status": "failure",
+                  "error": {
+                    "code": 2004,
+                    "message": "Missing required \"callback\" header"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The relay to CleverTap failed at the transport level (non-2xx or network error) or another unhandled error; OneXtel may retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectorError"
+                },
+                "example": {
+                  "status": "failure",
+                  "error": {
+                    "code": 2014,
+                    "message": "Unable to process the request"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whatsapp/dlr": {
+      "post": {
+        "operationId": "receiveWhatsappDlr",
+        "summary": "Receive a WhatsApp delivery report",
+        "tags": [
+          "OneXtel delivery reports",
+          "WhatsApp"
+        ],
+        "description": "Called by OneXtel (a callback configured on the OneXtel portal), not by CleverTap. OneXtel WhatsApp Delivery Notification webhook (Meta envelope with custref1-5 hoisted to the top level). Each statuses[] entry with a mapped status and a custref1 becomes one entry in CleverTap's `{payloadVersion:\"0.1\",statuses[]}` envelope (webhook `whatsappDeliveryStatus`). When custref2 is `ct_wa_fb` and the fallback store (SQLite at WA_FALLBACK_DB_PATH) is available, statuses go through the fallback state machine: WhatsApp's `failed` is held until the fallback leg reports (or WA_FALLBACK_HOLD_SECONDS, default 900, passes), duplicates and out-of-order statuses are dropped and missing earlier ones are filled in. Remembers the callback URL keyed by API key and display_phone_number for late WhatsApp send failures.",
+        "parameters": [
+          {
+            "name": "callback",
+            "in": "header",
+            "required": true,
+            "description": "CleverTap URL the translated event is POSTed to (the provider's Delivery Report or Inbound Message URL), configured as a custom header on the OneXtel callback. Missing -> HTTP 400, code 2004.",
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "example": "{{clevertapCallbackUrl}}"
+          },
+          {
+            "name": "x-request-id",
+            "in": "header",
+            "required": false,
+            "description": "Optional correlation id used in the connector's request log; a UUID is generated when absent.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "req_123"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "properties": {
+                  "waba_id": {
+                    "type": "string"
+                  },
+                  "custref1": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "CleverTap msgId."
+                  },
+                  "custref2": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "`ct_wa_fb` when the message was sent with a fallback."
+                  },
+                  "custref3": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "custref4": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "custref5": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "entry": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "changes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "field": {
+                                "type": "string"
+                              },
+                              "value": {
+                                "type": "object",
+                                "additionalProperties": true,
+                                "properties": {
+                                  "messaging_product": {
+                                    "type": "string"
+                                  },
+                                  "metadata": {
+                                    "type": "object",
+                                    "properties": {
+                                      "display_phone_number": {
+                                        "type": "string"
+                                      },
+                                      "phone_number_id": {
+                                        "type": "string"
+                                      }
+                                    }
+                                  },
+                                  "contacts": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "wa_id": {
+                                          "type": "string"
+                                        },
+                                        "profile": {
+                                          "type": "object",
+                                          "properties": {
+                                            "name": {
+                                              "type": [
+                                                "string",
+                                                "null"
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "statuses": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "additionalProperties": true,
+                                      "properties": {
+                                        "id": {
+                                          "type": "string"
+                                        },
+                                        "status": {
+                                          "type": "string"
+                                        },
+                                        "timestamp": {
+                                          "type": [
+                                            "string",
+                                            "number",
+                                            "null"
+                                          ]
+                                        },
+                                        "recipient_id": {
+                                          "type": "string"
+                                        },
+                                        "errors": {
+                                          "oneOf": [
+                                            {
+                                              "type": "array",
+                                              "items": {
+                                                "type": "object"
+                                              }
+                                            },
+                                            {
+                                              "type": "object"
+                                            }
+                                          ],
+                                          "description": "Meta error(s): code, title/message."
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "waba_id": "{{wabaId}}",
+                "custref1": "1|cmp_123|b_1|0|0",
+                "custref2": "ct_wa_fb",
+                "entry": [
+                  {
+                    "id": "{{wabaId}}",
+                    "changes": [
+                      {
+                        "field": "messages",
+                        "value": {
+                          "messaging_product": "whatsapp",
+                          "metadata": {
+                            "display_phone_number": "919XXXXXXXXX",
+                            "phone_number_id": "pn_123"
+                          },
+                          "statuses": [
+                            {
+                              "id": "wamid.123",
+                              "status": "failed",
+                              "timestamp": "1796200000",
+                              "recipient_id": "919XXXXXXXXX",
+                              "errors": [
+                                {
+                                  "code": 131049,
+                                  "title": "This message was not delivered to maintain healthy ecosystem engagement."
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Processed (relayed, or intentionally not forwarded).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                },
+                "example": {
+                  "status": "success"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing `callback` header (code 2004) or body failed validation (code 2001).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectorError"
+                },
+                "example": {
+                  "status": "failure",
+                  "error": {
+                    "code": 2004,
+                    "message": "Missing required \"callback\" header"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The relay to CleverTap failed at the transport level (non-2xx or network error) or another unhandled error; OneXtel may retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectorError"
+                },
+                "example": {
+                  "status": "failure",
+                  "error": {
+                    "code": 2014,
+                    "message": "Unable to process the request"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whatsapp/inbound": {
+      "post": {
+        "operationId": "receiveWhatsappInbound",
+        "summary": "Receive a WhatsApp inbound message",
+        "tags": [
+          "OneXtel delivery reports",
+          "WhatsApp"
+        ],
+        "description": "Called by OneXtel (a callback configured on the OneXtel portal), not by CleverTap. OneXtel WhatsApp Incoming webhook (Meta envelope). The first message is relayed as a `replied` event with channel WhatsApp (webhook `whatsappReplyEvent`): text; button/interactive (title as text, payload/id as postback); location (address as incomingText); image/video/audio/document/sticker with a resolvable URL. Messages without a sender number, other types, and media without a URL are not forwarded. A missing custref1 is allowed (meta = \"\").",
+        "parameters": [
+          {
+            "name": "callback",
+            "in": "header",
+            "required": true,
+            "description": "CleverTap URL the translated event is POSTed to (the provider's Delivery Report or Inbound Message URL), configured as a custom header on the OneXtel callback. Missing -> HTTP 400, code 2004.",
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "example": "{{clevertapCallbackUrl}}"
+          },
+          {
+            "name": "x-request-id",
+            "in": "header",
+            "required": false,
+            "description": "Optional correlation id used in the connector's request log; a UUID is generated when absent.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "req_123"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "properties": {
+                  "waba_id": {
+                    "type": "string"
+                  },
+                  "custref1": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "CleverTap msgId."
+                  },
+                  "custref2": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "`ct_wa_fb` when the message was sent with a fallback."
+                  },
+                  "custref3": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "custref4": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "custref5": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "entry": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "changes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "field": {
+                                "type": "string"
+                              },
+                              "value": {
+                                "type": "object",
+                                "additionalProperties": true,
+                                "properties": {
+                                  "messaging_product": {
+                                    "type": "string"
+                                  },
+                                  "metadata": {
+                                    "type": "object",
+                                    "properties": {
+                                      "display_phone_number": {
+                                        "type": "string"
+                                      },
+                                      "phone_number_id": {
+                                        "type": "string"
+                                      }
+                                    }
+                                  },
+                                  "contacts": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "wa_id": {
+                                          "type": "string"
+                                        },
+                                        "profile": {
+                                          "type": "object",
+                                          "properties": {
+                                            "name": {
+                                              "type": [
+                                                "string",
+                                                "null"
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "messages": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "additionalProperties": true,
+                                      "properties": {
+                                        "from": {
+                                          "type": "string"
+                                        },
+                                        "id": {
+                                          "type": "string"
+                                        },
+                                        "timestamp": {
+                                          "type": [
+                                            "string",
+                                            "number",
+                                            "null"
+                                          ]
+                                        },
+                                        "type": {
+                                          "type": "string"
+                                        },
+                                        "text": {
+                                          "type": "object",
+                                          "properties": {
+                                            "body": {
+                                              "type": [
+                                                "string",
+                                                "null"
+                                              ]
+                                            }
+                                          }
+                                        },
+                                        "image": {
+                                          "type": "object",
+                                          "description": "Media: link/url/mediaUrl read as the URL."
+                                        },
+                                        "video": {
+                                          "type": "object"
+                                        },
+                                        "audio": {
+                                          "type": "object"
+                                        },
+                                        "document": {
+                                          "type": "object"
+                                        },
+                                        "sticker": {
+                                          "type": "object"
+                                        },
+                                        "location": {
+                                          "type": "object",
+                                          "properties": {
+                                            "latitude": {
+                                              "type": [
+                                                "string",
+                                                "number",
+                                                "null"
+                                              ]
+                                            },
+                                            "longitude": {
+                                              "type": [
+                                                "string",
+                                                "number",
+                                                "null"
+                                              ]
+                                            },
+                                            "name": {
+                                              "type": [
+                                                "string",
+                                                "null"
+                                              ]
+                                            },
+                                            "address": {
+                                              "type": [
+                                                "string",
+                                                "null"
+                                              ]
+                                            }
+                                          }
+                                        },
+                                        "button": {
+                                          "type": "object",
+                                          "properties": {
+                                            "text": {
+                                              "type": [
+                                                "string",
+                                                "null"
+                                              ]
+                                            },
+                                            "payload": {
+                                              "type": [
+                                                "string",
+                                                "null"
+                                              ]
+                                            }
+                                          }
+                                        },
+                                        "interactive": {
+                                          "type": "object",
+                                          "properties": {
+                                            "type": {
+                                              "type": "string"
+                                            },
+                                            "button_reply": {
+                                              "type": "object",
+                                              "properties": {
+                                                "id": {
+                                                  "type": [
+                                                    "string",
+                                                    "null"
+                                                  ]
+                                                },
+                                                "title": {
+                                                  "type": [
+                                                    "string",
+                                                    "null"
+                                                  ]
+                                                }
+                                              }
+                                            },
+                                            "list_reply": {
+                                              "type": "object",
+                                              "properties": {
+                                                "id": {
+                                                  "type": [
+                                                    "string",
+                                                    "null"
+                                                  ]
+                                                },
+                                                "title": {
+                                                  "type": [
+                                                    "string",
+                                                    "null"
+                                                  ]
+                                                }
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "context": {
+                                          "type": "object",
+                                          "properties": {
+                                            "id": {
+                                              "type": [
+                                                "string",
+                                                "null"
+                                              ]
+                                            },
+                                            "from": {
+                                              "type": [
+                                                "string",
+                                                "null"
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "waba_id": "{{wabaId}}",
+                "custref1": "1|cmp_123|b_1|0|0",
+                "entry": [
+                  {
+                    "id": "{{wabaId}}",
+                    "changes": [
+                      {
+                        "field": "messages",
+                        "value": {
+                          "messaging_product": "whatsapp",
+                          "metadata": {
+                            "display_phone_number": "919XXXXXXXXX",
+                            "phone_number_id": "pn_123"
+                          },
+                          "contacts": [
+                            {
+                              "wa_id": "919XXXXXXXXX",
+                              "profile": {
+                                "name": "Asha"
+                              }
+                            }
+                          ],
+                          "messages": [
+                            {
+                              "from": "919XXXXXXXXX",
+                              "id": "wamid.456",
+                              "timestamp": "1796200100",
+                              "type": "button",
+                              "button": {
+                                "text": "Track order",
+                                "payload": "track_order"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Processed (relayed, or intentionally not forwarded).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                },
+                "example": {
+                  "status": "success"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing `callback` header (code 2004) or body failed validation (code 2001).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectorError"
+                },
+                "example": {
+                  "status": "failure",
+                  "error": {
+                    "code": 2004,
+                    "message": "Missing required \"callback\" header"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The relay to CleverTap failed at the transport level (non-2xx or network error) or another unhandled error; OneXtel may retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectorError"
+                },
+                "example": {
+                  "status": "failure",
+                  "error": {
+                    "code": 2014,
+                    "message": "Unable to process the request"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/whatsapp/click": {
+      "post": {
+        "operationId": "receiveWhatsappClick",
+        "summary": "Receive a WhatsApp URL click",
+        "tags": [
+          "OneXtel delivery reports",
+          "WhatsApp"
+        ],
+        "description": "Called by OneXtel (a callback configured on the OneXtel portal), not by CleverTap. OneXtel URL Click webhook for WhatsApp (same body shape as /click). Relayed as a `clicked` entry in CleverTap's WhatsApp status envelope (webhook `whatsappClick`); dropped when custref1 is missing.",
+        "parameters": [
+          {
+            "name": "callback",
+            "in": "header",
+            "required": true,
+            "description": "CleverTap URL the translated event is POSTed to (the provider's Delivery Report or Inbound Message URL), configured as a custom header on the OneXtel callback. Missing -> HTTP 400, code 2004.",
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            },
+            "example": "{{clevertapCallbackUrl}}"
+          },
+          {
+            "name": "x-request-id",
+            "in": "header",
+            "required": false,
+            "description": "Optional correlation id used in the connector's request log; a UUID is generated when absent.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "req_123"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "properties": {
+                  "custref1": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "CleverTap msgId."
+                  },
+                  "custref2": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "long_url": {
+                    "type": "string"
+                  },
+                  "short_url": {
+                    "type": "string"
+                  },
+                  "phone_number": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "to_number": {
+                    "type": "string"
+                  },
+                  "clicked_time": {
+                    "type": [
+                      "string",
+                      "number",
+                      "null"
+                    ],
+                    "description": "Epoch milliseconds (number) or ISO string."
+                  },
+                  "browser": {
+                    "type": "string"
+                  },
+                  "template_name": {
+                    "type": "string"
+                  },
+                  "msg_type": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "custref1": "1|cmp_123|b_1|0|0",
+                "custref2": null,
+                "long_url": "https://example.com/track/OX-1042",
+                "short_url": "https://short.example.com/abc123",
+                "phone_number": null,
+                "to_number": "919XXXXXXXXX",
+                "clicked_time": 1796200000000,
+                "browser": "Chrome",
+                "template_name": "order_update",
+                "msg_type": "WhatsApp"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Processed (relayed, or intentionally not forwarded).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                },
+                "example": {
+                  "status": "success"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing `callback` header (code 2004) or body failed validation (code 2001).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectorError"
+                },
+                "example": {
+                  "status": "failure",
+                  "error": {
+                    "code": 2004,
+                    "message": "Missing required \"callback\" header"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The relay to CleverTap failed at the transport level (non-2xx or network error) or another unhandled error; OneXtel may retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectorError"
+                },
+                "example": {
+                  "status": "failure",
+                  "error": {
+                    "code": 2014,
+                    "message": "Unable to process the request"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-unverified": "The code notes Meta publishes no click webhook for WhatsApp; this route only works if OneXtel's own link shortening feeds it, which is not confirmed. msg_type value in the example is a placeholder."
+      }
+    }
+  },
+  "webhooks": {
+    "rcsDeliveryEvent": {
+      "post": {
+        "operationId": "rcsDeliveryEvent",
+        "summary": "RCS delivery status to CleverTap",
+        "description": "Sent after OneXtel posts an RCS status to `/dlr`. Body is a one-element JSON array. Destination: the URL in the `callback` header of the OneXtel webhook that triggered it (CleverTap's Delivery Report URL). Sent with `Content-Type: application/json` only; no auth header (the CleverTap URL carries its own account token). Timeout HTTP_TIMEOUT_MS (default 10 s).\n\n| OneXtel status / code | CleverTap status | CleverTap code | Meaning |\n| --- | --- | --- | --- |\n| RCS: `MESSAGE_DELIVERED` | delivered | - | Delivered to the handset |\n| RCS: `MESSAGE_READ` | viewed | - | Read by the recipient |\n| RCS: `SEND_MESSAGE_SUCCESS`, `MESSAGE_SENT` | (not forwarded) | - | Acceptance-stage event; CleverTap's RCS callback has no 'sent' |\n| RCS: SEND_MESSAGE_FAILURE with entity.error message/code/errCode matching `/rcs\\s*disabled\\|not\\s*rcs\\s*enabled\\|invalid\\s*phone\\|invalid\\s*number\\|user\\s*not\\s*found\\|\\b404-A\\b\\|\\b400-H\\b/i` | failed | 910 | Invalid subscriber (RCS disabled, invalid number, user not found; Jio 5, Vi 404-A, Vi 400-H) |\n| RCS: SEND_MESSAGE_FAILURE (any other error, including bare 404, opt-out, throttling, template errors) | failed | 914 | Undelivered (default / fallthrough) |\n| RCS: any other eventType / suggestion type | (not forwarded) | - | Logged and acknowledged 200 |\n\nThe match for 910 is on the error text, not the number, because RCS codes are operator-specific; a bare `404` is not treated as invalid subscriber.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/CtDeliveredEvent"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CtFailedEvent"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CtViewedEvent"
+                    }
+                  ]
+                }
+              },
+              "example": [
+                {
+                  "event": "failed",
+                  "data": [
+                    {
+                      "ts": 1796200000,
+                      "channel": "RCS",
+                      "code": "910",
+                      "meta": "1|cmp_123|b_1|0|0"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "CleverTap answers 200 even when it rejects the payload; `status` other than `success` is logged as a rejection and not retried.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleverTapRelayVerdict"
+                },
+                "example": {
+                  "status": "success",
+                  "processed": 1,
+                  "unprocessed": []
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Permanent rejection. On native relays the error propagates and OneXtel receives HTTP 500; on WhatsApp fallback relays it is absorbed."
+          },
+          "5XX": {
+            "description": "Transient; propagates as HTTP 500 to OneXtel so OneXtel may retry."
+          }
+        },
+        "x-error-code-mapping": [
+          {
+            "channel": "RCS",
+            "onextel": [
+              "MESSAGE_DELIVERED"
+            ],
+            "platformStatus": "delivered",
+            "platformCode": null,
+            "meaning": "Delivered to the handset"
+          },
+          {
+            "channel": "RCS",
+            "onextel": [
+              "MESSAGE_READ"
+            ],
+            "platformStatus": "viewed",
+            "platformCode": null,
+            "meaning": "Read by the recipient"
+          },
+          {
+            "channel": "RCS",
+            "onextel": [
+              "SEND_MESSAGE_SUCCESS",
+              "MESSAGE_SENT"
+            ],
+            "platformStatus": "(not forwarded)",
+            "platformCode": null,
+            "meaning": "Acceptance-stage event; CleverTap's RCS callback has no 'sent'"
+          },
+          {
+            "channel": "RCS",
+            "onextel": [
+              "SEND_MESSAGE_FAILURE with entity.error message/code/errCode matching /rcs\\s*disabled|not\\s*rcs\\s*enabled|invalid\\s*phone|invalid\\s*number|user\\s*not\\s*found|\\b404-A\\b|\\b400-H\\b/i"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "910",
+            "meaning": "Invalid subscriber (RCS disabled, invalid number, user not found; Jio 5, Vi 404-A, Vi 400-H)"
+          },
+          {
+            "channel": "RCS",
+            "onextel": [
+              "SEND_MESSAGE_FAILURE (any other error, including bare 404, opt-out, throttling, template errors)"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "914",
+            "meaning": "Undelivered (default / fallthrough)"
+          },
+          {
+            "channel": "RCS",
+            "onextel": [
+              "any other eventType / suggestion type"
+            ],
+            "platformStatus": "(not forwarded)",
+            "platformCode": null,
+            "meaning": "Logged and acknowledged 200"
+          }
+        ]
+      }
+    },
+    "rcsReplyEvent": {
+      "post": {
+        "operationId": "rcsReplyEvent",
+        "summary": "RCS reply to CleverTap",
+        "description": "Sent for an RCS suggestion REPLY on `/dlr` and for every forwarded `/inbound` message. Destination: the URL in the `callback` header of the OneXtel webhook that triggered it (CleverTap's Delivery Report URL). Sent with `Content-Type: application/json` only; no auth header (the CleverTap URL carries its own account token). Timeout HTTP_TIMEOUT_MS (default 10 s). For `/inbound` the header normally carries CleverTap's Inbound Message URL.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CtRepliedEvent"
+                }
+              },
+              "example": [
+                {
+                  "event": "replied",
+                  "data": [
+                    {
+                      "channel": "RCS",
+                      "type": "text",
+                      "fromPhone": "919XXXXXXXXX",
+                      "toPhone": "rcs_bot_123",
+                      "incomingText": "Yes, please call me",
+                      "postback": "call_me",
+                      "meta": "1|cmp_123|b_1|0|0"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "CleverTap answers 200 even when it rejects the payload; `status` other than `success` is logged as a rejection and not retried.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleverTapRelayVerdict"
+                },
+                "example": {
+                  "status": "success",
+                  "processed": 1,
+                  "unprocessed": []
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Permanent rejection. On native relays the error propagates and OneXtel receives HTTP 500; on WhatsApp fallback relays it is absorbed."
+          },
+          "5XX": {
+            "description": "Transient; propagates as HTTP 500 to OneXtel so OneXtel may retry."
+          }
+        }
+      }
+    },
+    "rcsClickEvent": {
+      "post": {
+        "operationId": "rcsClickEvent",
+        "summary": "RCS click to CleverTap",
+        "description": "Sent for an RCS suggestion ACTION on `/dlr` (url = postback data, userAgent 'unknown', no shortUrl) and for every `/click` report. Destination: the URL in the `callback` header of the OneXtel webhook that triggered it (CleverTap's Delivery Report URL). Sent with `Content-Type: application/json` only; no auth header (the CleverTap URL carries its own account token). Timeout HTTP_TIMEOUT_MS (default 10 s).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CtClickedEvent"
+                }
+              },
+              "example": [
+                {
+                  "event": "clicked",
+                  "data": [
+                    {
+                      "ts": 1796200000,
+                      "channel": "RCS",
+                      "meta": "1|cmp_123|b_1|0|0",
+                      "userAgent": "Chrome",
+                      "url": "https://example.com/track/OX-1042",
+                      "shortUrl": "https://short.example.com/abc123"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "CleverTap answers 200 even when it rejects the payload; `status` other than `success` is logged as a rejection and not retried.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleverTapRelayVerdict"
+                },
+                "example": {
+                  "status": "success",
+                  "processed": 1,
+                  "unprocessed": []
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Permanent rejection. On native relays the error propagates and OneXtel receives HTTP 500; on WhatsApp fallback relays it is absorbed."
+          },
+          "5XX": {
+            "description": "Transient; propagates as HTTP 500 to OneXtel so OneXtel may retry."
+          }
+        }
+      }
+    },
+    "smsDeliveryEvent": {
+      "post": {
+        "operationId": "smsDeliveryEvent",
+        "summary": "SMS delivery status to CleverTap",
+        "description": "Sent after every `/delivery` report that is not a WhatsApp fallback leg (standalone SMS and RCS->SMS fallback alike). `ts` is always set (from doneDate, else submitDate, read as IST); `description` = errorDesc when present. The code is looked up from errorCode, else dlrCode, else subCode (also tried zero-padded to 3 digits), then from `status`, then defaults to 900. Destination: the URL in the `callback` header of the OneXtel webhook that triggered it (CleverTap's Delivery Report URL). Sent with `Content-Type: application/json` only; no auth header (the CleverTap URL carries its own account token). Timeout HTTP_TIMEOUT_MS (default 10 s).\n\n| OneXtel status / code | CleverTap status | CleverTap code | Meaning |\n| --- | --- | --- | --- |\n| SMS: errorCode 000 (or, when errorCode is absent, status matching ^deliv) | delivered | - | Delivered |\n| SMS: `218`, `978`, `900107` | failed | 901 | DND failure |\n| SMS: `224`, `973`, `900102` | failed | 902 | Failed - spam detected |\n| SMS: `974`, `976`, `900103`, `900105`, `900129` | failed | 903 | Failed - rejected, blacklist |\n| SMS: `036`, `900118`, `900088`, `900112`, `900111`, `900210`, `970`, `971`, `975`, `977`, `982`, `983`, `984`, `986`, `987`, `988`, `989`, `990`, `991`, `992`, `993`, `900100`, `900104`, `900106`, `900113`, `900115`, `900116`, `900119`, `900120`, `900121`, `900122`, `900123` | failed | 904 | Failed - system error (sending account or platform, not the recipient) |\n| SMS: `011`, `013`, `015`, `019`, `021` | failed | 905 | Failed - subscriber error |\n| SMS: `001`, `009`, `033`, `900101`, `972` | failed | 910 | Invalid subscriber |\n| SMS: `022` | failed | 912 | Message inbox full |\n| SMS: `027`, `029`, `208`, `030`, `031` | failed | 914 | Undelivered |\n| SMS: `044` | failed | 915 | Dropped |\n| SMS: `900124`, `313`, `985`, `994`, `900114` | failed | 916 | Expired |\n| SMS: `995`, `900125` | failed | 917 | Force expired (dropped by a sending-time policy) |\n| SMS: `900130` | failed | 918 | Duplicate message drop |\n| SMS: `201`, `203`, `204`, `205`, `206`, `207`, `209`, `210`, `211`, `213`, `214`, `215`, `216`, `220`, `222`, `223`, `225`, `226`, `227`, `979`, `980`, `981`, `900108`, `900109`, `900110`, `900126`, `900127`, `900128` | failed | 919 | Failed - DLT error |\n| SMS: status EXPIRED (when errorCode/dlrCode/subCode is absent or unmapped) | failed | 916 | Expired |\n| SMS: status UNDELIV (when errorCode/dlrCode/subCode is absent or unmapped) | failed | 914 | Undelivered |\n| SMS: status UNDELIVRD (when errorCode/dlrCode/subCode is absent or unmapped) | failed | 914 | Undelivered |\n| SMS: status UNDLVRD (when errorCode/dlrCode/subCode is absent or unmapped) | failed | 914 | Undelivered |\n| SMS: status FAILED (when errorCode/dlrCode/subCode is absent or unmapped) | failed | 914 | Undelivered |\n| SMS: status REJECTD (when errorCode/dlrCode/subCode is absent or unmapped) | failed | 900 | Unspecified (CleverTap catch-all) - deliberate catch-all |\n| SMS: status DELIVRD (when errorCode/dlrCode/subCode is absent or unmapped) | failed | 900 | Unspecified (CleverTap catch-all) - deliberate catch-all |\n| SMS: status DELIVERED (when errorCode/dlrCode/subCode is absent or unmapped) | failed | 900 | Unspecified (CleverTap catch-all) - deliberate catch-all |\n| SMS: any other code and status (default / fallthrough) | failed | 900 | Unspecified (CleverTap catch-all) |",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/CtDeliveredEvent"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CtFailedEvent"
+                    }
+                  ]
+                }
+              },
+              "example": [
+                {
+                  "event": "failed",
+                  "data": [
+                    {
+                      "ts": 1796200000,
+                      "channel": "SMS",
+                      "code": "914",
+                      "meta": "1|cmp_123|b_1|0|0",
+                      "description": "Absent Subscriber"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "CleverTap answers 200 even when it rejects the payload; `status` other than `success` is logged as a rejection and not retried.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleverTapRelayVerdict"
+                },
+                "example": {
+                  "status": "success",
+                  "processed": 1,
+                  "unprocessed": []
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Permanent rejection. On native relays the error propagates and OneXtel receives HTTP 500; on WhatsApp fallback relays it is absorbed."
+          },
+          "5XX": {
+            "description": "Transient; propagates as HTTP 500 to OneXtel so OneXtel may retry."
+          }
+        },
+        "x-error-code-mapping": [
+          {
+            "channel": "SMS",
+            "onextel": [
+              "errorCode 000 (or, when errorCode is absent, status matching ^deliv)"
+            ],
+            "platformStatus": "delivered",
+            "platformCode": null,
+            "meaning": "Delivered"
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "218",
+              "978",
+              "900107"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "901",
+            "meaning": "DND failure"
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "224",
+              "973",
+              "900102"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "902",
+            "meaning": "Failed - spam detected"
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "974",
+              "976",
+              "900103",
+              "900105",
+              "900129"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "903",
+            "meaning": "Failed - rejected, blacklist"
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "036",
+              "900118",
+              "900088",
+              "900112",
+              "900111",
+              "900210",
+              "970",
+              "971",
+              "975",
+              "977",
+              "982",
+              "983",
+              "984",
+              "986",
+              "987",
+              "988",
+              "989",
+              "990",
+              "991",
+              "992",
+              "993",
+              "900100",
+              "900104",
+              "900106",
+              "900113",
+              "900115",
+              "900116",
+              "900119",
+              "900120",
+              "900121",
+              "900122",
+              "900123"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "904",
+            "meaning": "Failed - system error (sending account or platform, not the recipient)"
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "011",
+              "013",
+              "015",
+              "019",
+              "021"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "905",
+            "meaning": "Failed - subscriber error"
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "001",
+              "009",
+              "033",
+              "900101",
+              "972"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "910",
+            "meaning": "Invalid subscriber"
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "022"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "912",
+            "meaning": "Message inbox full"
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "027",
+              "029",
+              "208",
+              "030",
+              "031"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "914",
+            "meaning": "Undelivered"
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "044"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "915",
+            "meaning": "Dropped"
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "900124",
+              "313",
+              "985",
+              "994",
+              "900114"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "916",
+            "meaning": "Expired"
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "995",
+              "900125"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "917",
+            "meaning": "Force expired (dropped by a sending-time policy)"
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "900130"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "918",
+            "meaning": "Duplicate message drop"
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "201",
+              "203",
+              "204",
+              "205",
+              "206",
+              "207",
+              "209",
+              "210",
+              "211",
+              "213",
+              "214",
+              "215",
+              "216",
+              "220",
+              "222",
+              "223",
+              "225",
+              "226",
+              "227",
+              "979",
+              "980",
+              "981",
+              "900108",
+              "900109",
+              "900110",
+              "900126",
+              "900127",
+              "900128"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "919",
+            "meaning": "Failed - DLT error"
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "status EXPIRED (when errorCode/dlrCode/subCode is absent or unmapped)"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "916",
+            "meaning": "Expired"
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "status UNDELIV (when errorCode/dlrCode/subCode is absent or unmapped)"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "914",
+            "meaning": "Undelivered"
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "status UNDELIVRD (when errorCode/dlrCode/subCode is absent or unmapped)"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "914",
+            "meaning": "Undelivered"
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "status UNDLVRD (when errorCode/dlrCode/subCode is absent or unmapped)"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "914",
+            "meaning": "Undelivered"
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "status FAILED (when errorCode/dlrCode/subCode is absent or unmapped)"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "914",
+            "meaning": "Undelivered"
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "status REJECTD (when errorCode/dlrCode/subCode is absent or unmapped)"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "900",
+            "meaning": "Unspecified (CleverTap catch-all) - deliberate catch-all"
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "status DELIVRD (when errorCode/dlrCode/subCode is absent or unmapped)"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "900",
+            "meaning": "Unspecified (CleverTap catch-all) - deliberate catch-all"
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "status DELIVERED (when errorCode/dlrCode/subCode is absent or unmapped)"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "900",
+            "meaning": "Unspecified (CleverTap catch-all) - deliberate catch-all"
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "any other code and status (default / fallthrough)"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "900",
+            "meaning": "Unspecified (CleverTap catch-all)"
+          }
+        ]
+      }
+    },
+    "whatsappDeliveryStatus": {
+      "post": {
+        "operationId": "whatsappDeliveryStatus",
+        "summary": "WhatsApp delivery status to CleverTap",
+        "description": "CleverTap's WhatsApp status envelope, sent for `/whatsapp/dlr` reports and for WhatsApp campaigns' fallback legs arriving on `/dlr` or `/delivery`. Destination: native reports go to the `/whatsapp/dlr` `callback` header URL. Fallback-leg reports go to the WhatsApp URL recorded from that message's WhatsApp report, else CLEVERTAP_WA_DLR_CALLBACK_URL, else (with a warning) the RCS/SMS `callback` header URL. `Content-Type: application/json` only, no auth header. Without the fallback store, WhatsApp's `failed` is relayed immediately and the fallback outcome follows for the same msgId.\n\n| OneXtel status / code | CleverTap status | CleverTap code | Meaning |\n| --- | --- | --- | --- |\n| WhatsApp: `sent` | sent | - | Meta status passed through |\n| WhatsApp: `delivered` | delivered | - | Meta status passed through |\n| WhatsApp: `read` | read | - | Meta status passed through |\n| WhatsApp: any other Meta status (e.g. deleted, warning) | (not forwarded) | - | Dropped |\n| WhatsApp: failed, Meta error 131026, failed, Meta error 131005, failed, Meta error 133010 | failed | 1002 | Recipient cannot be reached on WhatsApp (invalid phone number) |\n| WhatsApp: failed, Meta error 131021 | failed | 1003 | Number no longer valid |\n| WhatsApp: failed, Meta error 130429, failed, Meta error 131048, failed, Meta error 131049, failed, Meta error 132015 | failed | 1004 | Too many send requests: rate, spam or marketing-frequency limit, or paused template |\n| WhatsApp: failed, Meta error 131000, failed, Meta error 131016, failed, Meta error 131053 | failed | 1005 | Temporarily unavailable or media upload failure |\n| WhatsApp: failed, Meta error 131047, failed, Meta error 368 | failed | 1006 | Blocked by the user or by policy (blacklisted) |\n| WhatsApp: failed, Meta error 131051 | failed | 1007 | Message type the device cannot render |\n| WhatsApp: failed, Meta error 131052, failed, Meta error 470 | failed | 1008 | Outside the 24-hour window, or media download failure |\n| WhatsApp: failed, Meta error 132000, failed, Meta error 132001, failed, Meta error 132005, failed, Meta error 132007, failed, Meta error 132012 | failed | 1010 | Template refused by Meta |\n| WhatsApp: failed, any other or missing Meta error code (default / fallthrough) | failed | 1009 | Other failure (catch-all) |\n| WhatsApp fallback (RCS leg, via /dlr): `MESSAGE_DELIVERED` | delivered | - | Fallback RCS delivered |\n| WhatsApp fallback (RCS leg, via /dlr): `MESSAGE_READ` | read | - | Fallback RCS read |\n| WhatsApp fallback (RCS leg, via /dlr): `SEND_MESSAGE_FAILURE` | failed | 1009 | Fallback failed; title = OneXtel error message/code |\n| WhatsApp fallback (RCS leg, via /dlr): SEND_MESSAGE_SUCCESS and any other event | (not forwarded) | - | CleverTap already has 'sent' for the message |\n| WhatsApp fallback (SMS leg, via /delivery): errorCode 000 (or status ^deliv when errorCode absent) | delivered | - | Fallback SMS delivered |\n| WhatsApp fallback (SMS leg, via /delivery): any other errorCode / status | failed | 1009 | Fallback failed; title = errorDesc or status |\n| WhatsApp fallback (both legs failed): WhatsApp failed (held) + fallback failed | failed | (WhatsApp leg's mapped code) | Code is the original WhatsApp code; title 'WhatsApp: <wa title>; fallback: <fallback title>' |\n| WhatsApp fallback (fallback never reported): held WhatsApp failed after WA_FALLBACK_HOLD_SECONDS (default 900 s) | failed | (WhatsApp leg's mapped code) | Held failure released by the 30 s sweep timer |",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CtWhatsappStatusPayload"
+              },
+              "example": {
+                "payloadVersion": "0.1",
+                "statuses": [
+                  {
+                    "msgId": "1|cmp_123|b_1|0|0",
+                    "status": "failed",
+                    "timestamp": 1796200000,
+                    "error": {
+                      "code": 1004,
+                      "title": "This message was not delivered to maintain healthy ecosystem engagement."
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "CleverTap answers 200 even when it rejects the payload; `status` other than `success` is logged as a rejection and not retried.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleverTapRelayVerdict"
+                },
+                "example": {
+                  "status": "success",
+                  "processed": 1,
+                  "unprocessed": []
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Permanent rejection. On native relays the error propagates and OneXtel receives HTTP 500; on WhatsApp fallback relays it is absorbed."
+          },
+          "5XX": {
+            "description": "Transient; propagates as HTTP 500 to OneXtel so OneXtel may retry."
+          }
+        },
+        "x-error-code-mapping": [
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "sent"
+            ],
+            "platformStatus": "sent",
+            "platformCode": null,
+            "meaning": "Meta status passed through"
+          },
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "delivered"
+            ],
+            "platformStatus": "delivered",
+            "platformCode": null,
+            "meaning": "Meta status passed through"
+          },
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "read"
+            ],
+            "platformStatus": "read",
+            "platformCode": null,
+            "meaning": "Meta status passed through"
+          },
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "any other Meta status (e.g. deleted, warning)"
+            ],
+            "platformStatus": "(not forwarded)",
+            "platformCode": null,
+            "meaning": "Dropped"
+          },
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "failed, Meta error 131026",
+              "failed, Meta error 131005",
+              "failed, Meta error 133010"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "1002",
+            "meaning": "Recipient cannot be reached on WhatsApp (invalid phone number)"
+          },
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "failed, Meta error 131021"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "1003",
+            "meaning": "Number no longer valid"
+          },
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "failed, Meta error 130429",
+              "failed, Meta error 131048",
+              "failed, Meta error 131049",
+              "failed, Meta error 132015"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "1004",
+            "meaning": "Too many send requests: rate, spam or marketing-frequency limit, or paused template"
+          },
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "failed, Meta error 131000",
+              "failed, Meta error 131016",
+              "failed, Meta error 131053"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "1005",
+            "meaning": "Temporarily unavailable or media upload failure"
+          },
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "failed, Meta error 131047",
+              "failed, Meta error 368"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "1006",
+            "meaning": "Blocked by the user or by policy (blacklisted)"
+          },
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "failed, Meta error 131051"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "1007",
+            "meaning": "Message type the device cannot render"
+          },
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "failed, Meta error 131052",
+              "failed, Meta error 470"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "1008",
+            "meaning": "Outside the 24-hour window, or media download failure"
+          },
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "failed, Meta error 132000",
+              "failed, Meta error 132001",
+              "failed, Meta error 132005",
+              "failed, Meta error 132007",
+              "failed, Meta error 132012"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "1010",
+            "meaning": "Template refused by Meta"
+          },
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "failed, any other or missing Meta error code (default / fallthrough)"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "1009",
+            "meaning": "Other failure (catch-all)"
+          },
+          {
+            "channel": "WhatsApp fallback (RCS leg, via /dlr)",
+            "onextel": [
+              "MESSAGE_DELIVERED"
+            ],
+            "platformStatus": "delivered",
+            "platformCode": null,
+            "meaning": "Fallback RCS delivered"
+          },
+          {
+            "channel": "WhatsApp fallback (RCS leg, via /dlr)",
+            "onextel": [
+              "MESSAGE_READ"
+            ],
+            "platformStatus": "read",
+            "platformCode": null,
+            "meaning": "Fallback RCS read"
+          },
+          {
+            "channel": "WhatsApp fallback (RCS leg, via /dlr)",
+            "onextel": [
+              "SEND_MESSAGE_FAILURE"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "1009",
+            "meaning": "Fallback failed; title = OneXtel error message/code"
+          },
+          {
+            "channel": "WhatsApp fallback (RCS leg, via /dlr)",
+            "onextel": [
+              "SEND_MESSAGE_SUCCESS and any other event"
+            ],
+            "platformStatus": "(not forwarded)",
+            "platformCode": null,
+            "meaning": "CleverTap already has 'sent' for the message"
+          },
+          {
+            "channel": "WhatsApp fallback (SMS leg, via /delivery)",
+            "onextel": [
+              "errorCode 000 (or status ^deliv when errorCode absent)"
+            ],
+            "platformStatus": "delivered",
+            "platformCode": null,
+            "meaning": "Fallback SMS delivered"
+          },
+          {
+            "channel": "WhatsApp fallback (SMS leg, via /delivery)",
+            "onextel": [
+              "any other errorCode / status"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "1009",
+            "meaning": "Fallback failed; title = errorDesc or status"
+          },
+          {
+            "channel": "WhatsApp fallback (both legs failed)",
+            "onextel": [
+              "WhatsApp failed (held) + fallback failed"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "(WhatsApp leg's mapped code)",
+            "meaning": "Code is the original WhatsApp code; title 'WhatsApp: <wa title>; fallback: <fallback title>'"
+          },
+          {
+            "channel": "WhatsApp fallback (fallback never reported)",
+            "onextel": [
+              "held WhatsApp failed after WA_FALLBACK_HOLD_SECONDS (default 900 s)"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "(WhatsApp leg's mapped code)",
+            "meaning": "Held failure released by the 30 s sweep timer"
+          }
+        ]
+      }
+    },
+    "whatsappClick": {
+      "post": {
+        "operationId": "whatsappClick",
+        "summary": "WhatsApp click to CleverTap",
+        "description": "A `/whatsapp/click` report as a `clicked` entry in the WhatsApp status envelope (url = long_url, shortUrl = short_url, userAgent = browser or 'unknown'). Destination: the URL in the `callback` header of the OneXtel webhook that triggered it (CleverTap's Delivery Report URL). Sent with `Content-Type: application/json` only; no auth header (the CleverTap URL carries its own account token). Timeout HTTP_TIMEOUT_MS (default 10 s).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CtWhatsappStatusPayload"
+              },
+              "example": {
+                "payloadVersion": "0.1",
+                "statuses": [
+                  {
+                    "msgId": "1|cmp_123|b_1|0|0",
+                    "status": "clicked",
+                    "timestamp": 1796200000,
+                    "url": "https://example.com/track/OX-1042",
+                    "shortUrl": "https://short.example.com/abc123",
+                    "userAgent": "Chrome"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "CleverTap answers 200 even when it rejects the payload; `status` other than `success` is logged as a rejection and not retried.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleverTapRelayVerdict"
+                },
+                "example": {
+                  "status": "success",
+                  "processed": 1,
+                  "unprocessed": []
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Permanent rejection. On native relays the error propagates and OneXtel receives HTTP 500; on WhatsApp fallback relays it is absorbed."
+          },
+          "5XX": {
+            "description": "Transient; propagates as HTTP 500 to OneXtel so OneXtel may retry."
+          }
+        }
+      }
+    },
+    "whatsappReplyEvent": {
+      "post": {
+        "operationId": "whatsappReplyEvent",
+        "summary": "WhatsApp reply to CleverTap",
+        "description": "A `/whatsapp/inbound` message as a generic `replied` event with channel `WhatsApp`. Destination: the URL in the `callback` header of the OneXtel webhook that triggered it (CleverTap's Delivery Report URL). Sent with `Content-Type: application/json` only; no auth header (the CleverTap URL carries its own account token). Timeout HTTP_TIMEOUT_MS (default 10 s). (normally CleverTap's Inbound Message URL).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CtRepliedEvent"
+                }
+              },
+              "example": [
+                {
+                  "event": "replied",
+                  "data": [
+                    {
+                      "channel": "WhatsApp",
+                      "type": "text",
+                      "fromPhone": "919XXXXXXXXX",
+                      "toPhone": "919XXXXXXXXX",
+                      "incomingText": "Track order",
+                      "postback": "track_order",
+                      "meta": "1|cmp_123|b_1|0|0"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "CleverTap answers 200 even when it rejects the payload; `status` other than `success` is logged as a rejection and not retried.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleverTapRelayVerdict"
+                },
+                "example": {
+                  "status": "success",
+                  "processed": 1,
+                  "unprocessed": []
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Permanent rejection. On native relays the error propagates and OneXtel receives HTTP 500; on WhatsApp fallback relays it is absorbed."
+          },
+          "5XX": {
+            "description": "Transient; propagates as HTTP 500 to OneXtel so OneXtel may retry."
+          }
+        },
+        "x-unverified": "CleverTap documents an inbound contract for RCS only; the WhatsApp reply shape reuses the RCS `replied` event and is inferred in code (services/whatsappInboundService.ts)."
+      }
+    },
+    "lateSendFailure": {
+      "post": {
+        "operationId": "lateSendFailure",
+        "summary": "Late send failure to CleverTap",
+        "description": "When a send was answered `success` at the reply deadline (CLEVERTAP_REPLY_DEADLINE_MS) and OneXtel then rejects it or times out, the connector posts a `failed` status for that msgId in the channel's normal shape (RCS/SMS: one-element `{event:\"failed\"}` array; WhatsApp: status envelope). Destination: a callback URL learnt from earlier relayed reports for the same API key (or, for WhatsApp, business number); else for RCS the send's `callbackURL`, for WhatsApp CLEVERTAP_WA_DLR_CALLBACK_URL; with none, only logged. Errors are logged and never retried.\n\n| OneXtel status / code | CleverTap status | CleverTap code | Meaning |\n| --- | --- | --- | --- |\n| RCS: late failure whose reason text matches the 910 pattern | failed | 910 | Invalid subscriber |\n| RCS: any other late failure (default) | failed | 914 | Undelivered |\n| SMS: any late failure | failed | 900 | Unspecified; reason in description |\n| WhatsApp: any late failure | failed | 1009 | Other; reason in error.title |",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/CtFailedEvent"
+                    }
+                  },
+                  {
+                    "$ref": "#/components/schemas/CtWhatsappStatusPayload"
+                  }
+                ]
+              },
+              "example": [
+                {
+                  "event": "failed",
+                  "data": [
+                    {
+                      "ts": 1796200000,
+                      "channel": "SMS",
+                      "code": "900",
+                      "meta": "1|cmp_123|b_1|0|0",
+                      "description": "Onextel /send_sms SMS request failed: timeout of 30000ms exceeded"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "CleverTap answers 200 even when it rejects the payload; `status` other than `success` is logged as a rejection and not retried.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CleverTapRelayVerdict"
+                },
+                "example": {
+                  "status": "success",
+                  "processed": 1,
+                  "unprocessed": []
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Permanent rejection. On native relays the error propagates and OneXtel receives HTTP 500; on WhatsApp fallback relays it is absorbed."
+          },
+          "5XX": {
+            "description": "Transient; propagates as HTTP 500 to OneXtel so OneXtel may retry."
+          }
+        },
+        "x-error-code-mapping": [
+          {
+            "channel": "RCS",
+            "onextel": [
+              "late failure whose reason text matches the 910 pattern"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "910",
+            "meaning": "Invalid subscriber"
+          },
+          {
+            "channel": "RCS",
+            "onextel": [
+              "any other late failure (default)"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "914",
+            "meaning": "Undelivered"
+          },
+          {
+            "channel": "SMS",
+            "onextel": [
+              "any late failure"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "900",
+            "meaning": "Unspecified; reason in description"
+          },
+          {
+            "channel": "WhatsApp",
+            "onextel": [
+              "any late failure"
+            ],
+            "platformStatus": "failed",
+            "platformCode": "1009",
+            "meaning": "Other; reason in error.title"
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ConnectorError": {
+        "type": "object",
+        "required": [
+          "status",
+          "error"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "failure"
+          },
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "integer"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "description": "Connector-level error body (RCS vocabulary). Also returned by the global error handler with HTTP 500 / code 2014."
+      },
+      "Ack": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "success"
+          }
+        },
+        "description": "Acknowledgement returned to OneXtel (and to CleverTap's provider-save probe)."
+      },
+      "CustomParam": {
+        "type": "object",
+        "required": [
+          "name",
+          "value"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        }
+      },
+      "RcsSuggestion": {
+        "type": "object",
+        "required": [
+          "type",
+          "text"
+        ],
+        "additionalProperties": true,
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "REPLY",
+              "DIAL_PHONE",
+              "OPEN_URL"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "postbackData": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "phoneNumber": {
+            "type": "string"
+          }
+        }
+      },
+      "RcsMedia": {
+        "type": "object",
+        "required": [
+          "mediaUrl"
+        ],
+        "additionalProperties": true,
+        "properties": {
+          "mediaUrl": {
+            "type": "string"
+          },
+          "thumbnailUrl": {
+            "type": "string"
+          },
+          "height": {
+            "type": "string",
+            "enum": [
+              "SHORT",
+              "MEDIUM",
+              "TALL"
+            ]
+          }
+        }
+      },
+      "RcsSendRequest": {
+        "type": "object",
+        "required": [
+          "msgId",
+          "to",
+          "rcsContent"
+        ],
+        "properties": {
+          "payloadVersion": {
+            "type": "number"
+          },
+          "msgId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "CleverTap message id. Sent to OneXtel as rcs[].custref1 (and as fallback.sms.custRef1.CustomReference1 unless overridden) and echoed back as `meta` on every callback."
+          },
+          "to": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Recipient. With the default +91 prefix it must be a 10-digit Indian mobile in the 6-9 series, with or without 91/+91; the country code is stripped and sent as `prefix`."
+          },
+          "callbackURL": {
+            "type": "string",
+            "description": "Ignored for relaying (the `callback` header on OneXtel webhooks is used). Used only to report a late send failure if no RCS callback URL has been learnt yet."
+          },
+          "rcsContent": {
+            "type": "object",
+            "required": [
+              "senderId",
+              "content"
+            ],
+            "properties": {
+              "senderId": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Real OneXtel RCS sender, or a marker `<brand>_onextel_rcs` (e.g. brand_onextel_rcs) meaning the real sender is in customParam `sender_id`."
+              },
+              "customParam": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CustomParam"
+                },
+                "description": "Reserved names: `message_type` (required; Promotional|Transactional|OTP, case-insensitive), `sender_id` (required when senderId is a marker), `templateid` / `template_id` (sends that OneXtel template instead of `content`; all other non-reserved params become the template's customParams)."
+              },
+              "content": {
+                "oneOf": [
+                  {
+                    "title": "TEXT",
+                    "type": "object",
+                    "required": [
+                      "type",
+                      "text"
+                    ],
+                    "properties": {
+                      "type": {
+                        "const": "TEXT"
+                      },
+                      "text": {
+                        "type": "string"
+                      },
+                      "suggestions": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/RcsSuggestion"
+                        },
+                        "description": "Accepted but not forwarded: a TEXT send maps to contentMessage.text only."
+                      }
+                    }
+                  },
+                  {
+                    "title": "TEMPLATE",
+                    "type": "object",
+                    "required": [
+                      "type",
+                      "templateId"
+                    ],
+                    "properties": {
+                      "type": {
+                        "const": "TEMPLATE"
+                      },
+                      "templateId": {
+                        "type": "string"
+                      },
+                      "parameters": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/components/schemas/CustomParam"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "title": "CARD",
+                    "type": "object",
+                    "required": [
+                      "type",
+                      "cardContent"
+                    ],
+                    "properties": {
+                      "type": {
+                        "const": "CARD"
+                      },
+                      "orientation": {
+                        "type": "string",
+                        "enum": [
+                          "HORIZONTAL",
+                          "VERTICAL"
+                        ]
+                      },
+                      "alignment": {
+                        "type": "string",
+                        "enum": [
+                          "LEFT",
+                          "RIGHT"
+                        ]
+                      },
+                      "cardContent": {
+                        "type": "object",
+                        "required": [
+                          "title"
+                        ],
+                        "additionalProperties": true,
+                        "properties": {
+                          "title": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "type": "string"
+                          },
+                          "media": {
+                            "$ref": "#/components/schemas/RcsMedia"
+                          },
+                          "suggestions": {
+                            "type": "array",
+                            "items": {
+                              "$ref": "#/components/schemas/RcsSuggestion"
+                            }
+                          }
+                        },
+                        "description": "description is dropped (no equivalent on OneXtel's standalone card)."
+                      }
+                    }
+                  },
+                  {
+                    "title": "CAROUSEL",
+                    "type": "object",
+                    "required": [
+                      "type",
+                      "cardContents"
+                    ],
+                    "properties": {
+                      "type": {
+                        "const": "CAROUSEL"
+                      },
+                      "cardWidth": {
+                        "type": "string",
+                        "enum": [
+                          "SMALL",
+                          "MEDIUM"
+                        ]
+                      },
+                      "cardContents": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "title"
+                          ],
+                          "additionalProperties": true,
+                          "properties": {
+                            "title": {
+                              "type": "string"
+                            },
+                            "description": {
+                              "type": "string"
+                            },
+                            "media": {
+                              "$ref": "#/components/schemas/RcsMedia"
+                            },
+                            "suggestions": {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/RcsSuggestion"
+                              }
+                            }
+                          }
+                        },
+                        "description": "Card suggestions are not forwarded on a carousel."
+                      }
+                    }
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "type"
+                }
+              }
+            }
+          },
+          "smsContent": {
+            "type": "object",
+            "required": [
+              "senderId",
+              "body"
+            ],
+            "description": "Present = attach an SMS fallback. customParam names: `fallback_id` (required), `sender_id` (required when senderId is a `<brand>_onextel_sms` marker), `templateId`, `entityId`, `type` (default SI), `unicode` (0/1), `fallback_waittime` (seconds, default 30), `CustomReference1` (default msgId), `CustomReference2`.",
+            "properties": {
+              "senderId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "body": {
+                "type": "string"
+              },
+              "customParam": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CustomParam"
+                }
+              }
+            }
+          }
+        }
+      },
+      "SmsSendResponse": {
+        "type": "object",
+        "required": [
+          "status",
+          "processed"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "success",
+              "partial",
+              "fail"
+            ]
+          },
+          "processed": {
+            "type": "integer"
+          },
+          "unprocessed": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "status",
+                "code",
+                "error",
+                "record"
+              ],
+              "properties": {
+                "status": {
+                  "const": "fail"
+                },
+                "code": {
+                  "type": "string",
+                  "const": "900",
+                  "description": "Always 900 (CleverTap Generic SMS catch-all)."
+                },
+                "error": {
+                  "type": "string",
+                  "description": "OneXtel's own reason or the connector's validation message."
+                },
+                "record": {
+                  "type": "string",
+                  "description": "Recipient (masked when the rejection came from OneXtel)."
+                }
+              }
+            }
+          }
+        }
+      },
+      "SmsSendRequest": {
+        "type": "object",
+        "required": [
+          "to",
+          "body",
+          "msgId",
+          "senderId"
+        ],
+        "description": "Field names are defined by the provider body authored in CleverTap's Generic SMS setup. Every field is coerced to a string; `to`, `templateId` and `entityId` are rejected if they arrive as a JSON number larger than 2^53 (digits already lost).",
+        "properties": {
+          "to": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "description": "`$$To`. Must be a dialable mobile (India: 10 digits, 6-9 series, with or without 91)."
+          },
+          "body": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "description": "`$$Body`. Non-empty."
+          },
+          "templateId": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "description": "`$$TemplateID`, sent as the DLT templateId."
+          },
+          "msgId": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "description": "`$$MessageID`. Sent to OneXtel as custRef1.CustomReference1; echoed back as `meta`."
+          },
+          "campaignId": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "description": "`$$CampaignID`, forwarded as campaignName."
+          },
+          "senderId": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "description": "Real OneXtel SMS sender, or a `<brand>_onextel_sms` marker."
+          },
+          "sender_id": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "description": "Real sender; required when senderId is a marker."
+          },
+          "entityId": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "description": "DLT entity id."
+          },
+          "type": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "description": "SI | OTP | SE, case-sensitive. Default SI. Anything else is rejected before sending."
+          },
+          "unicode": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "description": "1 or 0; other values are dropped."
+          },
+          "urlTracking": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "description": "1/true/yes/on turns on OneXtel blanket URL shortening (urlShortener.flag=1). Absent or anything else: off."
+          }
+        }
+      },
+      "WhatsappComponent": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "CleverTap template component: header, body, footer, button, limited_time_offer or carousel. A component with no `type` that only carries `customProps` is accepted and dropped. Nulls are treated as absent.",
+        "properties": {
+          "type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "index": {
+            "type": [
+              "integer",
+              "string"
+            ]
+          },
+          "subType": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sub_type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "buttonText": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "header": {
+            "type": "object",
+            "additionalProperties": true,
+            "properties": {
+              "type": {
+                "type": "string"
+              },
+              "mediaURL": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "link": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "filename": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "text": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "body": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "parameters": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "type"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "text": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "payload": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "coupon_code": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "mediaURL": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "filename": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "latitude": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "longitude": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "address": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "limited_time_offer": {
+                      "type": "object",
+                      "properties": {
+                        "expiration_time_ms": {
+                          "type": [
+                            "number",
+                            "string"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "parameters": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "type"
+              ],
+              "additionalProperties": true,
+              "properties": {
+                "text": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "payload": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "coupon_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "mediaURL": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "filename": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "latitude": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "longitude": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "address": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "type": {
+                  "type": "string"
+                },
+                "limited_time_offer": {
+                  "type": "object",
+                  "properties": {
+                    "expiration_time_ms": {
+                      "type": [
+                        "number",
+                        "string"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "cards": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "components": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WhatsappComponent"
+                  }
+                }
+              }
+            }
+          },
+          "customProps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "WhatsappSendRequest": {
+        "type": "object",
+        "required": [
+          "to",
+          "wabaNumber"
+        ],
+        "additionalProperties": true,
+        "description": "CleverTap Generic WhatsApp payload. One of `msgId` / `msg_id` is required (HTTP 400 code 2001 otherwise).",
+        "properties": {
+          "payloadVersion": {
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "to": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "description": "Recipient, with or without +. Must be dialable (India rule as above)."
+          },
+          "wabaNumber": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "description": "Business phone number the campaign sends from (not the WABA id); sent to OneXtel as `sender`."
+          },
+          "msgId": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "description": "CleverTap message id (template payloads). Sent as custref1. CleverTap packs it as i|campaignId|batchId|j|variant; the second segment is sent as campaignName."
+          },
+          "msg_id": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "description": "Same, as spelled on freeform payloads."
+          },
+          "isTemplate": {
+            "type": "boolean",
+            "description": "false = session (freeform) send."
+          },
+          "type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Session message type: text, image, video, file/document, audio, sticker."
+          },
+          "template": {
+            "type": "object",
+            "additionalProperties": true,
+            "properties": {
+              "namespace": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Template name (CleverTap spelling). Required for template sends unless `name` is set."
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "languageCode": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "language": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "components": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WhatsappComponent"
+            }
+          },
+          "customProps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean"
+                ]
+              }
+            },
+            "description": "Campaign key-value pairs (also read from components[].customProps; top level wins). Keys: fallback_id, fallback_waittime (default 30), fallback_rcs_sender, fallback_rcs_template, fallback_rcs_message_type (default Promotional), fallback_sms_sender, fallback_sms_body, fallback_sms_type (default SI), fallback_sms_templateId, fallback_sms_entityId, ttl."
+          },
+          "text": {
+            "type": "object",
+            "description": "Session text content: `{body}` (also accepts `text`), optional preview_url."
+          },
+          "image": {
+            "type": "object"
+          },
+          "video": {
+            "type": "object"
+          },
+          "file": {
+            "type": "object",
+            "description": "Document, sent to OneXtel as `document`."
+          },
+          "document": {
+            "type": "object"
+          },
+          "audio": {
+            "type": "object"
+          },
+          "sticker": {
+            "type": "object"
+          }
+        }
+      },
+      "WhatsappSendResponse": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "success",
+              "failure"
+            ]
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "integer",
+                "enum": [
+                  2000,
+                  2001,
+                  2002,
+                  2003,
+                  2004
+                ]
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "TemplateListResponse": {
+        "type": "object",
+        "required": [
+          "paging",
+          "data"
+        ],
+        "properties": {
+          "paging": {
+            "type": "object",
+            "required": [
+              "cursors"
+            ],
+            "properties": {
+              "cursors": {
+                "type": "object",
+                "properties": {
+                  "before": {
+                    "type": "string"
+                  },
+                  "after": {
+                    "type": "string",
+                    "description": "Present only while more templates remain; CleverTap stops when it is absent."
+                  }
+                }
+              },
+              "next": {
+                "type": "string",
+                "description": "Absolute URL of the next page. Emitted only when CONNECTOR_PUBLIC_BASE_URL is configured and more pages remain."
+              }
+            }
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "description": "Upper-cased (Approved -> APPROVED)."
+                },
+                "category": {
+                  "type": "string"
+                },
+                "language": {
+                  "type": "string"
+                },
+                "components": {
+                  "type": "array",
+                  "items": {},
+                  "description": "Meta components, passed through untouched."
+                },
+                "parameter_format": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "CtDeliveredEvent": {
+        "type": "object",
+        "required": [
+          "event",
+          "data"
+        ],
+        "properties": {
+          "event": {
+            "const": "delivered"
+          },
+          "data": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "channel",
+                "meta"
+              ],
+              "properties": {
+                "channel": {
+                  "enum": [
+                    "RCS",
+                    "SMS"
+                  ]
+                },
+                "meta": {
+                  "type": "string",
+                  "description": "CleverTap msgId echoed from OneXtel custref1 (empty string if absent)."
+                },
+                "ts": {
+                  "type": "integer",
+                  "description": "SMS only (from doneDate/submitDate, IST)."
+                },
+                "description": {
+                  "type": "string",
+                  "description": "SMS only, OneXtel errorDesc when present."
+                }
+              }
+            }
+          }
+        }
+      },
+      "CtFailedEvent": {
+        "type": "object",
+        "required": [
+          "event",
+          "data"
+        ],
+        "properties": {
+          "event": {
+            "const": "failed"
+          },
+          "data": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "ts",
+                "channel",
+                "code",
+                "meta"
+              ],
+              "properties": {
+                "ts": {
+                  "type": "integer",
+                  "description": "Epoch seconds."
+                },
+                "channel": {
+                  "enum": [
+                    "RCS",
+                    "SMS"
+                  ]
+                },
+                "code": {
+                  "type": "string",
+                  "description": "CleverTap 900-920 code, see x-error-code-mapping."
+                },
+                "meta": {
+                  "type": "string",
+                  "description": "CleverTap msgId echoed from OneXtel custref1 (empty string if absent)."
+                },
+                "description": {
+                  "type": "string",
+                  "description": "SMS only, OneXtel errorDesc (or the late-failure reason)."
+                }
+              }
+            }
+          }
+        }
+      },
+      "CtViewedEvent": {
+        "type": "object",
+        "required": [
+          "event",
+          "data"
+        ],
+        "properties": {
+          "event": {
+            "const": "viewed"
+          },
+          "data": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "channel",
+                "meta"
+              ],
+              "properties": {
+                "channel": {
+                  "const": "RCS"
+                },
+                "meta": {
+                  "type": "string",
+                  "description": "CleverTap msgId echoed from OneXtel custref1 (empty string if absent)."
+                }
+              }
+            }
+          }
+        }
+      },
+      "CtClickedEvent": {
+        "type": "object",
+        "required": [
+          "event",
+          "data"
+        ],
+        "properties": {
+          "event": {
+            "const": "clicked"
+          },
+          "data": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "ts",
+                "channel",
+                "meta",
+                "userAgent",
+                "url"
+              ],
+              "properties": {
+                "ts": {
+                  "type": "integer",
+                  "description": "Epoch seconds."
+                },
+                "channel": {
+                  "const": "RCS"
+                },
+                "meta": {
+                  "type": "string",
+                  "description": "CleverTap msgId echoed from OneXtel custref1 (empty string if absent)."
+                },
+                "userAgent": {
+                  "type": "string",
+                  "description": "OneXtel `browser`, or 'unknown'."
+                },
+                "url": {
+                  "type": "string"
+                },
+                "shortUrl": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "CtRepliedEvent": {
+        "type": "object",
+        "required": [
+          "event",
+          "data"
+        ],
+        "properties": {
+          "event": {
+            "const": "replied"
+          },
+          "data": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "channel",
+                "type",
+                "fromPhone",
+                "meta"
+              ],
+              "properties": {
+                "channel": {
+                  "enum": [
+                    "RCS",
+                    "WhatsApp"
+                  ]
+                },
+                "type": {
+                  "type": "string",
+                  "description": "text | location | a MIME type (RCS media) | image/video/audio/document/sticker (WhatsApp media)."
+                },
+                "fromPhone": {
+                  "type": "string"
+                },
+                "toPhone": {
+                  "type": "string",
+                  "description": "RCS: OneXtel `sender` (bot id). WhatsApp: metadata.display_phone_number."
+                },
+                "incomingText": {
+                  "type": "string"
+                },
+                "postback": {
+                  "type": "string"
+                },
+                "mediaUrl": {
+                  "type": "string"
+                },
+                "latitude": {
+                  "type": "string"
+                },
+                "longitude": {
+                  "type": "string"
+                },
+                "meta": {
+                  "type": "string",
+                  "description": "CleverTap msgId echoed from OneXtel custref1 (empty string if absent)."
+                }
+              }
+            }
+          }
+        }
+      },
+      "CtWhatsappStatusPayload": {
+        "type": "object",
+        "required": [
+          "payloadVersion",
+          "statuses"
+        ],
+        "properties": {
+          "payloadVersion": {
+            "const": "0.1"
+          },
+          "statuses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "msgId",
+                "status",
+                "timestamp"
+              ],
+              "properties": {
+                "msgId": {
+                  "type": "string"
+                },
+                "status": {
+                  "enum": [
+                    "sent",
+                    "delivered",
+                    "read",
+                    "failed",
+                    "clicked"
+                  ]
+                },
+                "timestamp": {
+                  "type": "integer",
+                  "description": "Epoch seconds."
+                },
+                "error": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "title"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "description": "CleverTap WhatsApp callback code 1000-1010."
+                    },
+                    "title": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "url": {
+                  "type": "string"
+                },
+                "shortUrl": {
+                  "type": "string"
+                },
+                "userAgent": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "CleverTapRelayVerdict": {
+        "type": "object",
+        "description": "What CleverTap answers. HTTP 200 even on rejection; the connector logs `status` != success as a rejection but does not retry.",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "processed": {
+            "type": "integer"
+          },
+          "unprocessed": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": [
+                    "integer",
+                    "string"
+                  ]
+                },
+                "error": {
+                  "type": "string"
+                },
+                "record": {}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

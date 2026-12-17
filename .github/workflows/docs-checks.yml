@@ -33,6 +33,8 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'
+      - name: Connector APIs are rebuilt from openapi/connectors
+        run: python3 scripts/build-connectors.py --check
       - name: Validate the build
         run: npx -y mint@4.2.917 validate
       - name: Check for broken links

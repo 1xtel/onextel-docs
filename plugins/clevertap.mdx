@@ -692,7 +692,7 @@ from the same list OneXtel will send. In the provider's template import settings
 | Header | Key `apikey` → your OneXtel API key |
 | Header | Key `wabaid` → your WABA ID |
 
-Only **approved** templates are returned, 50 per page by default. The connector pages through the
+Only **approved** templates are returned by default, 50 per page. The connector pages through the
 full list for CleverTap, and you can import again whenever new templates are approved.
 
 If the import fails, CleverTap shows an error rather than an empty list: a missing `wabaid` header
@@ -1092,8 +1092,8 @@ six-digit forms — see [India SMS error codes](/api-reference/sms/error-codes).
 | `918` | Duplicate drop | `900130` |
 | `919` | DLT failure | `201`, `203`–`207`, `209`–`211`, `213`–`216`, `220`, `222`, `223`, `225`–`227`, `979`–`981`, `900108`–`900110`, `900126`–`900128` |
 
-Any code not in the table falls back to the report's status: `UNDELIV` or `UNDELIVRD` becomes
-`914`, `EXPIRED` becomes `916`, and anything else becomes CleverTap's generic `900`. Within the
+Any code not in the table falls back to the report's status: `UNDELIV`, `UNDELIVRD`, `UNDLVRD` or
+`FAILED` becomes `914`, `EXPIRED` becomes `916`, and anything else becomes CleverTap's generic `900`. Within the
 DLT band this now applies only to `202`, `212`, `217`, `219` and `221`, which OneXtel's error-code
 sheet does not define — they are left to the status fallback rather than reported as a DLT
 failure on the strength of their position in the numbering.
@@ -1128,18 +1128,21 @@ ID CleverTap sent. They do not use the event format of the RCS and SMS channels.
 | --- | --- |
 | RCS `MESSAGE_DELIVERED` | `delivered` |
 | RCS `MESSAGE_READ` | `read` |
-| RCS `SEND_MESSAGE_FAILURE` | `failed`, code `1009` |
+| RCS `SEND_MESSAGE_FAILURE` | `failed`, with WhatsApp's code |
 | RCS `SEND_MESSAGE_SUCCESS` | Not forwarded — CleverTap already has `sent` for the message |
 | SMS delivered (OneXtel code `000`) | `delivered` |
-| SMS failed (any other code) | `failed`, code `1009` |
+| SMS failed (any other code) | `failed`, with WhatsApp's code |
 
-A failed fallback always carries `1009`, with OneXtel's own reason as the failure title. CleverTap's
-WhatsApp codes describe WhatsApp failures, not RCS or SMS operator ones.
+When both legs fail, the failure carries WhatsApp's own code from
+[Delivery failure codes](#errors-whatsapp): it is the cause a campaign owner can act on. The title
+keeps both reasons, for example `WhatsApp: <reason>; fallback: <reason>`. If WhatsApp's failure
+was never received, the code is `1009`.
 
 <Note>
-**One message can report `failed` and then `delivered`.** When WhatsApp fails and the fallback
-then succeeds, CleverTap first receives WhatsApp's failure and then the fallback's delivery, both
-for the same message.
+**One message reports one outcome.** When WhatsApp fails on a message that has a fallback, the
+connector holds WhatsApp's failure for up to 15 minutes while the fallback leg runs. If the
+fallback delivers, CleverTap receives only the delivery; if it fails too, CleverTap receives one
+failure.
 </Note>
 
 **Replies**
@@ -1191,7 +1194,7 @@ means, see [WhatsApp error codes](/api-reference/whatsapp/error-codes).
 | `1007` | Message type the device cannot show | `131051` |
 | `1008` | Outside the 24-hour window, or a media download failure | `470`, `131052` |
 | `1010` | Template refused by Meta | `132000`, `132001`, `132005`, `132007`, `132012` |
-| `1009` | Any other failure, and every failed fallback | — |
+| `1009` | Any other failure, and a failed fallback whose WhatsApp failure never arrived | — |
 
 **Callback responses**
 
@@ -1331,8 +1334,8 @@ they are here for troubleshooting.
   without `91`.
 - **The SMS fallback text is the same for every recipient.** `fallback_sms_body` is sent as
   entered; campaign variables are not substituted into it.
-- **Failed fallbacks report a single code.** Every failed RCS or SMS fallback reaches CleverTap as
-  `1009`; the operator's reason is in the failure title and in OneXtel reporting.
+- **A failed fallback reports WhatsApp's code.** The RCS or SMS operator's reason is only in the
+  failure title and in OneXtel reporting.
 - **Carousels cannot fall back to RCS.**
 - **Freeform messages need an open conversation.** Outside the 24-hour window, WhatsApp fails
   them.
