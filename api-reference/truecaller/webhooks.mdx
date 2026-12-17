@@ -4,8 +4,11 @@ description: "Receive message and campaign events at your own endpoint, signed s
 ---
 
 import TruecallerBeta from '/snippets/truecaller-beta.mdx';
+import { PostmanButton } from '/snippets/download-button.jsx';
 
 <TruecallerBeta />
+
+<PostmanButton href="/api-reference/truecaller/openapi.yaml" file="onextel-truecaller.openapi.yaml" label="Download for Postman" />
 
 Instead of polling, add an endpoint in the Truecaller campaigns portal under
 **Developers → Webhooks** and pick the events you want. OneXtel POSTs each event to your URL as

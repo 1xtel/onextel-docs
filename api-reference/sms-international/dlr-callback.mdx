@@ -4,6 +4,10 @@ description: "The delivery receipt OneXtel posts to your URL when an internation
 keywords: ["international sms", "dlr", "delivery receipt", "callback", "webhook"]
 ---
 
+import { PostmanButton } from '/snippets/download-button.jsx';
+
+<PostmanButton href="/openapi/sms-international.json" file="onextel-sms-international.openapi.json" label="Download for Postman" />
+
 After delivery, OneXtel sends a callback (DLR) as a `POST` request to your configured URL, with the final delivery state of the message.
 
 <Note>

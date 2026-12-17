@@ -5,8 +5,11 @@ openapi: "/api-reference/truecaller/openapi.yaml GET /v1/messages/{id}"
 ---
 
 import TruecallerBeta from '/snippets/truecaller-beta.mdx';
+import { PostmanButton } from '/snippets/download-button.jsx';
 
 <TruecallerBeta />
+
+<PostmanButton href="/api-reference/truecaller/openapi.yaml" file="onextel-truecaller.openapi.yaml" label="Download for Postman" />
 
 `events` lists each status with the time it was recorded, so you can see how long delivery and
 read took. A message never moves backwards: a late `delivered` receipt after `read` is ignored.

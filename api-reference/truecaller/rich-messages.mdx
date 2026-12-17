@@ -4,8 +4,11 @@ description: "Attach an image, video or file, and add link buttons and quick rep
 ---
 
 import TruecallerBeta from '/snippets/truecaller-beta.mdx';
+import { PostmanButton } from '/snippets/download-button.jsx';
 
 <TruecallerBeta />
+
+<PostmanButton href="/api-reference/truecaller/openapi.yaml" file="onextel-truecaller.openapi.yaml" label="Download for Postman" />
 
 A message can carry **one attachment** and **up to 3 buttons**, on top of its text. Put them on a
 template so every campaign and send of it uses them, or pass them with a free-text
