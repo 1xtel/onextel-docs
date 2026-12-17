@@ -89,8 +89,6 @@ Choosing a tab in any section switches every section on the page to that channel
   approved OneXtel template — see [RCS templates](/api-reference/rcs/templates) and
   [WhatsApp templates](/api-reference/whatsapp/templates-create). SMS templates must be
   DLT-registered — see [DLT registration](/guides/sms/dlt).
-- **The WebEngage tokens for RCS and SMS delivery reports**, which WebEngage issues per channel
-  and data centre. OneXtel cannot issue them on your behalf. WhatsApp needs no token from you.
 - **Your WebEngage data centre** — India, KSA or US. Delivery reports must go to the data centre
   your account lives in.
 
@@ -258,11 +256,6 @@ to the connector's, as above, to get mapped codes.
     See [RCS delivery notification](/api-reference/rcs/callback-delivery-notification) for what
     OneXtel sends.
   </Step>
-  <Step title="Hand the WebEngage RCS token to OneXtel">
-    Send [omni.tech@onextel.com](mailto:omni.tech@onextel.com) the RCS delivery-report token
-    WebEngage issued for your account and data centre, if it issued one. OneXtel configures it on
-    the connector.
-  </Step>
   <Step title="Create a matching template">
     On the RCS integration page, scroll to the template section and create a template that
     replicates one already approved in your OneXtel instance. Save it.
@@ -291,8 +284,7 @@ maps each OneXtel delivery report onto WebEngage's SMS codes and forwards it to 
 | --- | --- | --- |
 | [A](#part-a--add-onextel-as-a-private-ssp) | Add OneXtel as a Private SSP and set the DLT fields | WebEngage |
 | [B](#part-b--register-the-sms-delivery-callback) | Register the delivery callback | OneXtel |
-| [C](#part-c--hand-over-the-webengage-sms-token) | Hand over the WebEngage SMS token | OneXtel support |
-| [D](#part-d--create-the-campaign-and-test-it) | Create the campaign and test it | WebEngage |
+| [C](#part-c--create-the-campaign-and-test-it) | Create the campaign and test it | WebEngage |
 
 ### Part A — Add OneXtel as a Private SSP
 
@@ -352,13 +344,7 @@ In the OneXtel portal, go to **Configuration → Add New Callback** and add a ca
 reports go to the India data centre. A `region` header on this callback is not read.
 </Warning>
 
-### Part C — Hand over the WebEngage SMS token
-
-Send [omni.tech@onextel.com](mailto:omni.tech@onextel.com) the SMS delivery-report token
-WebEngage issued for your account and data centre. OneXtel configures it on the connector, and
-reports for your data centre are held back until it is in place.
-
-### Part D — Create the campaign and test it
+### Part C — Create the campaign and test it
 
 <Steps>
   <Step title="Create the campaign">
