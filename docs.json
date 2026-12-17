@@ -30,6 +30,15 @@
     "dismissible": false
   },
   "navigation": {
+    "global": {
+      "anchors": [
+        {
+          "anchor": "Home",
+          "icon": "house",
+          "href": "/"
+        }
+      ]
+    },
     "tabs": [
       {
         "tab": "Guides",
