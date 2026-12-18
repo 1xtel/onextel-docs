@@ -1,0 +1,111 @@
+---
+title: "Delete WhatsApp Template"
+description: "Delete a WhatsApp message template by name, WABA and language."
+---
+
+import { PostmanButton } from '/snippets/download-button.jsx';
+
+<PostmanButton href="/collections/onextel-omnichannel.json" file="onextel-omnichannel.postman_collection.json" />
+
+Deletes a WhatsApp message template from your WhatsApp Business Account. The same endpoint deletes RCS templates; see [Delete an RCS template](/api-reference/rcs/templates#delete-template).
+
+## Endpoint
+
+```text
+DELETE https://api.onexaura.com/oapi/warcs/delete_template
+```
+
+## Headers
+
+<ParamField header="apikey" type="string" required>
+  API key generated for the TUC.
+</ParamField>
+<ParamField header="Content-Type" type="string" required>
+  `application/json`
+</ParamField>
+
+## Request body
+
+<ParamField body="channel" type="string" required>
+  `whatsapp` or `wa`.
+</ParamField>
+<ParamField body="wabaId" type="string" required>
+  ID of the WhatsApp Business Account that owns the template.
+</ParamField>
+<ParamField body="templateName" type="string" required>
+  Name of the template to delete.
+</ParamField>
+<ParamField body="language" type="string" required>
+  Language code of the template, e.g. `en_US` or `hi_IN`.
+</ParamField>
+<ParamField body="category" type="string">
+  Template category, e.g. `marketing`, `utility` or `authentication`.
+</ParamField>
+
+## cURL
+
+```bash
+curl --location --request DELETE 'https://api.onexaura.com/oapi/warcs/delete_template' \
+--header 'apikey: YOUR_API_KEY' \
+--header 'Content-Type: application/json' \
+--data '{
+    "channel": "wa",
+    "wabaId": "<waba_id>",
+    "category": "marketing",
+    "templateName": "<template_name>",
+    "language": "en_US"
+}'
+```
+
+## Response
+
+A successful delete returns HTTP 200:
+
+```json
+{
+  "status": 200,
+  "description": {
+    "message": "success"
+  }
+}
+```
+
+If the template doesn't exist, or the request is missing a field the template service needs, you get HTTP 400:
+
+```json
+{
+  "status": 400,
+  "description": {
+    "message": "Required fields are missing, or the template does not exist."
+  }
+}
+```
+
+## Error codes
+
+OneXtel checks the request before it goes to the template service. A failed check returns:
+
+```json
+{
+  "code": 400,
+  "status": "FAILED",
+  "reason": "API_wabaId_missing"
+}
+```
+
+| Reason | HTTP status | When |
+| --- | --- | --- |
+| `API_INVALID_AUTH_KEY` | 401 | The `apikey` header is missing |
+| `API_Invalid_Authorisation` | 401 | The API key isn't recognised |
+| `API_channel_missing` | 400 | `channel` is missing |
+| `API_Invalid_channel` | 400 | `channel` isn't `whatsapp`, `wa` or `rcs` |
+| `API_templateName_missing` | 400 | `templateName` is missing |
+| `API_wabaId_missing` | 400 | `wabaId` is missing |
+| `API_language_missing` | 400 | `language` is missing |
+
+If the template service can't be reached, the API returns HTTP 502 with `{"error": "Upstream service failure"}`. A body that isn't valid JSON returns HTTP 400 with `{"error": "Invalid request"}`.
+
+## Related
+
+- [Fetch WhatsApp Templates](/api-reference/whatsapp/templates-fetch): find the exact name and language of a template before deleting it.
+- [Create WhatsApp Template](/api-reference/whatsapp/templates-create)

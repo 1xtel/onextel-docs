@@ -188,6 +188,68 @@
         }
       }
     },
+    "/oapi/warcs/delete_template": {
+      "delete": {
+        "tags": [
+          "Template"
+        ],
+        "summary": "Delete Template",
+        "operationId": "whatsapp-delete-template-delete",
+        "parameters": [
+          {
+            "name": "apikey",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{apikey}}"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "channel": {
+                    "type": "string"
+                  },
+                  "wabaId": {
+                    "type": "string"
+                  },
+                  "category": {
+                    "type": "string"
+                  },
+                  "templateName": {
+                    "type": "string"
+                  },
+                  "language": {
+                    "type": "string"
+                  }
+                }
+              },
+              "examples": {
+                "delete-template": {
+                  "summary": "Delete Template",
+                  "value": {
+                    "channel": "wa",
+                    "wabaId": "<waba_id>",
+                    "category": "marketing",
+                    "templateName": "<template_name>",
+                    "language": "en_US"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/oapi/meta/templates/fetch": {
       "get": {
         "tags": [

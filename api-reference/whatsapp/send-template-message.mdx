@@ -522,7 +522,360 @@ its own header, body, and button parameters.
 ```
 </Tab>
 
+<Tab title="Order Status">
+Sends an order status utility template. The template has body variables only, so the send carries one `text` parameter per variable.
+
+```json
+{
+  "wa": [
+    {
+      "messaging_product": "whatsapp",
+      "recipient": ["919999999999"],
+      "sender": "919888888888",
+      "recipient_type": "individual",
+      "type": "template",
+      "template": {
+        "name": "order_status_utility",
+        "language": { "code": "en_US" },
+        "components": [
+          {
+            "type": "body",
+            "parameters": [
+              { "type": "text", "text": "Asha" },
+              { "type": "text", "text": "ORD-10482" },
+              { "type": "text", "text": "shipped" }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "prefix": "+91"
+}
+```
+</Tab>
+
+<Tab title="Order Details">
+Sends an order details template, which lets the customer review and pay for an order inside WhatsApp. The order goes in a `button` component with `sub_type: "order_details"`.
+
+<ParamField body="parameters[].action.order_details.reference_id" type="string" required>
+  Your unique reference for the order.
+</ParamField>
+<ParamField body="parameters[].action.order_details.currency" type="string" required>
+  Currency code, e.g. `BRL`.
+</ParamField>
+<ParamField body="parameters[].action.order_details.total_amount" type="object" required>
+  `value` and `offset`. The amount is `value` divided by `offset`, so `50000` with offset `100` is 500.00.
+</ParamField>
+<ParamField body="parameters[].action.order_details.order.items" type="array" required>
+  Items in the order, each with `retailer_id`, `name`, `quantity` and `amount`.
+</ParamField>
+
+```json
+{
+  "wa": [
+    {
+      "messaging_product": "whatsapp",
+      "recipient": ["919999999999"],
+      "sender": "919888888888",
+      "recipient_type": "individual",
+      "type": "template",
+      "template": {
+        "name": "order_details_utility",
+        "language": { "code": "en" },
+        "components": [
+          {
+            "type": "button",
+            "sub_type": "order_details",
+            "index": 0,
+            "parameters": [
+              {
+                "type": "action",
+                "action": {
+                  "order_details": {
+                    "reference_id": "unique-reference-id",
+                    "type": "digital-goods",
+                    "payment_type": "br",
+                    "currency": "BRL",
+                    "total_amount": { "value": 50000, "offset": 100 },
+                    "payment_settings": [
+                      {
+                        "type": "pix_dynamic_code",
+                        "pix_dynamic_code": {
+                          "code": "<PIX_CODE>",
+                          "merchant_name": "<ACCOUNT_HOLDER_NAME>",
+                          "key": "<PIX_KEY>",
+                          "key_type": "CNPJ"
+                        }
+                      }
+                    ],
+                    "order": {
+                      "status": "pending",
+                      "currency": "BRL",
+                      "tax": { "value": 0, "description": "optional text", "offset": 100 },
+                      "items": [
+                        {
+                          "retailer_id": "<PRODUCT_RETAILER_ID>",
+                          "name": "Cake",
+                          "quantity": 1,
+                          "amount": { "value": 50000, "offset": 100 }
+                        }
+                      ],
+                      "subtotal": { "value": 50000, "offset": 100 }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "body",
+            "parameters": [
+              { "type": "text", "text": "12355666" }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "prefix": "+91"
+}
+```
+</Tab>
+
+<Tab title="Flows">
+Sends a template with a Flow button. The Flow itself is set on the template when you create it, so the send carries only an optional token and optional data for the Flow's first screen.
+
+<ParamField body="parameters[].action.flow_token" type="string">
+  Token that identifies this Flow session. Defaults to `unused`.
+</ParamField>
+<ParamField body="parameters[].action.flow_action_data" type="object">
+  Data passed to the Flow's first screen.
+</ParamField>
+
+```json
+{
+  "wa": [
+    {
+      "messaging_product": "whatsapp",
+      "recipient": ["919999999999"],
+      "sender": "919888888888",
+      "recipient_type": "individual",
+      "type": "template",
+      "template": {
+        "name": "flows_template",
+        "language": { "code": "en_US" },
+        "components": [
+          {
+            "type": "body",
+            "parameters": [
+              { "type": "text", "text": "Asha" }
+            ]
+          },
+          {
+            "type": "button",
+            "sub_type": "flow",
+            "index": "0",
+            "parameters": [
+              {
+                "type": "action",
+                "action": {
+                  "flow_token": "unused",
+                  "flow_action_data": { "email": "asha@example.com" }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "prefix": "+91"
+}
+```
+
+<Note>
+Don't send `flow_id` here. It belongs to the template's `FLOW` button at creation time.
+</Note>
+</Tab>
+
+<Tab title="Product carousel (SPM)">
+Sends a product card carousel template, where each card shows one product from your catalog.
+
+<ParamField body="cards[].components[].parameters[].product.product_retailer_id" type="string" required>
+  Retailer ID of the product shown on the card.
+</ParamField>
+<ParamField body="cards[].components[].parameters[].product.catalog_id" type="string" required>
+  ID of the catalog the product belongs to.
+</ParamField>
+
+```json
+{
+  "wa": [
+    {
+      "messaging_product": "whatsapp",
+      "recipient": ["919999999999"],
+      "sender": "919888888888",
+      "recipient_type": "individual",
+      "type": "template",
+      "template": {
+        "name": "spm_marketing",
+        "language": { "code": "en_US" },
+        "components": [
+          {
+            "type": "body",
+            "parameters": [
+              { "type": "text", "text": "Asha" },
+              { "type": "text", "text": "20%" }
+            ]
+          },
+          {
+            "type": "carousel",
+            "cards": [
+              {
+                "card_index": 0,
+                "components": [
+                  {
+                    "type": "header",
+                    "parameters": [
+                      {
+                        "type": "product",
+                        "product": {
+                          "product_retailer_id": "<PRODUCT_RETAILER_ID_1>",
+                          "catalog_id": "<CATALOG_ID>"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "card_index": 1,
+                "components": [
+                  {
+                    "type": "header",
+                    "parameters": [
+                      {
+                        "type": "product",
+                        "product": {
+                          "product_retailer_id": "<PRODUCT_RETAILER_ID_2>",
+                          "catalog_id": "<CATALOG_ID>"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "prefix": "+91"
+}
+```
+</Tab>
+
+<Tab title="Multi-product (MPM)">
+Sends a multi-product template. The button opens a list of products, grouped into sections.
+
+<ParamField body="parameters[].action.thumbnail_product_retailer_id" type="string" required>
+  Retailer ID of the product whose image is shown as the message thumbnail.
+</ParamField>
+<ParamField body="parameters[].action.sections" type="array" required>
+  Sections, each with a `title` and `product_items` (a list of `product_retailer_id` values).
+</ParamField>
+
+```json
+{
+  "wa": [
+    {
+      "messaging_product": "whatsapp",
+      "recipient": ["919999999999"],
+      "sender": "919888888888",
+      "recipient_type": "individual",
+      "type": "template",
+      "template": {
+        "name": "mpm_marketing",
+        "language": { "code": "en_US" },
+        "components": [
+          {
+            "type": "body",
+            "parameters": [
+              { "type": "text", "text": "Asha" },
+              { "type": "text", "text": "20%" }
+            ]
+          },
+          {
+            "type": "button",
+            "sub_type": "mpm",
+            "index": 0,
+            "parameters": [
+              {
+                "type": "action",
+                "action": {
+                  "thumbnail_product_retailer_id": "<THUMBNAIL_PRODUCT_RETAILER_ID>",
+                  "sections": [
+                    {
+                      "title": "Featured products",
+                      "product_items": [
+                        { "product_retailer_id": "<PRODUCT_RETAILER_ID_1>" },
+                        { "product_retailer_id": "<PRODUCT_RETAILER_ID_2>" }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "prefix": "+91"
+}
+```
+
+<Note>
+Don't send `catalog_id` in the MPM button. The products come from the catalog linked to your WhatsApp Business Account.
+</Note>
+</Tab>
+
 </Tabs>
+
+## Error codes
+
+OneXtel checks the request before it goes to Meta. A failure that rejects the whole request returns a single error object:
+
+```json
+{
+  "code": 400,
+  "status": "FAILED",
+  "reason": "API_Invalid_WA_Details"
+}
+```
+
+| Reason | HTTP status | When |
+| --- | --- | --- |
+| `API_INVALID_AUTH_KEY` | 401 | The `apikey` header is missing |
+| `API_Invalid_Authorisation` | 401 | The API key isn't recognised |
+| `API_NO_CONTENT` | 400 | The request has no body |
+| `API_Missing_Url_Shortner_Flag` | 400 | `urlShortener` is sent without `flag` |
+| `API_UNKNOWN_REQUEST` | 404 | The body has no `wa`, `rcs` or `sms` array |
+| `API_Route_WA_Not_Allowed_on_TUC` | 400 | WhatsApp isn't enabled on the TUC that owns the API key |
+| `API_Missing_Payload` | 400 | The body can't be read as a send request, or the TUC's channel settings can't be found |
+| `API_Invalid_WA_Details` | 400 | The `wa` array is empty |
+
+Checks on each message don't reject the whole request. The message gets its own entry in the response array, with `status` `Failed`, `code` `400` and one of these reasons:
+
+| Reason | When |
+| --- | --- |
+| `API_Missing_Recipient` | `recipient` is missing or empty |
+| `API_Invalid_Sender` | `sender` is missing, or isn't a WhatsApp number registered to your account |
+| `API_Invalid_Recipient_Format` | A recipient in a multi-recipient send has an invalid format |
+
+Errors that Meta returns after the message is accepted arrive on your delivery callback. See [WhatsApp error codes](/api-reference/whatsapp/error-codes).
 
 ## Related
 

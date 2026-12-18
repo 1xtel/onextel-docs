@@ -72,6 +72,64 @@
         }
       }
     },
+    "/oapi/warcs/delete_template": {
+      "delete": {
+        "tags": [
+          "Template"
+        ],
+        "summary": "Delete Template",
+        "operationId": "rcs-delete-template-delete",
+        "parameters": [
+          {
+            "name": "apikey",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{apikey}}"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "channel": {
+                    "type": "string"
+                  },
+                  "senderProfile": {
+                    "type": "string"
+                  },
+                  "messageType": {
+                    "type": "string"
+                  },
+                  "templateName": {
+                    "type": "string"
+                  }
+                }
+              },
+              "examples": {
+                "delete-template": {
+                  "summary": "Delete Template",
+                  "value": {
+                    "channel": "rcs",
+                    "senderProfile": "{{rcssender}}",
+                    "messageType": "Transactional",
+                    "templateName": "<template_name>"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/oapi/send_sms": {
       "post": {
         "tags": [
