@@ -4,11 +4,12 @@ description: "Send SMS and WhatsApp from Journey Builder through OneXtel, with d
 ---
 
 The Salesforce Marketing Cloud plugin adds SMS and WhatsApp as Journey Builder activities.
-Journeys are built exactly as they are today; OneXtel handles delivery, and message reports
-land in data extensions inside your own Marketing Cloud instance.
+You build journeys as you do today. OneXtel handles delivery and writes message reports to
+data extensions in your own Marketing Cloud instance.
 
 Because delivery status is returned as a journey activity rather than only as a report, you can
-branch on it — checking whether WhatsApp delivered and falling back to SMS in the same journey.
+branch on it. For example, check whether WhatsApp delivered and fall back to SMS in the same
+journey.
 
 ## Scope
 
@@ -34,7 +35,7 @@ branch on it — checking whether WhatsApp delivered and falling back to SMS in 
 | --- | :---: | :---: |
 | Text | ✅ | ✅ |
 | Free-form | — | ✅ |
-| Media header — image, video, document | — | ✅ |
+| Media header (image, video, document) | — | ✅ |
 | Quick Reply buttons | — | ✅ |
 | Copy Code buttons | — | ✅ |
 | Carousel | — | ✅ |
@@ -96,7 +97,7 @@ the URLs below as `{MID}` and `{connectorBaseUrl}`.
   </Step>
   <Step title="Add channel credentials">
     Under **SMS Configuration** and **WhatsApp Configuration**, add your OneXtel API keys. The
-    app shows a DLR URL for each channel — copy it and register it as the delivery callback in
+    app shows a DLR URL for each channel. Copy it and register it as the delivery callback in
     OneXtel for every key you added. For WhatsApp, also copy the inbound URL and configure it in
     your OneXtel account. The inbound URL carries your MID, so each Marketing Cloud account has
     its own.
@@ -129,16 +130,16 @@ the URLs below as `{MID}` and `{connectorBaseUrl}`.
   </Step>
   <Step title="Branch on the result">
     Add a decision split after the DLR activity and configure paths from the out-arguments it
-    returns. This is how you route failed messages to another channel.
+    returns. Use it to route failed messages to another channel.
   </Step>
   <Step title="Activate">
-    Click **Activate**. The journey begins executing and messages start sending.
+    Click **Activate**. The journey starts and begins sending messages.
   </Step>
 </Steps>
 
 <Warning>
-Without a wait of two minutes or more before a DLR activity, the delivery status will not have
-settled and your decision splits will branch on incomplete data.
+Without a wait of two minutes or more before a DLR activity, your decision splits branch on a
+delivery status that hasn't settled yet.
 </Warning>
 
 ## Viewing reports
@@ -154,13 +155,13 @@ Delivery and inbound data is written to data extensions under
 ## Requirements
 
 - A Marketing Cloud instance with Journey Builder, Package Manager, and Contact Builder access.
-- A OneXtel account with SMS and/or WhatsApp enabled.
+- A OneXtel account with SMS, WhatsApp or both enabled.
 - Approved templates in OneXtel.
 - The reports data extension JSON and the connector base URL, both supplied by OneXtel.
 
 ## Limitations
 
-- **SMS and WhatsApp only.** RCS is not yet available on this plugin — see
+- **SMS and WhatsApp only.** RCS is not yet available on this plugin. See
   [Coming soon](/plugins/overview#coming-soon).
 - **A reports and dashboard module is in development.** Until it ships, delivery data is read
   from the data extensions directly rather than through a built-in dashboard.
