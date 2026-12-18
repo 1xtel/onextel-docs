@@ -7,8 +7,7 @@ import { PostmanButton } from '/snippets/download-button.jsx';
 
 <PostmanButton href="/collections/onextel-omnichannel.json" file="onextel-omnichannel.postman_collection.json" />
 
-The Message History endpoint returns historical message records, filterable by
-channel, time window, status, and message type.
+The Message History endpoint returns the messages your account sent to one phone number over the last few days, page by page. You can filter by channel, delivery status and message type.
 
 ## Endpoint
 
@@ -27,37 +26,85 @@ Pass your API key as the `apiKey` query parameter. This endpoint does not take t
   API key issued by OneXtel, used for authentication.
 </ParamField>
 
+<ParamField query="phoneNumber" type="string" required>
+  Recipient phone number, with country code. A `+` is added if you leave it out.
+</ParamField>
+
 <ParamField query="channel" type="string" required>
-  Channel to query.
+  `whatsapp` or `rcs`.
 </ParamField>
 
 <ParamField query="duration" type="number" required>
-  Lookback window in days, e.g. `7`.
+  Number of days to look back, from `0` to `30`. For example, `7` returns the last 7 days.
 </ParamField>
 
 <ParamField query="page" type="number" required>
-  Page number for paginated results.
+  Page number, starting from `1`.
 </ParamField>
 
 <ParamField query="limit" type="number" required>
-  Number of results to return per page.
+  Number of messages per page. Must be at least `1`.
 </ParamField>
 
-<ParamField query="type" type="string" required>
-  Comma-separated message types to filter by, e.g. `template,nontemplate`.
-</ParamField>
-
-<ParamField query="phoneNumber" type="string">
-  Recipient phone number to filter by.
+<ParamField query="type" type="string">
+  `template` or `nontemplate`. Leave it out to get both.
 </ParamField>
 
 <ParamField query="status" type="string">
-  Comma-separated delivery statuses to filter by, e.g. `sent,delivered,read,failed`.
+  Comma-separated delivery statuses, from `sent`, `delivered`, `read`, `failed` and `submitted`. Values outside that list are ignored. Leave it out to get every status.
 </ParamField>
 
 ## Example request
 
 ```bash cURL
 curl --request GET \
-  --url 'https://api.onexaura.com/history?apiKey=YOUR_API_KEY&channel=wa&duration=7&page=1&limit=1&type=template,nontemplate&phoneNumber=919999999999&status=sent,delivered,read,failed'
+  --url 'https://api.onexaura.com/history?apiKey=YOUR_API_KEY&phoneNumber=919999999999&channel=whatsapp&duration=7&page=1&limit=20&type=template&status=sent,delivered,read,failed'
 ```
+
+## Response
+
+`data` holds one object per message on the requested page, and `pagination.total_records` is the number of matching messages across all pages. Each message object carries `submit_payload`, the payload that was sent.
+
+```json
+{
+  "data": [
+    {
+      "submit_payload": "<payload of the sent message>"
+    }
+  ],
+  "pagination": {
+    "total_records": 125
+  }
+}
+```
+
+When nothing matches, the response is:
+
+```json
+{
+  "response": "No Records found"
+}
+```
+
+## Errors
+
+Invalid parameters return HTTP 200 with `status` `FAILED` and a reason:
+
+```json
+{
+  "code": 200,
+  "status": "FAILED",
+  "reason": "API_Invalid_Channel"
+}
+```
+
+| Reason | When |
+| --- | --- |
+| `API_Invalid_PhoneNumber` | `phoneNumber` is missing or empty |
+| `API_Invalid_Channel` | `channel` is missing, or isn't `whatsapp` or `rcs` |
+| `API_Invalid_Duration` | `duration` is missing or outside `0` to `30` |
+| `API_Invalid_Page` | `page` is missing or less than `1` |
+| `API_Invalid_Limit` | `limit` is missing or less than `1` |
+| `API_Invalid_Type` | `type` is something other than `template` or `nontemplate` |
+
+A missing API key returns `{"status": 114, "description": "NO VALID AUTH_KEY FOUND!"}`.

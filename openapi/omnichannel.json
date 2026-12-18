@@ -475,12 +475,20 @@
             "example": "{{apikey}}"
           },
           {
+            "name": "phoneNumber",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{recipient1}}"
+          },
+          {
             "name": "channel",
             "in": "query",
             "schema": {
               "type": "string"
             },
-            "example": "{{channel}}"
+            "example": "whatsapp"
           },
           {
             "name": "duration",
@@ -504,7 +512,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "1"
+            "example": "20"
           },
           {
             "name": "type",
@@ -512,15 +520,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "template,nontemplate"
-          },
-          {
-            "name": "phoneNumber",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "example": "{{recipient1}}"
+            "example": "template"
           },
           {
             "name": "status",

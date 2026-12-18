@@ -49,6 +49,45 @@
                   ]
                 }
               }
+            },
+            {
+              "name": "Delete Template",
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"channel\": \"rcs\",\n    \"senderProfile\": \"{{rcssender}}\",\n    \"messageType\": \"Transactional\",\n    \"templateName\": \"<template_name>\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{domain}}/oapi/warcs/delete_template",
+                  "host": [
+                    "{{domain}}"
+                  ],
+                  "path": [
+                    "oapi",
+                    "warcs",
+                    "delete_template"
+                  ]
+                }
+              }
             }
           ]
         },
@@ -945,6 +984,45 @@
               }
             },
             {
+              "name": "Delete Template",
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"channel\": \"wa\",\n    \"wabaId\": \"<waba_id>\",\n    \"category\": \"marketing\",\n    \"templateName\": \"<template_name>\",\n    \"language\": \"en_US\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{domain}}/oapi/warcs/delete_template",
+                  "host": [
+                    "{{domain}}"
+                  ],
+                  "path": [
+                    "oapi",
+                    "warcs",
+                    "delete_template"
+                  ]
+                }
+              }
+            },
+            {
               "name": "Clevertap Fetch Templates",
               "request": {
                 "auth": {
@@ -1815,7 +1893,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "https://api.onexaura.com/history?apiKey={{apikey}}&channel={{channel}}&duration=7&page=1&limit=1&type=template,nontemplate&phoneNumber={{recipient1}}&status=sent,delivered,read,failed",
+              "raw": "https://api.onexaura.com/history?apiKey={{apikey}}&phoneNumber={{recipient1}}&channel=whatsapp&duration=7&page=1&limit=20&type=template&status=sent,delivered,read,failed",
               "protocol": "https",
               "host": [
                 "api",
@@ -1831,8 +1909,12 @@
                   "value": "{{apikey}}"
                 },
                 {
+                  "key": "phoneNumber",
+                  "value": "{{recipient1}}"
+                },
+                {
                   "key": "channel",
-                  "value": "{{channel}}"
+                  "value": "whatsapp"
                 },
                 {
                   "key": "duration",
@@ -1844,15 +1926,11 @@
                 },
                 {
                   "key": "limit",
-                  "value": "1"
+                  "value": "20"
                 },
                 {
                   "key": "type",
-                  "value": "template,nontemplate"
-                },
-                {
-                  "key": "phoneNumber",
-                  "value": "{{recipient1}}"
+                  "value": "template"
                 },
                 {
                   "key": "status",

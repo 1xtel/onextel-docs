@@ -706,6 +706,85 @@ curl --location 'https://api.onexaura.com/oapi/templates/fetch' \
   </Expandable>
 </ResponseField>
 
+## Delete Template
+
+Deletes an RCS template. The same endpoint deletes WhatsApp templates; see [Delete WhatsApp Template](/api-reference/whatsapp/templates-delete).
+
+```text
+DELETE https://api.onexaura.com/oapi/warcs/delete_template
+```
+
+Send the `apikey` header and `Content-Type: application/json`.
+
+### cURL
+
+```bash
+curl --location --request DELETE 'https://api.onexaura.com/oapi/warcs/delete_template' \
+--header 'apikey: YOUR_API_KEY' \
+--header 'Content-Type: application/json' \
+--data '{
+    "channel": "rcs",
+    "senderProfile": "<sender_profile_name>",
+    "messageType": "Transactional",
+    "templateName": "<template_name>"
+}'
+```
+
+### Request body
+
+<ParamField body="channel" type="string" required>
+  `rcs`.
+</ParamField>
+<ParamField body="senderProfile" type="string" required>
+  Name of the RCS sender profile the template belongs to.
+</ParamField>
+<ParamField body="messageType" type="string" required>
+  Message type of the template: `Promotional` or `Transactional`.
+</ParamField>
+<ParamField body="templateName" type="string" required>
+  Name of the template to delete.
+</ParamField>
+
+### Response
+
+A successful delete returns HTTP 200:
+
+```json
+{
+  "status": 200,
+  "description": {
+    "message": "success"
+  }
+}
+```
+
+If the template doesn't exist, or the request is missing a field the template service needs, you get HTTP 400:
+
+```json
+{
+  "status": 400,
+  "description": {
+    "message": "Required fields are missing, or the template does not exist."
+  }
+}
+```
+
+### Error codes
+
+OneXtel checks the request before it goes to the template service. A failed check returns an object such as `{"code": 400, "status": "FAILED", "reason": "API_senderProfile_missing"}`.
+
+| Reason | HTTP status | When |
+| --- | --- | --- |
+| `API_INVALID_AUTH_KEY` | 401 | The `apikey` header is missing |
+| `API_Invalid_Authorisation` | 401 | The API key isn't recognised |
+| `API_channel_missing` | 400 | `channel` is missing |
+| `API_Invalid_channel` | 400 | `channel` isn't `rcs`, `whatsapp` or `wa` |
+| `API_templateName_missing` | 400 | `templateName` is missing |
+| `API_senderProfile_missing` | 400 | `senderProfile` is missing |
+| `API_messageType_missing` | 400 | `messageType` is missing |
+
+If the template service can't be reached, the API returns HTTP 502 with `{"error": "Upstream service failure"}`. A body that isn't valid JSON returns HTTP 400 with `{"error": "Invalid request"}`.
+
 ## Next steps
 
 Once a template is `Approved`, reference its name as `templateCode` when sending a message —
