@@ -1,5 +1,5 @@
 /* OneXtel brand kit stylesheet (Brand Guidelines v11).
- * Drop this file into the repo root next to brand.css. Mintlify loads every .css file in the repo.
+ * Lives in theme/ with brand.css and banner.css. Mintlify loads every .css file in the repo.
  * It does not require editing brand.css, banner.css or feedback.css: part A overrides the values
  * those files set, and every rule that targets the same element as one of theirs carries an
  * extra `html` so it wins whichever file loads last. */
@@ -53,7 +53,7 @@ html [data-layout-item="page-header"]::after{
   bottom: 24px;
   width: 56px;
   height: 57px;
-  background: url("/images/onextel-x-white.svg") no-repeat center / contain;
+  background: url("/images/brand/onextel-x-white.svg") no-repeat center / contain;
   will-change: transform; /* constant layer: the intro cannot re-rasterise the header when it ends */
   pointer-events: none;
 }

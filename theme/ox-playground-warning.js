@@ -1,6 +1,6 @@
 // Adds a notice to the API playground ("Try it"): its Send button calls the live API with the key
 // the reader enters, so a test send reaches a real recipient. Mintlify loads every .js file in the
-// repo root on every page.
+// repo on every page.
 (function () {
   var TEXT =
     "<strong>Send calls the live API.</strong> The request uses the key you enter here, so a message, " +

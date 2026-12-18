@@ -95,7 +95,7 @@ addresses in a spec: the site serves the spec files as they are.
 
 The site follows the OneXtel design system (version 1.0.0, Navy Blue theme). The brand colour,
 fonts (Open Sans, with Gotham for headings where it is installed) and page background are set in
-`docs.json`; `brand.css` styles the navy header band at the top of every page, cards, callouts,
+`docs.json`; `theme/brand.css` styles the navy header band at the top of every page, cards, callouts,
 tables, tabs and the payload validator with the design system's values. Change colours there, not
 in individual pages.
 

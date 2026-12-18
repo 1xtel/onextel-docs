@@ -6,7 +6,7 @@ export const PostmanButton = ({ href, file, label = "Download Postman collection
       download={file}
       title="Download the file, then in Postman choose Import and select it."
     >
-      <img className="ox-postman-logo" src="/images/postman.svg" alt="Postman" width="18" height="18" />
+      <img className="ox-postman-logo" src="/images/logos/postman.svg" alt="Postman" width="18" height="18" />
       <span>{label}</span>
     </a>
   </div>

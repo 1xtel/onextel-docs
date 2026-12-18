@@ -142,7 +142,7 @@ const curve = fileUrl(HERE, "assets", "curve.svg");
 const redLogo = join(WORK, "img", "logo-red.png");
 const whiteLogo = join(WORK, "img", "logo-white.png");
 if (!existsSync(redLogo) || !existsSync(whiteLogo)) {
-  const base = sharp(join(ROOT, "images/logo.png")).trim().resize({ width: 1400 }).ensureAlpha();
+  const base = sharp(join(ROOT, "images/brand/logo.png")).trim().resize({ width: 1400 }).ensureAlpha();
   await base.clone().png().toFile(redLogo);
   const { data, info } = await base.clone().raw().toBuffer({ resolveWithObject: true });
   for (let i = 0; i < data.length; i += 4) data[i] = data[i + 1] = data[i + 2] = 255;

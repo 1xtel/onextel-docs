@@ -17,12 +17,12 @@
     }
   },
   "favicon": {
-    "light": "/images/Xsymbol.png",
-    "dark": "/images/Xsymbol.png"
+    "light": "/images/brand/Xsymbol.png",
+    "dark": "/images/brand/Xsymbol.png"
   },
   "logo": {
-    "light": "/images/onextel-logo.svg",
-    "dark": "/images/onextel-logo-white.svg"
+    "light": "/images/brand/onextel-logo.svg",
+    "dark": "/images/brand/onextel-logo-white.svg"
   },
   "banner": {
     "content": "**Beta documentation, for internal review.** Do not share this site with customers.",
@@ -448,7 +448,7 @@
               "plugins/fyno"
             ]
           },
-          "zoho-crm-wa-and-rcs"
+          "plugins/zoho-crm-wa-and-rcs"
         ]
       },
       {
@@ -650,6 +650,10 @@
       "source": "/guides/rcs-campaigns/schedule-and-launch",
       "destination": "/guides/campaigns/schedule-and-launch",
       "permanent": true
+    },
+    {
+      "source": "/zoho-crm-wa-and-rcs",
+      "destination": "/plugins/zoho-crm-wa-and-rcs"
     }
   ],
   "background": {

@@ -571,7 +571,7 @@ const PvText = ({ text }) => (
     ? <code key={i}>{part.slice(1, -1)}</code> : <span key={i}>{part}</span>))}</>
 );
 
-// Severity colours come from the OneXtel design system, in brand.css.
+// Severity colours come from the OneXtel design system, in theme/brand.css.
 const PV_SEV = {
   error: "ox-pv-sev--error",
   warning: "ox-pv-sev--warning",
