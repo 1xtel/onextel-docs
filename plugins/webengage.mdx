@@ -37,9 +37,14 @@ Choosing a tab in any section switches every section on the page to that channel
     Sent, delivered, read and failed, with Meta's and OneXtel's failure codes mapped onto
     WebEngage's WhatsApp codes.
 
+    **Quick-reply taps**
+
+    Taps on a template's quick-reply buttons reach WebEngage as the `Whatsapp Click` event, with
+    the button's label and type — see [Track quick-reply taps](#track-quick-reply-taps).
+
     **Inbound**
 
-    Not supported — see [Limitations](#limitations).
+    Customer replies are not supported — see [Limitations](#limitations).
   </Tab>
   <Tab title="RCS" id="scope-rcs">
     **Outbound**
@@ -98,6 +103,7 @@ Choosing a tab in any section switches every section on the page to that channel
 | --- | --- | --- | --- |
 | WhatsApp | Send | WebEngage → connector | `https://wen.onexaura.com/webengage/whatsapp/send` |
 | WhatsApp | Delivery reports | OneXtel → connector → WebEngage | `https://wen.onexaura.com/webengage/whatsapp/dlr/<dc>` |
+| WhatsApp | Quick-reply taps | OneXtel → connector → WebEngage | `https://wen.onexaura.com/webengage/whatsapp/quick-reply/<dc>` |
 | RCS | Send | WebEngage → connector | `https://wen.onexaura.com/webengage/rcs/send` |
 | RCS | Delivery reports | OneXtel → connector → WebEngage | `https://wen.onexaura.com/webengage/rcs/dlr/<dc>` |
 | SMS | Send | WebEngage → connector | `https://wen.onexaura.com/webengage/sms/send` |
@@ -200,6 +206,29 @@ a header, add one named `callback` with the callback URL as its value — the co
     appears in WebEngage, before triggering the live campaign.
   </Step>
 </Steps>
+
+### Track quick-reply taps
+
+Optional. Do this if your templates have quick-reply buttons and you want the taps in WebEngage.
+
+In the OneXtel portal, go to **Configuration → Add New Callback** and add a second callback
+against the same API key:
+
+| Field | Value |
+| --- | --- |
+| Channel | `WhatsApp` |
+| Type | `Button Click` |
+| HTTP Method | `POST` |
+| Callback URL | `https://wen.onexaura.com/webengage/whatsapp/quick-reply/<dc>` — `in`, `ksa` or `us` |
+
+Each tap then appears in WebEngage as the `Whatsapp Click` event, with **Button Label** and
+**Button Type**, against the campaign message the customer tapped.
+
+<Note>
+**Keep the delivery callback in place.** The connector matches a tap to its WebEngage message
+using that message's delivery reports. A tap on a message whose reports never reached the
+connector cannot be matched and is not reported.
+</Note>
 
 <Note>
 If your account was set up with **WebEngage's webhook registered directly at OneXtel**, reports
@@ -549,7 +578,8 @@ expiry, throttling or invalid number — and failing that by the report's delive
 
 **All channels**
 
-- **Inbound messages are not supported.** Customer replies do not appear in WebEngage. If
+- **Inbound messages are not supported.** Customer replies do not appear in WebEngage. The one
+  exception is taps on WhatsApp quick-reply buttons, which are reported as clicks. If
   two-way conversation matters, use the [WhatsApp](/api-reference/whatsapp/overview) or
   [RCS](/api-reference/rcs/overview) APIs directly.
 - **Callbacks time out after 5 seconds** and are retried up to three times. If the connector
