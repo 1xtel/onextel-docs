@@ -1,0 +1,30 @@
+---
+title: "Error code lookup"
+description: "Find what an error code means, and what to do about it, across every OneXtel channel."
+---
+
+import { ERROR_ROWS } from "/snippets/error-lookup-data.jsx";
+import { ErrorLookup } from "/snippets/error-lookup.jsx";
+
+Type the code from a send response, a delivery report or a status check. The lookup searches the
+error pages of every channel at once, so you don't need to know which one returned it. It runs in
+your browser and sends nothing.
+
+<ErrorLookup rows={ERROR_ROWS} />
+
+The same code can mean different things on different channels: `0` on an international SMS
+submission means accepted, while `000` on a delivery report means delivered. Check the channel
+column before you act on a match.
+
+## Error pages by channel
+
+Each page explains the code ranges, which codes are safe to retry, and who fixes each one.
+
+| Channel | Error page |
+| --- | --- |
+| <Icon icon="comment-sms" /> SMS, India | [SMS error codes](/api-reference/sms/error-codes) |
+| <Icon icon="comment-sms" /> SMS, international | [International SMS error codes](/api-reference/sms-international/error-codes) |
+| <Icon icon="whatsapp" /> WhatsApp | [WhatsApp error codes](/api-reference/whatsapp/error-codes) |
+| <Icon icon="comment-dots" /> RCS | [RCS error codes](/api-reference/rcs/error-codes) |
+| <Icon icon="shield-check" /> Verify | [Verify error codes](/api-reference/verify/error-codes) |
+| <Icon icon="address-card" /> Truecaller | [Truecaller errors](/api-reference/truecaller/errors) |

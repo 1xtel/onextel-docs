@@ -115,6 +115,124 @@ curl --request POST \
 }'
 ```
 
+```javascript Node.js
+const url = "https://api.onexaura.com/status";
+const options = {
+  method: "POST",
+  headers: {
+    "apikey": "YOUR_API_KEY",
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({
+    "taId": 10,
+    "tucId": 2002,
+    "channel": "whatsapp",
+    "messageId": [
+      "3I7dnaYRaiTVj8f5EgxsoiJrT5R"
+    ],
+    "pageNo": 0,
+    "limit": 100
+  })
+};
+
+fetch(url, options)
+  .then((res) => res.text())
+  .then((text) => console.log(text))
+  .catch((err) => console.error(err));
+```
+
+```python Python
+import requests
+
+url = "https://api.onexaura.com/status"
+headers = {
+    "apikey": "YOUR_API_KEY",
+    "Content-Type": "application/json"
+}
+payload = {
+    "taId": 10,
+    "tucId": 2002,
+    "channel": "whatsapp",
+    "messageId": [
+        "3I7dnaYRaiTVj8f5EgxsoiJrT5R"
+    ],
+    "pageNo": 0,
+    "limit": 100
+}
+
+response = requests.post(url, headers=headers, json=payload)
+print(response.text)
+```
+
+```php PHP
+<?php
+
+$payload = <<<'JSON'
+{
+    "taId": 10,
+    "tucId": 2002,
+    "channel": "whatsapp",
+    "messageId": [
+        "3I7dnaYRaiTVj8f5EgxsoiJrT5R"
+    ],
+    "pageNo": 0,
+    "limit": 100
+}
+JSON;
+
+$curl = curl_init();
+
+curl_setopt_array($curl, [
+    CURLOPT_URL => 'https://api.onexaura.com/status',
+    CURLOPT_CUSTOMREQUEST => 'POST',
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_POSTFIELDS => $payload,
+    CURLOPT_HTTPHEADER => [
+        'apikey: YOUR_API_KEY',
+        'Content-Type: application/json',
+    ],
+]);
+
+$response = curl_exec($curl);
+curl_close($curl);
+
+echo $response;
+```
+
+```java Java
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+
+public class Main {
+    public static void main(String[] args) throws Exception {
+        String body = "{\n"
+            + "  \"taId\": 10,\n"
+            + "  \"tucId\": 2002,\n"
+            + "  \"channel\": \"whatsapp\",\n"
+            + "  \"messageId\": [\n"
+            + "    \"3I7dnaYRaiTVj8f5EgxsoiJrT5R\"\n"
+            + "  ],\n"
+            + "  \"pageNo\": 0,\n"
+            + "  \"limit\": 100\n"
+            + "}";
+
+        HttpClient client = HttpClient.newHttpClient();
+
+        HttpRequest request = HttpRequest.newBuilder()
+            .uri(URI.create("https://api.onexaura.com/status"))
+            .header("apikey", "YOUR_API_KEY")
+            .header("Content-Type", "application/json")
+            .method("POST", HttpRequest.BodyPublishers.ofString(body))
+            .build();
+
+        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+        System.out.println(response.body());
+    }
+}
+```
+
 ```json Request body (by messageId)
 {
   "taId": 10,

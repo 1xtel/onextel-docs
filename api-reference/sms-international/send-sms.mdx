@@ -23,7 +23,9 @@ POST https://api.int.onexglobal.io/api/jsmslist
 
 Send one SMS by putting one object in the `listsms` array.
 
-```bash
+<CodeGroup>
+
+```bash cURL
 curl --location 'https://api.int.onexglobal.io/api/jsmslist' \
 --header 'Content-Type: application/json' \
 --data '{
@@ -38,6 +40,129 @@ curl --location 'https://api.int.onexglobal.io/api/jsmslist' \
   ]
 }'
 ```
+
+```javascript Node.js
+const url = "https://api.int.onexglobal.io/api/jsmslist";
+const options = {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({
+    "key": "XXXXXX",
+    "listsms": [
+      {
+        "from": "Verify",
+        "to": "mobile number",
+        "body": "Your verification code is 1234",
+        "clientsmsid": "123456789"
+      }
+    ]
+  })
+};
+
+fetch(url, options)
+  .then((res) => res.text())
+  .then((text) => console.log(text))
+  .catch((err) => console.error(err));
+```
+
+```python Python
+import requests
+
+url = "https://api.int.onexglobal.io/api/jsmslist"
+headers = {
+    "Content-Type": "application/json"
+}
+payload = {
+    "key": "XXXXXX",
+    "listsms": [
+        {
+            "from": "Verify",
+            "to": "mobile number",
+            "body": "Your verification code is 1234",
+            "clientsmsid": "123456789"
+        }
+    ]
+}
+
+response = requests.post(url, headers=headers, json=payload)
+print(response.text)
+```
+
+```php PHP
+<?php
+
+$payload = <<<'JSON'
+{
+    "key": "XXXXXX",
+    "listsms": [
+        {
+            "from": "Verify",
+            "to": "mobile number",
+            "body": "Your verification code is 1234",
+            "clientsmsid": "123456789"
+        }
+    ]
+}
+JSON;
+
+$curl = curl_init();
+
+curl_setopt_array($curl, [
+    CURLOPT_URL => 'https://api.int.onexglobal.io/api/jsmslist',
+    CURLOPT_CUSTOMREQUEST => 'POST',
+    CURLOPT_FOLLOWLOCATION => true,
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_POSTFIELDS => $payload,
+    CURLOPT_HTTPHEADER => [
+        'Content-Type: application/json',
+    ],
+]);
+
+$response = curl_exec($curl);
+curl_close($curl);
+
+echo $response;
+```
+
+```java Java
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+
+public class Main {
+    public static void main(String[] args) throws Exception {
+        String body = "{\n"
+            + "  \"key\": \"XXXXXX\",\n"
+            + "  \"listsms\": [\n"
+            + "    {\n"
+            + "      \"from\": \"Verify\",\n"
+            + "      \"to\": \"mobile number\",\n"
+            + "      \"body\": \"Your verification code is 1234\",\n"
+            + "      \"clientsmsid\": \"123456789\"\n"
+            + "    }\n"
+            + "  ]\n"
+            + "}";
+
+        HttpClient client = HttpClient.newBuilder()
+            .followRedirects(HttpClient.Redirect.NORMAL)
+            .build();
+
+        HttpRequest request = HttpRequest.newBuilder()
+            .uri(URI.create("https://api.int.onexglobal.io/api/jsmslist"))
+            .header("Content-Type", "application/json")
+            .method("POST", HttpRequest.BodyPublishers.ofString(body))
+            .build();
+
+        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+        System.out.println(response.body());
+    }
+}
+```
+
+</CodeGroup>
 
 ## Multiple submission
 

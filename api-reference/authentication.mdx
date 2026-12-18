@@ -1,0 +1,73 @@
+---
+title: "Authentication"
+description: "Where each OneXtel API expects your API key, and where to create the key."
+---
+
+Every OneXtel API authenticates with an API key, but the APIs don't all read it from the same
+place. Send the key where the API expects it, or the request is rejected before anything is sent.
+
+## Where each API reads the key
+
+| API | Host | Send the key as | Where to create the key |
+| --- | --- | --- | --- |
+| <Icon icon="arrows-split-up-and-left" /> Omnichannel send and fallback | `api.onexaura.com` | `apikey` header | Portal, **API** ([API keys](/guides/platform/api-keys)) |
+| <Icon icon="whatsapp" /> WhatsApp | `api.onexaura.com` | `apikey` header | Portal, **API** |
+| <Icon icon="comment-dots" /> RCS | `api.onexaura.com` | `apikey` header | Portal, **API** |
+| <Icon icon="comment-sms" /> SMS, India: send | `api.onexaura.com` | `apikey` header | Portal, **API** |
+| <Icon icon="comment-sms" /> SMS, India: get status | `api.onexaura.com` | `key` field in the JSON body (`POST`) or `key` query parameter (`GET`) | Portal, **API** |
+| <Icon icon="link" /> URL shortener | `api.onexaura.com` | `apikey` query parameter | Portal, **API** |
+| <Icon icon="comment-sms" /> SMS, international | `api.int.onexglobal.io` | `key` field in the JSON body | Portal, **API** ([API keys](/guides/sms-international/api-keys)) |
+| <Icon icon="shield-check" /> Verify | `api.onexaura.com` | `Authorization: Bearer` header | Portal, **Developers → API Keys** |
+| <Icon icon="address-card" /> Truecaller | `truecaller.onexaura.com` | `x-api-key` header | Truecaller campaigns portal, **Developers → API keys** |
+
+A key from the portal's **API** page carries one account type: WhatsApp, RCS or one of the SMS
+types. Use a key whose type matches the channel you send on.
+
+## Examples
+
+<CodeGroup>
+
+```bash apikey header
+curl --location 'https://api.onexaura.com/oapi/send_sms' \
+--header 'Content-Type: application/json' \
+--header 'apikey: YOUR_API_KEY' \
+--data '{ ... }'
+```
+
+```bash Key in the body
+curl --location 'https://api.onexaura.com/get_status' \
+--header 'Content-Type: application/json' \
+--data '{
+  "key": "YOUR_API_KEY",
+  "uuid": "3DItarIKq8YPm07DoV"
+}'
+```
+
+```bash Bearer token
+curl --request POST \
+  --url https://api.onexaura.com/v1/pins \
+  --header 'Authorization: Bearer YOUR_API_KEY' \
+  --header 'Content-Type: application/json' \
+  --data '{ ... }'
+```
+
+```bash x-api-key header
+curl https://truecaller.onexaura.com/v1/templates \
+  -H "x-api-key: YOUR_API_KEY"
+```
+
+</CodeGroup>
+
+## Keep keys safe
+
+- **Keep keys out of code that runs on a phone or in a browser.** Anyone who has the key can send
+  messages from your account. Call OneXtel from your server.
+- **Use one key per integration.** Callbacks are registered against a key, so a new key sends
+  messages but reports nothing back until you register its callbacks. See
+  [Callback configuration](/guides/platform/callback-configuration).
+- **Restrict a key to your servers' IP addresses** with the key's **IP Whitelist** option.
+
+For the full parameter list of each API, open its overview: [WhatsApp](/api-reference/whatsapp/overview),
+[RCS](/api-reference/rcs/overview), [SMS](/api-reference/sms/overview),
+[international SMS](/api-reference/sms-international/overview), [Verify](/api-reference/verify/overview)
+and [Truecaller](/api-reference/truecaller/overview).

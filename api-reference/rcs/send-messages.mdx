@@ -173,6 +173,8 @@ For one recipient, `recipient` can be a single number.
     }
     ```
 
+    <CodeGroup>
+
     ```bash cURL
     curl --location 'https://api.onexaura.com/oapi/send_sms' \
     --header 'apikey: YOUR_API_KEY' \
@@ -191,6 +193,141 @@ For one recipient, `recipient` can be a single number.
       "prefix": "+91"
     }'
     ```
+
+    ```javascript Node.js
+    const url = "https://api.onexaura.com/oapi/send_sms";
+    const options = {
+      method: "POST",
+      headers: {
+        "apikey": "YOUR_API_KEY",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        "rcs": [
+          {
+            "messageType": "Promotional",
+            "recipient": "919999999999",
+            "sender": "your_rcs_sender",
+            "contentMessage": {
+              "text": "Your OTP is 482913"
+            }
+          }
+        ],
+        "prefix": "+91"
+      })
+    };
+
+    fetch(url, options)
+      .then((res) => res.text())
+      .then((text) => console.log(text))
+      .catch((err) => console.error(err));
+    ```
+
+    ```python Python
+    import requests
+
+    url = "https://api.onexaura.com/oapi/send_sms"
+    headers = {
+        "apikey": "YOUR_API_KEY",
+        "Content-Type": "application/json"
+    }
+    payload = {
+        "rcs": [
+            {
+                "messageType": "Promotional",
+                "recipient": "919999999999",
+                "sender": "your_rcs_sender",
+                "contentMessage": {
+                    "text": "Your OTP is 482913"
+                }
+            }
+        ],
+        "prefix": "+91"
+    }
+
+    response = requests.post(url, headers=headers, json=payload)
+    print(response.text)
+    ```
+
+    ```php PHP
+    <?php
+
+    $payload = <<<'JSON'
+    {
+        "rcs": [
+            {
+                "messageType": "Promotional",
+                "recipient": "919999999999",
+                "sender": "your_rcs_sender",
+                "contentMessage": {
+                    "text": "Your OTP is 482913"
+                }
+            }
+        ],
+        "prefix": "+91"
+    }
+    JSON;
+
+    $curl = curl_init();
+
+    curl_setopt_array($curl, [
+        CURLOPT_URL => 'https://api.onexaura.com/oapi/send_sms',
+        CURLOPT_CUSTOMREQUEST => 'POST',
+        CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_POSTFIELDS => $payload,
+        CURLOPT_HTTPHEADER => [
+            'apikey: YOUR_API_KEY',
+            'Content-Type: application/json',
+        ],
+    ]);
+
+    $response = curl_exec($curl);
+    curl_close($curl);
+
+    echo $response;
+    ```
+
+    ```java Java
+    import java.net.URI;
+    import java.net.http.HttpClient;
+    import java.net.http.HttpRequest;
+    import java.net.http.HttpResponse;
+
+    public class Main {
+        public static void main(String[] args) throws Exception {
+            String body = "{\n"
+                + "  \"rcs\": [\n"
+                + "    {\n"
+                + "      \"messageType\": \"Promotional\",\n"
+                + "      \"recipient\": \"919999999999\",\n"
+                + "      \"sender\": \"your_rcs_sender\",\n"
+                + "      \"contentMessage\": {\n"
+                + "        \"text\": \"Your OTP is 482913\"\n"
+                + "      }\n"
+                + "    }\n"
+                + "  ],\n"
+                + "  \"prefix\": \"+91\"\n"
+                + "}";
+
+            HttpClient client = HttpClient.newBuilder()
+                .followRedirects(HttpClient.Redirect.NORMAL)
+                .build();
+
+            HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create("https://api.onexaura.com/oapi/send_sms"))
+                .header("apikey", "YOUR_API_KEY")
+                .header("Content-Type", "application/json")
+                .method("POST", HttpRequest.BodyPublishers.ofString(body))
+                .build();
+
+            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            System.out.println(response.body());
+        }
+    }
+    ```
+
+    </CodeGroup>
 
     <Note>
     A plain text message can also carry a `ttl` (e.g. `"1200s"`) alongside `contentMessage.text`
