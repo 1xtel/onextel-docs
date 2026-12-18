@@ -26,13 +26,13 @@ Choosing a tab in any section switches every section on the page to that channel
     | Document | ✅ |
     | Location | ✅ |
     | Quick Reply buttons | ✅ |
-    | Call-to-action buttons — static and dynamic | ✅ |
+    | Call-to-action buttons, static and dynamic | ✅ |
 
     **RCS fallback**
 
     Supported. If a WhatsApp message fails, or no delivery report arrives within the wait time,
     OneXtel sends it over RCS instead. MoEngage sees one normal WhatsApp lifecycle for the
-    message — see [Add RCS fallback](#add-rcs-fallback-optional) under the **WhatsApp** tab in
+    message. See [Add RCS fallback](#add-rcs-fallback-optional) under the **WhatsApp** tab in
     [Set up](#set-up).
 
     **Inbound**
@@ -62,38 +62,38 @@ Choosing a tab in any section switches every section on the page to that channel
 
     **SMS fallback**
 
-    Supported. If RCS is not delivered, OneXtel retries over SMS — see the **RCS** tab under
+    Supported. If RCS is not delivered, OneXtel retries over SMS. See the **RCS** tab under
     [Set up](#set-up).
 
     **Inbound**
 
-    Suggestion interaction callbacks are returned. Inbound *messages* are not supported —
-    see [Limitations](#limitations).
+    Suggestion interaction callbacks are returned. Inbound *messages* are not supported.
+    See [Limitations](#limitations).
   </Tab>
   <Tab title="SMS" id="scope-sms">
     **Outbound**
 
     | Type | Supported |
     | --- | --- |
-    | DLT-registered SMS to India — `SI`, `SE` and `OTP` templates | ✅ |
+    | DLT-registered SMS to India: `SI`, `SE` and `OTP` templates | ✅ |
     | Unicode (non-ASCII) text | ✅ |
     | Personalization through MoEngage's message macros | ✅ |
 
     **Delivery reports**
 
     Delivered and failed reports return to MoEngage through the connector, with OneXtel's code
-    mapped onto MoEngage's SMS error codes — see [Error code mapping](#error-code-mapping).
+    mapped onto MoEngage's SMS error codes. See [Error code mapping](#error-code-mapping).
 
     **Inbound**
 
-    Not supported — see [Limitations](#limitations).
+    Not supported. See [Limitations](#limitations).
   </Tab>
 </Tabs>
 
 ## Before you start
 
 - A MoEngage account with the custom-provider channel available. RCS requires MoEngage to
-  register OneXtel as a partner — raise this with your MoEngage account team before starting.
+  register OneXtel as a partner. Raise this with your MoEngage account team before starting.
 - A OneXtel account with the relevant channels enabled.
 - Pre-approved templates in OneXtel. See
   [RCS templates](/api-reference/rcs/templates) and
@@ -104,8 +104,8 @@ Choosing a tab in any section switches every section on the page to that channel
 ### Connector endpoints
 
 Every URL this connector uses sits on one host, `https://mo.onexaura.com`. Copy them from here
-rather than retyping — MoEngage rejects nothing at save time, so a wrong path fails silently at
-send.
+rather than retyping them. MoEngage accepts any URL when you save, so a wrong path shows up only
+as a silent failure when you send.
 
 | Channel | Purpose | Where you enter it | URL |
 | --- | --- | --- | --- |
@@ -138,7 +138,7 @@ any callback change, judge it only on messages sent afterwards.
 </Warning>
 
 <Warning>
-This host has **no hyphen** — `onexaura.com`. OneXtel runs other connectors on similar-looking
+This host has **no hyphen**: `onexaura.com`. OneXtel runs other connectors on similar-looking
 hosts, so check it before saving.
 </Warning>
 
@@ -150,7 +150,7 @@ hosts, so check it before saving.
 <Steps>
   <Step title="Get your OneXtel API key">
     Log in to OneXtel, go to the **API** section, and click **Show API Key**. If no key
-    exists, click **Generate API Key**. Copy it — you need it in two later steps.
+    exists, click **Generate API Key**. Copy it. You need it in two later steps.
   </Step>
   <Step title="Add OneXtel as a sender in MoEngage">
     In MoEngage, go to **Settings → WhatsApp → Sender Configuration**. Select **OneXtel** from
@@ -214,12 +214,12 @@ hosts, so check it before saving.
     https://mo.onexaura.com/moengage/whatsapp/inbound?callback_url=YOUR_MOENGAGE_DLR_URL
     ```
 
-    Your MoEngage DLR URL goes in the URL itself, as the `callback_url` **query parameter** —
-    percent-encode it, so `https://api-01.moengage.com/...` becomes
+    Your MoEngage DLR URL goes in the URL itself, as the `callback_url` **query parameter**.
+    Percent-encode it, so `https://api-01.moengage.com/...` becomes
     `https%3A%2F%2Fapi-01.moengage.com%2F...`. Add no header. Save.
 
     <Warning>
-    **This one is a query parameter, not a header** — unlike every other callback on this page.
+    **This one is a query parameter, not a header**, unlike every other callback on this page.
     A `callback_url` header does not survive the hop: header names containing an underscore are
     dropped before they reach the connector, so the callback arrives with no URL and is refused
     with `400 Callback URL is missing`. Verified live on 2026-10-13.
@@ -233,7 +233,7 @@ hosts, so check it before saving.
 
 ### Template sync
 
-MoEngage reads your WhatsApp templates from OneXtel through the connector — there is nothing to
+MoEngage reads your WhatsApp templates from OneXtel through the connector, so there is nothing to
 build by hand in MoEngage. Click **Sync Template** under **Settings → WhatsApp → Approved
 templates**, and your approved OneXtel templates appear with **onextel** as the provider.
 
@@ -261,11 +261,11 @@ with `{{n}}` variables.
 
 - **Only approved templates are returned.** A template still pending or rejected in OneXtel does not
   appear in MoEngage until it is approved.
-- **A missing API key or WABA ID** is refused with `400` — `Missing required fields: token or wabaId`.
+- **A missing API key or WABA ID** is refused with `400`: `Missing required fields: token or wabaId`.
   If OneXtel refuses the request, for example for an unknown API key or WABA, the reply carries
   OneXtel's reason instead of an empty list.
 - **On a sender with RCS fallback**, a sync also starts the RCS fallback templates for WhatsApp
-  templates created or changed in the last 7 days — see
+  templates created or changed in the last 7 days. See
   [Add RCS fallback](#add-rcs-fallback-optional).
 
 ### Build the WhatsApp campaign
@@ -298,8 +298,8 @@ fallback on some campaigns only, see [Fallback on some campaigns only](#fallback
     In OneXtel, go to **Fallback → Add Fallback**. Set the mode to **Same Account**, the primary
     channel to **WhatsApp** and the first fallback to **RCS**, then save and copy the Fallback ID.
 
-    Keep the RCS body OneXtel pre-fills. Every field in it — `$$$sender`, `$$$messageType`,
-    `$$$template`, `$$$customParams`, `$$$custref1`…`$$$custref5` — is filled in by the connector
+    Keep the RCS body OneXtel pre-fills. Every field in it (`$$$sender`, `$$$messageType`,
+    `$$$template`, `$$$customParams`, `$$$custref1`…`$$$custref5`) is filled in by the connector
     on each send. `$$$custref1` and `$$$custref2` must stay: they are how the RCS receipt finds its
     way back to the WhatsApp message.
 
@@ -322,8 +322,8 @@ fallback on some campaigns only, see [Fallback on some campaigns only](#fallback
     | `wabaId` | Your WABA ID. It may be left empty (`apikey~~fallbackId~…`) when the sender's **WABA ID** field carries it |
     | `fallbackId` | The Fallback ID from the previous step |
     | `waitTime` | Seconds to wait for a WhatsApp delivery report before falling back, `1`–`86400`. Defaults to `30` |
-    | `rcsSenderProfile_messageType` | The RCS **sender profile name** from **RCS → Asset Management → Sender Profiles**, then `_` and `Promotional`, `Transactional` or `OTP` — for example `yourbrand_promo_Promotional` |
-    | `rcsBotId` | Optional. The RCS bot's ID. With it, the connector creates the RCS fallback templates for you — see the next step |
+    | `rcsSenderProfile_messageType` | The RCS **sender profile name** from **RCS → Asset Management → Sender Profiles**, then `_` and `Promotional`, `Transactional` or `OTP`, for example `yourbrand_promo_Promotional` |
+    | `rcsBotId` | Optional. The RCS bot's ID. With it, the connector creates the RCS fallback templates for you. See the next step |
 
     For example:
 
@@ -346,7 +346,7 @@ fallback on some campaigns only, see [Fallback on some campaigns only](#fallback
   </Step>
   <Step title="Let the connector create the RCS templates">
     With the bot ID in the Authorization value, the connector creates the RCS template for each
-    WhatsApp template itself — nothing has to be built by hand.
+    WhatsApp template itself, so nothing has to be built by hand.
 
     - **Reuse first.** An approved RCS template with exactly the WhatsApp template's name is used
       as is, if its variables are exactly the ones listed below.
@@ -363,7 +363,7 @@ fallback on some campaigns only, see [Fallback on some campaigns only](#fallback
     | Text, optional header text | Text message; the header text goes in front of the body, the footer is dropped |
     | Image or video header | Rich card |
     | Carousel | Carousel, one card per WhatsApp card |
-    | Document header | **None** — sent on WhatsApp without a fallback |
+    | Document header | **None**: sent on WhatsApp without a fallback |
 
     Variables are named by position: body `{{n}}` becomes `[var<n>]`, header text `{{1}}` becomes
     `[header_var1]`, a media header becomes `[media_url]`, and a dynamic URL button `n` becomes
@@ -383,7 +383,7 @@ fallback on some campaigns only, see [Fallback on some campaigns only](#fallback
     The WhatsApp one is the callback from step 3. If yours is an older one that goes straight to
     MoEngage, with Callback Format Type `MoEngage`, change it to match step 3. Then add the RCS
     one. Tick `custref1` and `custref2` in both callbacks' field lists. If the key already has an
-    RCS delivery callback for RCS campaigns, keep it — WhatsApp fallback receipts use the same one.
+    RCS delivery callback for RCS campaigns, keep it. WhatsApp fallback receipts use the same one.
 
     <Frame caption="RCS delivery callback on the same API key: Callback Format RCS, the connector rcs/dlr URL, and your MoEngage RCS DLR URL in the `callback` header">
       <img src="/images/plugins/moengage-whatsapp-fallback-callback-rcs.png" alt="OneXtel Edit Callback screen with Channel RCS, Callback Format RCS, Type Delivery Notification, method POST, the connector rcs/dlr URL, a request preview that starts with botId and custref1 to custref5, and a callback header row" />
@@ -407,8 +407,8 @@ The connector holds back WhatsApp's `failed` while the RCS leg runs, then report
 
 | What happened | MoEngage receives |
 | --- | --- |
-| WhatsApp delivers | `sent`, `delivered`, `read` — no fallback |
-| WhatsApp fails, RCS delivers | `sent`, `delivered` (and `read`) — the WhatsApp failure is never shown |
+| WhatsApp delivers | `sent`, `delivered`, `read`, with no fallback |
+| WhatsApp fails, RCS delivers | `sent`, `delivered` (and `read`). MoEngage never sees the WhatsApp failure |
 | WhatsApp fails, RCS fails | `failed`, with the RCS failure's code and both reasons in the description |
 | No WhatsApp report within the wait time | Same as above, depending on the RCS outcome |
 | RCS never reports within 15 minutes | The held WhatsApp `failed`, marked "no result from the RCS fallback" |
@@ -438,7 +438,7 @@ header, and templates whose RCS version is not yet approved.
 
 If an RCS message is not delivered, OneXtel can retry it over SMS. Fallback spans both
 platforms: you create the fallback configuration and its DLR in OneXtel, then reference it from
-MoEngage in two places — the RCS provider's Authorization value, and a separate SMS provider that
+MoEngage in two places: the RCS provider's Authorization value, and a separate SMS provider that
 carries the actual fallback message. Fallback is optional; skip the steps marked
 **(SMS fallback)** if you send RCS only.
 
@@ -457,7 +457,7 @@ Work through the parts in order.
 <Steps>
   <Step title="Get your OneXtel API key">
     In the OneXtel portal, go to **API** and click **Show API Key**. If no key exists, click
-    **Generate API Key**. Copy it — you need it twice below.
+    **Generate API Key**. Copy it. You need it twice below.
 
     <Frame caption="OneXtel API page">
       <img src="/images/plugins/moengage-rcs-apikey.png" alt="OneXtel API page with Show API and Generate API actions" />
@@ -491,19 +491,19 @@ Work through the parts in order.
   <Step title="Enter the sender details">
     | Field | Value |
     | --- | --- |
-    | Sender type | The message type this sender carries — **Transactional or Promotional** |
+    | Sender type | The message type this sender carries: **Transactional or Promotional** |
     | Sender Name | Your sender name, suffixed with the message type |
     | Sender ID | Your OneXtel sender profile, suffixed with the message type |
     | API URL | `https://mo.onexaura.com/moengage/rcs/outbound` |
     | Authorization | The API key from step 1. To add a TTL or SMS fallback, see [the Authorization step](#authorization-value) below |
 
-    <Frame caption="MoEngage RCS sender details. The callback URL shown is one region's host — yours may differ.">
+    <Frame caption="MoEngage RCS sender details. The callback URL shown is one region's host; yours may differ.">
       <img src="/images/plugins/moengage-rcs-senderform.png" alt="MoEngage RCS sender details form with sender type, name, ID, API URL and authorization" />
     </Frame>
 
     <Warning>
       MoEngage's **Sender type** list offers a third option, OTP. RCS supports Promotional and
-      Transactional only — do not create an OTP sender.
+      Transactional only, so do not create an OTP sender.
     </Warning>
 
     Both **Sender Name** and **Sender ID** must carry the message type as an underscore suffix:
@@ -515,8 +515,8 @@ Work through the parts in order.
 
     <Note>
       **Create one sender per message type.** RCS templates in OneXtel are retrieved per message
-      category, so you need a separate RCS sender for each message type you send — Promotional
-      and Transactional. Each sender carries only the templates of its own type, which is why the
+      category, so you need a separate RCS sender for each message type you send (Promotional
+      and Transactional). Each sender carries only the templates of its own type, which is why the
       type is encoded in the sender name.
     </Note>
 
@@ -526,22 +526,22 @@ Work through the parts in order.
     <Warning>
       If you use a pool, **only templates assigned to that pool are available to it.** Choosing
       a template that belongs to a different profile leaves the send with nothing to resolve
-      against. Check which templates the pool carries before you build the campaign — see
+      against. Check which templates the pool carries before you build the campaign. See
       [Sender profiles](/guides/rcs-platform/sender-profiles).
     </Warning>
 
-    <Frame caption="A completed RCS sender. The Authorization value is blanked here — see the Authorization step below for what goes in it with SMS fallback. The api-01 callback host is region-specific; copy yours from your own screen.">
+    <Frame caption="A completed RCS sender. The Authorization value is blanked here. See the Authorization step below for what goes in it with SMS fallback. The api-01 callback host is region-specific; copy yours from your own screen.">
       <img src="/images/plugins/moengage-rcs-sender-filled.png" alt="Completed MoEngage RCS sender showing sender type, name, ID, the OneXtel outbound API URL, and the MoEngage callback URL" />
     </Frame>
 
-    Save the sender. MoEngage then shows an **Incoming Messages & Delivery callback URL** —
-    copy it, you paste it into OneXtel in
+    Save the sender. MoEngage then shows an **Incoming Messages & Delivery callback URL**.
+    Copy it. You paste it into OneXtel in
     [Part D](#part-d--configure-the-callbacks-before-you-send).
 
     <Warning>
       **Copy this URL from your own provider screen. Do not retype it, and do not take it from
       a screenshot or another account's setup.** The host depends on which MoEngage region your
-      account runs in — `api-01`, `api-02`, and so on. The screenshots in this guide show one
+      account runs in: `api-01`, `api-02`, and so on. The screenshots in this guide show one
       region's host, which will not be yours unless you happen to share it. A wrong region is
       accepted at save time and then silently never delivers a report.
     </Warning>
@@ -565,7 +565,7 @@ Work through the parts in order.
       failed RCS messages are marked failed and no SMS is sent, with no error anywhere.
     </Warning>
 
-    OneXtel generates a **Fallback ID** — copy it, you need it in the next step.
+    OneXtel generates a **Fallback ID**. Copy it for the next step.
 
     <Frame caption="Creating an SMS fallback configuration in OneXtel">
       <img src="/images/plugins/moengage-fallback-config.png" alt="OneXtel Create Fallback Configuration dialog with a fallback name and one SMS fallback channel" />
@@ -596,10 +596,10 @@ Work through the parts in order.
     | Value | What it is |
     | --- | --- |
     | `apikey` | The API key already configured for this provider |
-    | `ttl_Seconds` | How long operators keep trying to deliver the RCS message, in seconds **with the `s` suffix** — for example `60s`. After this the message is marked failed. With fallback, see [Choosing TTL and wait time](#choosing-ttl-and-wait-time) |
+    | `ttl_Seconds` | How long operators keep trying to deliver the RCS message, in seconds **with the `s` suffix**, for example `60s`. After this the message is marked failed. With fallback, see [Choosing TTL and wait time](#choosing-ttl-and-wait-time) |
     | `smsFallbackId` | The Fallback ID from the previous step |
-    | `fallbackWaitTime_seconds` | How long OneXtel waits for an RCS delivery or failure report before sending the SMS, in seconds **as a plain number** — for example `90`. Defaults to `30` if missing or not numeric |
-    | `dltEntityId` | The DLT principal entity ID the fallback SMS is registered under. Leave it off when template auto-match is enabled on the API key — see [Template ID and entity ID](#template-id-and-entity-id) |
+    | `fallbackWaitTime_seconds` | How long OneXtel waits for an RCS delivery or failure report before sending the SMS, in seconds **as a plain number**, for example `90`. Defaults to `30` if missing or not numeric |
+    | `dltEntityId` | The DLT principal entity ID the fallback SMS is registered under. Leave it off when template auto-match is enabled on the API key. See [Template ID and entity ID](#template-id-and-entity-id) |
 
     <Note>
       **Why the entity ID goes here.** MoEngage sends an RCS campaign's fallback SMS inside the
@@ -610,7 +610,7 @@ Work through the parts in order.
 
     <Warning>
       With fallback, the values must be in this order, separated by `~`. There is no separate
-      fallback section in the MoEngage form — this single field is the whole configuration, so a
+      fallback section in the MoEngage form. This single field is the whole configuration, so a
       missing value or a wrong separator disables fallback silently. Only the last value, the
       entity ID, can be left off.
     </Warning>
@@ -651,13 +651,13 @@ Work through the parts in order.
     </Note>
 
     Give it a name, and set **Sender Name** and **Sender ID** to match the values configured in
-    OneXtel — the Sender ID must match exactly. Then set the API URL:
+    OneXtel. The Sender ID must match exactly. Then set the API URL:
 
     ```
     https://mo.onexaura.com/moengage/sms/outbound
     ```
 
-    <Frame caption="SMS custom service provider — the outbound URL must be on the same host as the RCS one">
+    <Frame caption="SMS custom service provider: the outbound URL must be on the same host as the RCS one">
       <img src="/images/plugins/moengage-sms-provider-url.png" alt="MoEngage custom SMS provider configuration with the OneXtel SMS outbound API URL highlighted" />
     </Frame>
   </Step>
@@ -676,7 +676,7 @@ Work through the parts in order.
     }
     ```
 
-    The `Moesms_` values are MoEngage macros and must be left exactly as written — MoEngage
+    The `Moesms_` values are MoEngage macros and must be left exactly as written. MoEngage
     substitutes them at send time. Replace `from` with your OneXtel sender ID, and `entityid`
     with your DLT entity ID.
 
@@ -726,7 +726,7 @@ Apply the same conversion to every parameter in the template.
   <Step title="Create the campaign and select the template">
     Create or open the campaign in MoEngage and select your OneXtel RCS sender. Under
     **Select template**, choose the template you created in Part B. If the template has
-    placeholders, MoEngage shows a field for each — fill them, using MoEngage personalization
+    placeholders, MoEngage shows a field for each. Fill them in, using MoEngage personalization
     where the value varies per recipient. Media URLs can be personalised the same way.
   </Step>
 
@@ -741,15 +741,15 @@ Apply the same conversion to every parameter in the template.
   </Step>
 
   <Step title="Save without launching">
-    Save the campaign, but do not launch it until the callbacks in Part D are in place —
-    otherwise the delivery reports and button clicks from the first send never reach MoEngage.
+    Save the campaign, but do not launch it until the callbacks in Part D are in place.
+    Otherwise the delivery reports and button clicks from the first send never reach MoEngage.
   </Step>
 </Steps>
 
 ### Part D — Configure the callbacks before you send
 
 Before you launch, create the callbacks in OneXtel that carry delivery reports and button clicks
-back to MoEngage. Each uses the **same API key** you entered in the MoEngage sender — callbacks are
+back to MoEngage. Each uses the **same API key** you entered in the MoEngage sender. Callbacks are
 set per API key, so a sender on a different key does not pick them up.
 
 <Steps>
@@ -766,7 +766,7 @@ set per API key, so a sender on a different key does not pick them up.
     ```
 
     In the **Header** section, add the key `callback` with the MoEngage callback URL you copied in
-    Part A as its value — the URL alone. Save.
+    Part A as its value, the URL alone. Save.
 
     Do not paste the MoEngage URL into **Callback URL** directly. The report would bypass the
     connector, and you would have no record of what OneXtel sent.
@@ -788,11 +788,11 @@ set per API key, so a sender on a different key does not pick them up.
     https://mo.onexaura.com/moengage/rcs/inbound
     ```
 
-    In the **Header** section, add the key `callback` with your MoEngage DLR URL as the value —
-    the same region-specific URL you copied from the sender screen, not one typed from this
+    In the **Header** section, add the key `callback` with your MoEngage DLR URL as the value.
+    Use the same region-specific URL you copied from the sender screen, not one typed from this
     page.
 
-    <Frame caption="Button click callback — note the header at the bottom">
+    <Frame caption="Button click callback, with the header at the bottom">
       <img src="/images/plugins/moengage-rcs-callback-buttonclick.png" alt="OneXtel Edit Callback screen with Type Button Click, the suggestion-clicked request preview, and a header row" />
     </Frame>
   </Step>
@@ -812,12 +812,12 @@ set per API key, so a sender on a different key does not pick them up.
     cannot tell a fallback receipt from a plain SMS one, and the report never reaches the RCS
     campaign.
 
-    <Frame caption="SMS delivery callback for RCS fallback — connector URL, default parameters including custref1, and the RCS callback URL in the header">
+    <Frame caption="SMS delivery callback for RCS fallback: connector URL, default parameters including custref1, and the RCS callback URL in the header">
       <img src="/images/plugins/moengage-sms-fallback-callback.png" alt="OneXtel Edit Callback screen with Channel SMS, the connector sms/dlr URL, default parameters including custref1, and a callback header" />
     </Frame>
 
     A fallback SMS is reported on MoEngage's RCS contract, against the RCS message it replaced, so
-    the header must carry the RCS callback URL — not the SMS provider's. The connector recognises a
+    the header must carry the RCS callback URL, not the SMS provider's. The connector recognises a
     fallback receipt by the reference it attached at send time and reports it as `SMS_DELIVERED`
     or `SMS_DELIVERY_FAILED`.
 
@@ -831,7 +831,7 @@ set per API key, so a sender on a different key does not pick them up.
 <Warning>
 RCS and SMS carry the MoEngage URL in a header named `callback`. Put the URL alone in the value,
 not `callback = …`. WhatsApp inbound is the exception: it takes a `callback_url` **query
-parameter** on the URL and no header at all — a header will not reach the connector, because
+parameter** on the URL and no header at all. A header will not reach the connector, because
 header names containing an underscore are dropped in transit.
 Using the wrong one silently breaks callback routing.
 </Warning>
@@ -879,7 +879,7 @@ SMS error codes.
 
 <Note>
 If you already set up RCS with SMS fallback, you created this provider in the RCS tab. Check its
-request body against Part A below — plain SMS campaigns use it.
+request body against Part A below, because plain SMS campaigns use it.
 </Note>
 
 | Part | What you do | Where |
@@ -900,21 +900,21 @@ request body against Part A below — plain SMS campaigns use it.
   <Step title="Add a custom service provider">
     In MoEngage, go to **Settings → SMS & RCS**, open the **SMS** tab, and click
     **Add Custom Service Provider**. Give it a name, and set **Sender Name** and **Sender ID** to
-    match the values configured in OneXtel — the Sender ID must match exactly. Then set the API
+    match the values configured in OneXtel. The Sender ID must match exactly. Then set the API
     URL:
 
     ```
     https://mo.onexaura.com/moengage/sms/outbound
     ```
 
-    <Frame caption="SMS custom service provider — the connector's SMS URL">
+    <Frame caption="SMS custom service provider: the connector's SMS URL">
       <img src="/images/plugins/moengage-sms-provider-url.png" alt="MoEngage custom SMS provider configuration with the OneXtel SMS outbound API URL highlighted" />
     </Frame>
   </Step>
 
   <Step title="Set the request body">
-    Set **Method** to `POST`, **Body type** to `Raw`, and paste. MoEngage selects **Form** by
-    default, so change it before you paste:
+    Set **Method** to `POST` and **Body type** to `Raw`. MoEngage selects **Form** by default, so
+    change it before you paste:
 
     ```json
     {
@@ -927,7 +927,7 @@ request body against Part A below — plain SMS campaigns use it.
     }
     ```
 
-    The `Moesms_` values are MoEngage macros and must be left exactly as written — MoEngage
+    The `Moesms_` values are MoEngage macros and must be left exactly as written. MoEngage
     substitutes them at send time. Replace `key` with your API key, `from` with your OneXtel
     sender ID, and `entityid` with your DLT entity ID.
 
@@ -968,7 +968,7 @@ request body against Part A below — plain SMS campaigns use it.
     <Warning>
     Tracking is opt-in because the rewrite has consequences under DLT. Once it is on, the
     **OneXtel short domain** is the one that must be whitelisted on your DLT template, in place of
-    your own link domain — so switching it on without updating the template registration gets the
+    your own link domain. Switching it on without updating the template registration gets the
     message rejected at scrubbing.
     </Warning>
 
@@ -994,12 +994,12 @@ request body against Part A below — plain SMS campaigns use it.
     </Frame>
 
     A send the connector or OneXtel refuses comes back as HTTP `401` or `400`, with `status` set to
-    `failure` and an `errorCode` from `7000` to `7004` — see [Error code mapping](#error-code-mapping).
+    `failure` and an `errorCode` from `7000` to `7004`. See [Error code mapping](#error-code-mapping).
   </Step>
 
   <Step title="Save, then copy the SMS delivery tracking URL">
     Save the provider. MoEngage then shows its **SMS delivery tracking URL**, of the form
-    `https://api-0N.moengage.com/sms/dlr/custom/<id>`. Copy it — you paste it into OneXtel in
+    `https://api-0N.moengage.com/sms/dlr/custom/<id>`. Copy it. You paste it into OneXtel in
     [Part B](#part-b--configure-the-sms-delivery-callback).
 
     <Warning>
@@ -1038,7 +1038,7 @@ only visible as a Delivered count that stays at zero.
 </Warning>
 
 Do not share this API key with RCS-with-fallback campaigns. Their SMS delivery callback needs the
-**RCS** callback URL in the same header, and OneXtel uses only one SMS delivery callback per key — see
+**RCS** callback URL in the same header, and OneXtel uses only one SMS delivery callback per key. See
 the RCS tab, **Configure the SMS delivery callback (SMS fallback)**.
 
 ### Part C — Build the SMS campaign
@@ -1049,11 +1049,11 @@ the RCS tab, **Configure the SMS delivery callback (SMS fallback)**.
   </Step>
   <Step title="Write the message and set the DLT template ID">
     Enter the message exactly as registered on DLT, using MoEngage personalization for its
-    variables, and set the DLT template ID — MoEngage passes it as `Moesms_dltTemplateId`. It
+    variables, and set the DLT template ID. MoEngage passes it as `Moesms_dltTemplateId`. It
     can be left empty only if template auto-match is enabled on the API key.
   </Step>
   <Step title="Save without launching">
-    Save the campaign, but do not launch it until the Part B callback is in place — otherwise
+    Save the campaign, but do not launch it until the Part B callback is in place. Otherwise
     the delivery reports from the first send never reach MoEngage.
   </Step>
 </Steps>
@@ -1080,7 +1080,7 @@ the RCS tab, **Configure the SMS delivery callback (SMS fallback)**.
 
 <Warning>
 RCS and SMS carry the MoEngage URL in a header named `callback`. WhatsApp inbound instead takes a
-`callback_url` **query parameter** on the URL, with no header — a header containing an underscore
+`callback_url` **query parameter** on the URL, with no header. A header containing an underscore
 is dropped in transit and never arrives.
 Using the wrong one silently breaks callback routing.
 </Warning>
@@ -1128,10 +1128,10 @@ the cause a campaign owner can act on. The description keeps both reasons, for e
 | No Authorization value on the sender | `7000` |
 | `from` or `to` missing from the payload | `7002` |
 | Message ID, template or template name missing from the payload | `7004` |
-| OneXtel refused the request — including a rejected API key | `7004` |
+| OneXtel refused the request, including a rejected API key | `7004` |
 | RCS fallback only: the Fallback ID is not a valid ID, the wait time is not whole seconds between `1` and `86400`, or the fifth Authorization value is not `<senderProfile>_<type>` | `7004` |
 | RCS fallback only: a template parameter has no value, or a media header has no link | `7001` |
-| RCS fallback only: the template uses a feature RCS cannot show — see [Limitations](#limitations) | `7004` |
+| RCS fallback only: the template uses a feature RCS cannot show; see [Limitations](#limitations) | `7004` |
 
 </Tab>
 <Tab title="RCS" id="errors-rcs">
@@ -1154,7 +1154,7 @@ RCS replies carry a status per message rather than a numbered code:
 | Accepted | `SUCCESS` |
 | No API key in the Authorization value | `FAILURE` — `Invalid credentials` |
 | No messages in the payload | `FAILURE` — `Invalid payload` |
-| OneXtel refused the request | `FAILURE` — with the HTTP error OneXtel returned |
+| OneXtel refused the request | `FAILURE`, with the HTTP error OneXtel returned |
 
 The SMS leg of an RCS fallback reports through the SMS delivery callback and reaches MoEngage as
 `SMS_DELIVERED` or `SMS_DELIVERY_FAILED` against the original RCS message.
@@ -1173,7 +1173,7 @@ A report is `delivered` only when OneXtel's code is `000`. Every other code is r
 | `7003` | `109`, `218`, `974`, `976`, `978` | The number is on DND or a blacklist |
 | `7001` | `107`, `131`, `141`, `201`, `203`–`211`, `213`–`216`, `220`, `222`, `223`, `225`–`227`, `971`, `975`, `977`, `979`–`981`, `989` | Sender ID, DLT registration or content problems |
 | `7000` | `990`–`993` | The sending account is disabled or expired |
-| `7004` | Every other code — for example an absent handset, network congestion, expiry, `982` no balance or `987` credit limit | Anything else |
+| `7004` | Every other code, for example an absent handset, network congestion, expiry, `982` no balance or `987` credit limit | Anything else |
 
 Interim receipts are not forwarded: `111` (delivery awaited), and the `SUBMITTED` receipt OneXtel
 posts when it hands the SMS to the operator. MoEngage only ever sees the final report, so a
@@ -1193,7 +1193,7 @@ HTTP `401` (code `7000`) or `400` (every other code), with `status: "failure"`, 
 | `from` or `body` missing; an invalid `type`; an ID sent as a bare number; or OneXtel rejected the template, entity or DLT details | `7001` |
 | Any other rejection | `7004` |
 
-`7003` is never returned on a send — only on a delivery report. OneXtel's own reason is always in
+`7003` is returned only on a delivery report, never on a send. OneXtel's own reason is always in
 `description`.
 
 <Note>
@@ -1244,10 +1244,10 @@ report.
 
 - **Inbound messages are not supported** by MoEngage. Suggestion interaction callbacks are
   returned, but free-form customer replies cannot be surfaced in MoEngage.
-- **Only template names and parameters are passed** to OneXtel — the template body itself is
+- **Only template names and parameters are passed** to OneXtel. The template body itself is
   resolved on the OneXtel side.
 - **Audio and PDF are not supported** by MoEngage on RCS.
-- **Carousel templates are not yet available** — see
+- **Carousel templates are not yet available.** See
   [Coming soon](/plugins/overview#coming-soon).
 
 </Tab>
@@ -1255,7 +1255,7 @@ report.
 
 - **Inbound SMS is not supported.** Replies to an SMS are not relayed to MoEngage.
 - **India DLT traffic.** The connector sends to OneXtel's India platform. Numbers are passed as
-  MoEngage supplies them, so store them with the country code — `91XXXXXXXXXX`.
+  MoEngage supplies them, so store them with the country code: `91XXXXXXXXXX`.
 - **`unicode` is not detected for you.** Add it to the request body when your templates use
   non-ASCII characters.
 - **Delivery awaited is not reported.** MoEngage sees a message only once it has a final outcome.
