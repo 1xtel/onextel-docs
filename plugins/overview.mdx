@@ -8,13 +8,43 @@ in — your CRM, your marketing automation platform, your storefront. Campaigns 
 triggered where they always were; OneXtel handles template delivery, carrier routing, delivery
 reports, and inbound replies underneath.
 
+{/* Logos are defined on the page, not imported from a .jsx snippet: scripts/pdf prints an imported
+    snippet as an "Interactive tool" box, and leaves a page-defined component out of the PDF. */}
+
+export const PartnerGrid = () => {
+  const PARTNERS = [
+    { name: "MoEngage", logo: "/images/logos/moengage.png", href: "/plugins/moengage" },
+    { name: "CleverTap", logo: "/images/logos/clevertap.png", href: "/plugins/clevertap" },
+    { name: "WebEngage", logo: "/images/logos/webengage.png", href: "/plugins/webengage" },
+    { name: "Salesforce Sales & Service Cloud", logo: "/images/logos/salesforce.png", href: "/plugins/salesforce", caption: "Sales & Service Cloud" },
+    { name: "Salesforce Marketing Cloud", logo: "/images/logos/salesforce.png", href: "/plugins/salesforce-marketing-cloud", caption: "Marketing Cloud" },
+    { name: "LeadSquared", logo: "/images/logos/leadsquared.png", href: "/plugins/leadsquared" },
+    { name: "Shopify", logo: "/images/logos/shopify.png", href: "/plugins/shopify" },
+    { name: "Zoho CRM", href: "/plugins/zoho-crm" },
+    { name: "Optimove", href: "/plugins/optimove" },
+    { name: "Fyno", href: "/plugins/fyno" },
+  ];
+  return (
+    <div className="ox-partners">
+      {PARTNERS.map((p) => (
+        <a key={p.href} className="ox-partner" href={p.href} aria-label={p.name}>
+          {p.logo ? <img src={p.logo} alt="" noZoom className="ox-partner-logo" /> : <span className="ox-partner-name">{p.name}</span>}
+          {p.caption ? <span className="ox-partner-caption">{p.caption}</span> : null}
+        </a>
+      ))}
+    </div>
+  );
+};
+
+<PartnerGrid />
+
 ## Available plugins
 
 | Plugin | Channels | Build campaigns in |
 | --- | --- | --- |
-| [MoEngage](/plugins/moengage) | [WhatsApp](/plugins/moengage#setup-whatsapp), [RCS](/plugins/moengage#setup-rcs), [SMS](/plugins/moengage#setup-sms) | MoEngage campaigns |
-| [CleverTap](/plugins/clevertap) | [RCS](/plugins/clevertap#setup-rcs), [SMS](/plugins/clevertap#setup-sms), [WhatsApp](/plugins/clevertap#setup-whatsapp) | CleverTap campaigns |
-| [WebEngage](/plugins/webengage) | [WhatsApp](/plugins/webengage#setup-whatsapp), [RCS](/plugins/webengage#setup-rcs), [SMS](/plugins/webengage#setup-sms) | WebEngage campaigns |
+| [MoEngage](/plugins/moengage) | [WhatsApp](/plugins/moengage/whatsapp), [RCS](/plugins/moengage/rcs), [SMS](/plugins/moengage/sms) | MoEngage campaigns |
+| [CleverTap](/plugins/clevertap) | [RCS](/plugins/clevertap/rcs), [SMS](/plugins/clevertap/sms), [WhatsApp](/plugins/clevertap/whatsapp) | CleverTap campaigns |
+| [WebEngage](/plugins/webengage) | [WhatsApp](/plugins/webengage/whatsapp), [RCS](/plugins/webengage/rcs), [SMS](/plugins/webengage/sms) | WebEngage campaigns |
 | [Salesforce Sales & Service Cloud](/plugins/salesforce) | [SMS](/plugins/salesforce#install-the-package), [WhatsApp](/plugins/salesforce#install-the-package) | Salesforce records, Flows, and Apex |
 | [Salesforce Marketing Cloud](/plugins/salesforce-marketing-cloud) | [SMS](/plugins/salesforce-marketing-cloud#setup), [WhatsApp](/plugins/salesforce-marketing-cloud#setup) | Journey Builder |
 | [LeadSquared](/plugins/leadsquared) | [WhatsApp](/plugins/leadsquared#setup) | Lead actions and automations |
@@ -49,17 +79,17 @@ itself can express — a limitation of the platform, not of OneXtel.
 
 ## Channel coverage
 
-| Plugin | SMS | WhatsApp | RCS | Inbound | Delivery reports |
+| Plugin | <Icon icon="comment-sms" /> SMS | <Icon icon="whatsapp" /> WhatsApp | <Icon icon="comment-dots" /> RCS | Inbound | Delivery reports |
 | --- | :---: | :---: | :---: | :---: | :---: |
-| MoEngage | ✅ | ✅ | ✅ | WhatsApp only | ✅ |
-| CleverTap | ✅ | ✅ | ✅ | RCS and WhatsApp | ✅ |
-| WebEngage | ✅ | ✅ | ✅ | — | ✅ |
-| Salesforce Sales & Service Cloud | ✅ | ✅ | — | ✅ | ✅ |
-| Salesforce Marketing Cloud | ✅ | ✅ | — | ✅ | ✅ |
-| LeadSquared | — | ✅ | — | ✅ | ✅ |
-| Zoho CRM | ✅ | — | — | — | ✅ |
-| Shopify | ✅ | ✅ | ✅ | — | ✅ |
-| Optimove | ✅ | — | — | — | ✅ |
+| MoEngage | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> | WhatsApp only | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> |
+| CleverTap | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> | RCS and WhatsApp | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> |
+| WebEngage | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> | — | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> |
+| Salesforce Sales & Service Cloud | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> | — | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> |
+| Salesforce Marketing Cloud | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> | — | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> |
+| LeadSquared | — | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> | — | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> |
+| Zoho CRM | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> | — | — | — | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> |
+| Shopify | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> | — | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> |
+| Optimove | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> | — | — | — | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> |
 
 ## Common requirements
 
@@ -98,9 +128,9 @@ Templates are approved by category, and plugins send on these:
 
 | Channel | Categories |
 | --- | --- |
-| RCS | Promotional, Transactional |
-| WhatsApp | Marketing, Utility |
-| SMS | The DLT category each template is registered under — `SI`, `SE` or `OTP` |
+| <Icon icon="comment-dots" /> RCS | Promotional, Transactional |
+| <Icon icon="whatsapp" /> WhatsApp | Marketing, Utility |
+| <Icon icon="comment-sms" /> SMS | The DLT category each template is registered under — `SI`, `SE` or `OTP` |
 
 Because templates are fetched per category, most platforms need a separate sender or channel
 configuration for each category you send on. The per-plugin pages show how each one expresses
@@ -118,8 +148,8 @@ your roadmap.
 
 | Plugin | Channels |
 | --- | --- |
-| ActiveCampaign | SMS |
-| Salla | WhatsApp |
+| ActiveCampaign | <Icon icon="comment-sms" /> SMS |
+| Salla | <Icon icon="whatsapp" /> WhatsApp |
 | Salesforce Marketing Cloud | RCS, plus a reports and dashboard module |
 | Zoho CRM | WhatsApp and RCS |
 | MoEngage | RCS carousel templates |

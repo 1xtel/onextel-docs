@@ -1,0 +1,106 @@
+---
+title: "WebEngage WhatsApp setup"
+description: "Set up WhatsApp for WebEngage campaigns through OneXtel, step by step, from configuration to a test send."
+---
+
+Part of the [WebEngage connector](/plugins/webengage) guide. Before you start, complete the [prerequisites](/plugins/webengage#before-you-start).
+
+<Steps>
+  <Step title="Get your OneXtel API key">
+    Log in to OneXtel, go to the **API** section, and click **Show API Key**. If no key
+    exists, click **Generate API Key**. Copy it.
+  </Step>
+  <Step title="Open the WhatsApp integration">
+    In WebEngage, go to **Data Platform → Integrations**, scroll down, and click
+    **WhatsApp Setup (Configure)**.
+  </Step>
+  <Step title="Configure a Private WSP">
+    Scroll down and click **Private WSP**, then fill in the configuration popup:
+
+    | Field | Value |
+    | --- | --- |
+    | Configuration Name | Any name you choose |
+    | WABA Number | Your registered WhatsApp **business phone number**, with the country code, for example `919999999999`. Not the WABA ID |
+    | URL | `https://wen.onexaura.com/webengage/whatsapp/send` |
+    | Request Type | **Send personalization variables** |
+
+    Add custom headers:
+
+    | Header key | Value |
+    | --- | --- |
+    | `apikey` | Your OneXtel API key |
+    | `region` | `IN`, or `GLOBAL` for accounts sending outside India. Optional. India is the default |
+
+    Copy and paste the key rather than typing it. Save the configuration.
+
+    <Note>
+    The connector also accepts the key as `Authorization: Bearer <key>`, or as `?apikey=` on the
+    URL if a form cannot set headers.
+    </Note>
+
+    <Warning>
+    **Use the phone number, not the WABA ID.** OneXtel finds your WhatsApp account from the
+    business number. A WABA ID in this field is rejected as an invalid sender, which WebEngage
+    shows as `2004`.
+    </Warning>
+  </Step>
+  <Step title="Register the delivery callback in OneXtel">
+    In the OneXtel portal, go to **Configuration → Add New Callback** and add a callback against
+    the same API key:
+
+    | Field | Value |
+    | --- | --- |
+    | Channel | `WhatsApp` |
+    | Type | `Delivery Notification` |
+    | HTTP Method | `POST` |
+    | Callback URL | `https://wen.onexaura.com/webengage/whatsapp/dlr/<dc>`, where `<dc>` is `in`, `ksa` or `us` |
+
+    The connector maps each report and forwards it to WebEngage's tracking endpoint for that
+    data centre.
+  </Step>
+  <Step title="Create a matching template">
+    On the WhatsApp integration page, scroll to the **Template** section and create a template
+    that replicates one already approved in your OneXtel instance, with the same name, language,
+    type and number of variables. Save it.
+  </Step>
+  <Step title="Create the campaign">
+    Go to the **Channels** tab, select **WhatsApp**, and create a new campaign. In the
+    **Message** tab, select the template and fill in its variables. Under **Custom Key–Value
+    Pairs**, add `campaignName` with a campaign identifier, so the campaign can be filtered in
+    OneXtel reporting. Optionally add `custref3`, `custref4` and `custref5` to carry your own
+    identifiers through to OneXtel.
+  </Step>
+  <Step title="Test before going live">
+    Before you trigger the live campaign, run a test send. Check that the message renders
+    correctly and that its delivery status appears in WebEngage.
+  </Step>
+</Steps>
+
+## Track quick-reply taps
+
+Optional. Do this if your templates have quick-reply buttons and you want the taps in WebEngage.
+
+In the OneXtel portal, go to **Configuration → Add New Callback** and add a second callback
+against the same API key:
+
+| Field | Value |
+| --- | --- |
+| Channel | `WhatsApp` |
+| Type | `Button Click` |
+| HTTP Method | `POST` |
+| Callback URL | `https://wen.onexaura.com/webengage/whatsapp/quick-reply/<dc>`, where `<dc>` is `in`, `ksa` or `us` |
+
+Each tap then appears in WebEngage as the `Whatsapp Click` event, with **Button Label** and
+**Button Type**, against the campaign message the customer tapped.
+
+<Note>
+**Keep the delivery callback in place.** The connector matches a tap to its WebEngage message
+using that message's delivery reports. A tap on a message whose reports never reached the
+connector cannot be matched and is not reported.
+</Note>
+
+<Note>
+If your account was set up with **WebEngage's webhook registered directly at OneXtel**, reports
+still arrive, but with OneXtel's raw codes rather than WebEngage's. Change that callback's URL
+to the connector's, as above, to get mapped codes.
+</Note>

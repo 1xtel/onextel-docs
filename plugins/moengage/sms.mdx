@@ -1,0 +1,218 @@
+---
+title: "MoEngage SMS setup"
+description: "Set up SMS for MoEngage campaigns through OneXtel, step by step, from configuration to a test send."
+---
+
+Part of the [MoEngage connector](/plugins/moengage) guide. Before you start, complete the [prerequisites](/plugins/moengage#before-you-start).
+
+Plain SMS campaigns use a MoEngage **custom service provider** that points at the connector.
+Delivery reports come back through the connector too, which maps OneXtel's code onto MoEngage's
+SMS error codes.
+
+<Note>
+If you already set up RCS with SMS fallback, you created this provider in [RCS setup](/plugins/moengage/rcs). Check its
+request body against Part A below, because plain SMS campaigns use it.
+</Note>
+
+| Part | What you do | Where |
+| --- | --- | --- |
+| [A](#part-a-—-add-onextel-as-an-sms-provider) | Add OneXtel as an SMS provider, with its request body and response settings | MoEngage |
+| [B](#part-b-—-configure-the-sms-delivery-callback) | Configure the delivery callback | OneXtel |
+| [C](#part-c-—-build-the-sms-campaign) | Build the campaign | MoEngage |
+| [D](#part-d-—-send-a-test-sms-then-launch) | Test, then launch | Both |
+
+## Part A — Add OneXtel as an SMS provider
+
+<Steps>
+  <Step title="Get your OneXtel API key">
+    In the OneXtel portal, go to **API** and click **Show API Key**. Use the key your DLT
+    sender and templates are registered under.
+  </Step>
+
+  <Step title="Add a custom service provider">
+    In MoEngage, go to **Settings → SMS & RCS**, open the **SMS** tab, and click
+    **Add Custom Service Provider**. Give it a name, and set **Sender Name** and **Sender ID** to
+    match the values configured in OneXtel. The Sender ID must match exactly. Then set the API
+    URL:
+
+    ```
+    https://mo.onexaura.com/moengage/sms/outbound
+    ```
+
+    <Frame caption="SMS custom service provider: the connector's SMS URL">
+      <img src="/images/plugins/moengage-sms-provider-url.png" alt="MoEngage custom SMS provider configuration with the OneXtel SMS outbound API URL highlighted" />
+    </Frame>
+  </Step>
+
+  <Step title="Set the request body">
+    Set **Method** to `POST` and **Body type** to `Raw`. MoEngage selects **Form** by default, so
+    change it before you paste:
+
+    ```json
+    {
+      "key": "YOUR_API_KEY",
+      "from": "YOUR_SENDER_ID",
+      "to": "Moesms_destination",
+      "body": "Moesms_message",
+      "templateid": "Moesms_dltTemplateId",
+      "entityid": "YOUR_DLT_ENTITY_ID"
+    }
+    ```
+
+    The `Moesms_` values are MoEngage macros and must be left exactly as written. MoEngage
+    substitutes them at send time. Replace `key` with your API key, `from` with your OneXtel
+    sender ID, and `entityid` with your DLT entity ID.
+
+    You can add these optional fields to the same body:
+
+    | Field | Value | Notes |
+    | --- | --- | --- |
+    | `type` | `SI`, `OTP` or `SE` | The DLT category your templates are registered under. Case-sensitive; defaults to `SI` |
+    | `unicode` | `"1"` | For messages with non-ASCII characters. Not detected for you |
+    | `campaignName` | `"Moesms_campaignId"` | Tags each SMS with the MoEngage campaign in OneXtel reporting |
+    | `urlTracking` | `"1"` | Turns click tracking on for this provider. Leave it out and your links are sent untouched |
+
+    <Warning>
+    **Keep every value in quotes.** A DLT ID of 19 digits sent as a bare number is rounded
+    before it arrives, so the connector refuses it with `7001` rather than send the wrong ID.
+    </Warning>
+
+    If template auto-match is enabled on the API key, you can remove the `templateid` and
+    `entityid` lines. OneXtel then matches the message content to your registered DLT template
+    instead.
+
+    <Note>
+    The API key can go in an `apikey` header instead of the body, if your MoEngage form has a
+    headers section. When both are set, the body wins.
+    </Note>
+
+    <Frame caption="Method POST, body type Raw, and the request body">
+      <img src="/images/plugins/moengage-sms-provider-body.png" alt="MoEngage SMS provider API details with POST selected, Raw body type, and the JSON request body" />
+    </Frame>
+  </Step>
+
+  <Step title="Decide on click tracking">
+    Click tracking is off by default. Your links are sent exactly as written unless you ask for
+    tracking. Add `"urlTracking": "1"` to the request body to turn it on: OneXtel then rewrites
+    every link in the SMS into its own short domain and counts the taps, which you see in OneXtel
+    reporting.
+
+    <Warning>
+    Tracking is opt-in because the rewrite has consequences under DLT. Once it is on, the
+    **OneXtel short domain** is the one that must be whitelisted on your DLT template, in place of
+    your own link domain. Switching it on without updating the template registration gets the
+    message rejected at scrubbing.
+    </Warning>
+
+    Values `"1"`, `"true"`, `"yes"` and `"on"` turn tracking on. Anything else, including a missing
+    or misspelled value, leaves your links untouched. RCS messages and RCS fallback SMS are never
+    shortened.
+  </Step>
+
+  <Step title="Tell MoEngage how to read the replies">
+    In the provider's delivery-tracking settings, map these attributes. MoEngage matches each
+    delivery report to its message through the two ID fields, so both must be `messageId`:
+
+    | MoEngage field | Value |
+    | --- | --- |
+    | Attribute storing unique ID of the sent response | `messageId` |
+    | Attribute storing Unique delivery ID field of delivery response | `messageId` |
+    | Attribute storing delivery status | `status` |
+    | Success values for delivery status | `delivered` |
+    | Attribute storing failure reason | `errorCode` |
+
+    <Frame caption="Delivery tracking on the SMS provider, mapped manually. The callback URL at the top is the one you copy in the next step.">
+      <img src="/images/plugins/moengage-sms-delivery-tracking.png" alt="MoEngage SMS provider delivery tracking step with the Incoming Messages and Delivery callback URL, Map fields manually selected, and the five attributes set to messageId, messageId, status, delivered and errorCode" />
+    </Frame>
+
+    A send the connector or OneXtel refuses comes back as HTTP `401` or `400`, with `status` set to
+    `failure` and an `errorCode` from `7000` to `7004`. See [Error code mapping](/plugins/moengage/error-codes).
+  </Step>
+
+  <Step title="Save, then copy the SMS delivery tracking URL">
+    Save the provider. MoEngage then shows its **SMS delivery tracking URL**, of the form
+    `https://api-0N.moengage.com/sms/dlr/custom/<id>`. Copy it. You paste it into OneXtel in
+    [Part B](#part-b-—-configure-the-sms-delivery-callback).
+
+    <Warning>
+      **Copy this URL from your own provider screen.** The `api-0N` host matches the data centre
+      of your MoEngage dashboard, and the ID at the end belongs to the provider (connector): senders
+      under one connector share it, but another connector in the same workspace has a different ID.
+      A URL copied from another account or connector is accepted at save time and then silently
+      never credits a report.
+    </Warning>
+  </Step>
+</Steps>
+
+## Part B — Configure the SMS delivery callback
+
+In OneXtel, go to **Configuration → Add New Callback** and add a callback with the **same API
+key** you put in the provider body:
+
+| Field | Value |
+| --- | --- |
+| Channel | `SMS` |
+| HTTP Method | `POST` |
+| Callback URL | `https://mo.onexaura.com/moengage/sms/dlr` |
+| Default Parameters | keep the defaults (`apiKey`, `custref1`–`custref5`, `destination`, `status`, `errorCode`, …) |
+| Header | Key `callback`, value = the SMS delivery tracking URL from Part A, and nothing else |
+
+The header carries MoEngage's own URL, so one connector can serve many MoEngage accounts.
+
+<Warning>
+**Without the `callback` header, your reports do not reach your MoEngage account.** Check the
+header on this callback specifically, and never save it with an empty header row.
+
+The header **value** is the URL alone, for example
+`https://api-01.moengage.com/sms/dlr/custom/2612531631`. Do not type `callback = …` into the value
+field. MoEngage answers every report with success, even one it cannot match, so a wrong value is
+only visible as a Delivered count that stays at zero.
+</Warning>
+
+Do not share this API key with RCS-with-fallback campaigns. Their SMS delivery callback needs the
+**RCS** callback URL in the same header, and OneXtel uses only one SMS delivery callback per key. See
+[RCS setup](/plugins/moengage/rcs), **Configure the SMS delivery callback (SMS fallback)**.
+
+## Part C — Build the SMS campaign
+
+<Steps>
+  <Step title="Create the campaign">
+    Create an SMS campaign in MoEngage and select the OneXtel sender from Part A.
+  </Step>
+  <Step title="Write the message and set the DLT template ID">
+    Enter the message exactly as registered on DLT, using MoEngage personalization for its
+    variables, and set the DLT template ID. MoEngage passes it as `Moesms_dltTemplateId`. It
+    can be left empty only if template auto-match is enabled on the API key.
+  </Step>
+  <Step title="Save without launching">
+    Save the campaign, but do not launch it until the Part B callback is in place. Otherwise
+    the delivery reports from the first send never reach MoEngage.
+  </Step>
+</Steps>
+
+## Part D — Send a test SMS, then launch
+
+<Steps>
+  <Step title="Send a test SMS">
+    Send the campaign as a test to a device you control. MoEngage's **Send test SMS** on the
+    provider screen works too.
+  </Step>
+  <Step title="Confirm the send was accepted">
+    The provider reply carries a `messageId`. A failure reply carries a `7000`–`7004` code
+    instead.
+  </Step>
+  <Step title="Confirm delivery">
+    The SMS arrives, and its delivered status appears in the MoEngage campaign report. Reports
+    can take up to 15 minutes to show.
+  </Step>
+  <Step title="Launch">
+    Once both check out, launch the campaign to your full audience.
+  </Step>
+</Steps>
+
+<Warning>
+RCS and SMS carry the MoEngage URL in a header named `callback`. WhatsApp inbound instead takes a
+`callback_url` **query parameter** on the URL, with no header. A header containing an underscore
+is dropped in transit and never arrives.
+Using the wrong one silently breaks callback routing.
+</Warning>

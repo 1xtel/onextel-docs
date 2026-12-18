@@ -42,7 +42,7 @@ live:
 
   - Two to four bullets on what it includes or what changes for them.
 
-  [Link to the guide](/plugins/moengage#add-rcs-fallback-optional)
+  [Link to the guide](/plugins/moengage/whatsapp#add-rcs-fallback-optional)
 </Update>
 ```
 

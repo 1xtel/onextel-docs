@@ -1,0 +1,365 @@
+---
+title: "CleverTap RCS setup"
+description: "Set up RCS for CleverTap campaigns through OneXtel, step by step, from configuration to a test send."
+---
+
+Part of the [CleverTap connector](/plugins/clevertap) guide. Before you start, complete the [prerequisites](/plugins/clevertap#before-you-start).
+
+Work through the parts in order.
+
+| Part | What you do | Where |
+| --- | --- | --- |
+| [A](#part-a-—-create-the-provider-and-configure-rcs-and-sms-fallback) | Create the provider and configure RCS and SMS fallback | CleverTap |
+| [B](#part-b-—-add-templates-in-clevertap-optional) | Add templates (**optional**) | CleverTap |
+| [C](#part-c-—-build-the-campaign-and-personalize-it) | Build the campaign and set up personalization | CleverTap |
+| [D](#part-d-—-configure-the-callbacks-before-you-send) | Configure the callbacks | OneXtel |
+| [E](#part-e-—-send-and-validate) | Send to a test audience, validate, then go live | Both |
+
+## Part A — Create the provider and configure RCS and SMS fallback
+
+<Steps>
+  <Step title="Create the provider">
+    In CleverTap, go to **Settings → Channels → SMS**, add a provider, and set **Provider** to
+    **Generic RCS Provider**. Give it a clear nickname.
+  </Step>
+
+  <Step title="Set the messaging endpoint">
+    | Field | Value |
+    | --- | --- |
+    | Request Type | `POST` |
+    | HTTPS Endpoint | `https://ct.onex-aura.com/rcs/send` |
+    | Authentication | No Authentication |
+    | Headers | Key `apikey` → your OneXtel API key |
+
+    Authentication is set to none because the API key travels as a header, not as an auth
+    scheme CleverTap manages.
+
+    <Frame caption="Provider Configuration: provider, messaging endpoint, and the apikey header">
+      <img src="/images/plugins/clevertap-provider-config.png" alt="CleverTap Provider Configuration with Generic RCS Provider selected, the messaging endpoint, No Authentication, and an apikey header" />
+    </Frame>
+  </Step>
+
+  <Step title="Set the RCS sender and body parameters">
+    Set **RCS Sender ID** to your OneXtel RCS sender profile, or to a
+    [pool](/plugins/overview#pools-instead-of-a-single-sender). If you use a pool, only
+    templates assigned to that pool will resolve. If your account has more than one sender
+    profile, you can also choose the profile per campaign with an optional `sender_id` pair.
+    See [Part C](#part-c-—-build-the-campaign-and-personalize-it).
+
+    <Note>
+    **Sending from several senders through one provider.** CleverTap fixes the RCS Sender ID on
+    the provider, not on the campaign, so by default one provider sends from one profile. If you
+    run several brands or senders on one CleverTap project, put a placeholder of the form
+    `<brand>_onextel_rcs` in **RCS Sender ID** instead of a real profile, for example
+    `acme_onextel_rcs`.
+
+    OneXtel reads any sender ID in that shape as a placeholder rather than a real sender, and
+    takes the actual profile from the `sender_id` key-value pair on each campaign. That pair
+    stops being optional and becomes required: a campaign that omits it is rejected rather than
+    sent from the placeholder.
+
+    The same applies to SMS, with `<brand>_onextel_sms` and the SMS provider's **Sender ID**.
+    One provider and one endpoint then serve every sender on the account.
+    </Note>
+
+    Under **RCS Body Parameters**, add these key-value pairs. The `$$` syntax tells CleverTap to
+    fill the value from the campaign's custom params.
+
+    | Key | Value |
+    | --- | --- |
+    | `message_type` | `$$message_type` |
+    | `template_id` | `$$template_id` |
+
+    <Frame caption="RCS Config: sender ID and body parameters">
+      <img src="/images/plugins/clevertap-rcs-params.png" alt="CleverTap RCS Config showing the RCS Sender ID and the message_type and template_id body parameters" />
+    </Frame>
+  </Step>
+
+  <Step title="Enable SMS fallback">
+    Turn on **SMS Configuration / Enable Fallback SMS** and set **SMS Sender ID** to your
+    OneXtel SMS sender ID.
+
+    Under **SMS Body Parameters**, add:
+
+    | Key | Value |
+    | --- | --- |
+    | `type` | `$$type` |
+    | `templateId` | `$$templateId` |
+    | `unicode` | `$$unicode` |
+    | `entityId` | `$$entityId` |
+    | `fallback_id` | `$$fallback_id` |
+
+    <Frame caption="SMS Configuration: fallback sender and body parameters">
+      <img src="/images/plugins/clevertap-sms-params.png" alt="CleverTap SMS Configuration with Enable Fallback SMS on, the SMS Sender ID, and five SMS body parameters" />
+    </Frame>
+  </Step>
+
+  <Step title="Save, then copy both callback URLs">
+    Save the provider, then **reopen it**. Under **Callback Config** you will find two
+    read-only URLs. Copy both. You paste them into OneXtel in
+    [Part D](#part-d-—-configure-the-callbacks-before-you-send).
+
+    | URL | Used for |
+    | --- | --- |
+    | Delivery Report Callback URL | Delivery reports, clicks, and SMS fallback reports |
+    | Inbound Message Callback URL | Inbound replies. Carries a `providerId` parameter |
+
+    The Inbound URL only appears after you reopen the saved provider; immediately after the
+    first save you may see only the Delivery Report URL.
+  </Step>
+</Steps>
+
+## Part B — Add templates in CleverTap (optional)
+
+You do not need a CleverTap template to send a OneXtel template. The `template_id` key-value pair
+you add to the campaign in [Part C](#part-c-—-build-the-campaign-and-personalize-it) tells OneXtel
+which approved template to send, and the campaign's other key-value pairs fill its variables. A
+**Text Free Form** campaign with the right pairs is enough.
+
+Add templates here only when you want to build campaigns from them inside CleverTap, for
+example to start from a prebuilt card or carousel layout in the campaign composer.
+
+To add one, open the saved provider, switch to its **Templates** tab, and create the template
+with the **exact same name** as its OneXtel template code (for example `payment_success_onex`)
+and the same type (Text, Rich Card or Carousel). Template names are unique per provider, so the
+same name can be reused across a UAT and a production provider.
+
+CleverTap documents this in
+[Generic RCS → Add a Template](https://docs.clevertap.com/docs/generic-rcs#add-a-template)
+and, for the fields of each template type, in
+[RCS Message Templates](https://docs.clevertap.com/docs/rcs-message-templates#add-message-template).
+
+<Warning>
+**Do not use CleverTap's `{{1}}` placeholders to personalize.** CleverTap's template editor
+recommends positional variables such as `{{1}}` and `{{2}}`, but their values are not passed to
+OneXtel. If a template you add here contains them, CleverTap still asks for a value before it
+lets you publish. Fill it with anything. What the recipient sees comes from the campaign's
+key-value pairs, set up in Part C.
+</Warning>
+
+## Part C — Build the campaign and personalize it
+
+Everything OneXtel needs to render the message travels in the campaign's **RCS Body Key-Value
+Pairs**: which template to send, its message category, and the value of each variable.
+
+<Steps>
+  <Step title="Create the campaign">
+    In CleverTap, create a new campaign. Under **From**, select the provider you created in
+    Part A. Under **Who**, choose your audience. Under **What**, choose the **Text Free Form**
+    type and enter a message body. If you added templates in Part B, you can pick one of those instead.
+
+    When the campaign sends a OneXtel template through `template_id`, the body you enter here is
+    only what CleverTap shows while you build. The recipient receives the OneXtel template.
+  </Step>
+
+  <Step title="Add the RCS key-value pairs">
+    | Key | Example | Notes |
+    | --- | --- | --- |
+    | `message_type` | `Transactional` | `Promotional` or `Transactional` |
+    | `template_id` | `payment_success_onex` | The OneXtel template to send. Omit to send the composer output instead |
+    | `sender_id` | `Acme_1` | **Optional**, only when your account has more than one sender profile. Names the profile to send from; omit it to use the provider's **RCS Sender ID**. **Required**, not optional, when the provider's RCS Sender ID is a `<brand>_onextel_rcs` placeholder. The `template_id` template must belong to this profile |
+    | `custom_param1` | `@Profile - Name \| default: "Customer"` | One pair per template variable. The **key** is the placeholder name from the OneXtel template, without the square brackets. The **value** is a CleverTap personalization token |
+    | any other key | — | Passed through to OneXtel as a template placeholder value |
+
+    <Frame caption="Campaign composer: RCS body key-value pairs">
+      <img src="/images/plugins/clevertap-campaign-rcs-kv.png" alt="CleverTap campaign composer showing the RCS Body Key-Value Pairs section with message_type, template_id and a custom parameter" />
+    </Frame>
+
+    **To personalize a template variable**, add a key-value pair for it here, in the campaign's
+    **What** section, not in the provider setup. Type `@` in the value field to open
+    CleverTap's personalization menu, choose the user or event property, and set a default for
+    recipients who do not have it. CleverTap resolves the token for each recipient at send time
+    and the connector passes the resolved value to OneXtel under the same key.
+
+    If the OneXtel template reads `Hi [custom_param1]`, the key is `custom_param1`. A key that
+    does not match the bracketed name character for character leaves the placeholder unfilled
+    on the handset.
+
+    <Frame caption="Campaign composer: a personalized key-value pair for the template placeholder">
+      <img src="/images/plugins/clevertap-campaign-personalization.png" alt="CleverTap RCS Body Key-Value Pairs with sender_id, message_type, template_id, and a custom_param0 key whose value is the @Profile - Name token with a default" />
+    </Frame>
+
+    <Note>
+    For the token syntax and defaults, see CleverTap's
+    [RCS Message Editor](https://docs.clevertap.com/docs/rcs-message-editor) and
+    [Personalize Message](https://docs.clevertap.com/docs/personalize-message-sms).
+    </Note>
+  </Step>
+
+  <Step title="Add the fallback SMS block">
+    Toggle on **Fallback SMS**, enter the fallback text, and add:
+
+    | Key | Example | Notes |
+    | --- | --- | --- |
+    | `fallback_id` | `4f2005fa-…` | The fallback configuration ID from your OneXtel account |
+    | `templateId` | Your DLT template ID | Required for Indian sends |
+    | `entityId` | Your DLT entity ID | Required for Indian sends |
+    | `type` | `SI` | Must match the DLT template's registered category |
+    | `unicode` | `0` | `1` if the body contains non-ASCII characters |
+
+    <Frame caption="Campaign composer: Fallback SMS block and its key-value pairs">
+      <img src="/images/plugins/clevertap-campaign-sms-kv.png" alt="CleverTap Fallback SMS block with its text and the type, templateId, unicode, entityId and fallback_id key-value pairs" />
+    </Frame>
+  </Step>
+
+  <Step title="Save the campaign as a draft">
+    Save the campaign, but **do not publish it yet**. Set up the callbacks in Part D first, so
+    the delivery reports, replies, and clicks from the first send reach CleverTap.
+  </Step>
+</Steps>
+
+<Warning>
+**A fallback only fires if the SMS block is complete.** If `fallback_id`, `templateId`, or
+`entityId` is missing or misnamed, the RCS send still goes out normally, but the fallback
+lacks what OneXtel needs and fails **without any error in CleverTap**. Test the fallback before
+you rely on it.
+</Warning>
+
+<Warning>
+`type` accepts only `SI`, `OTP` and `SE`. In live testing, `TXN`, `TRANS` and `Promo` were
+rejected as `invalid type`. See
+[Send SMS — India](/api-reference/sms/send-sms-omni).
+</Warning>
+
+## Part D — Configure the callbacks before you send
+
+Before you publish, create **four** callbacks in OneXtel. They carry delivery reports, replies,
+clicks, and fallback reports back to CleverTap. Each one needs a custom header named `callback`,
+set to one of the two CleverTap URLs you copied at the end of Part A.
+
+| Webhook | Channel | Type | Callback URL | `callback` header |
+| --- | --- | --- | --- | --- |
+| RCS DLR | <Icon icon="comment-dots" /> RCS | Delivery Notification | `https://ct.onex-aura.com/dlr` | Delivery Report URL |
+| Inbound | <Icon icon="comment-dots" /> RCS | Incoming | `https://ct.onex-aura.com/inbound` | **Inbound Message URL** |
+| URL Click | <Icon icon="comment-dots" /> RCS | URL Click | `https://ct.onex-aura.com/click` | Delivery Report URL |
+| SMS fallback DLR | <Icon icon="comment-sms" /> SMS | Delivery Notification | `https://ct.onex-aura.com/delivery` | Delivery Report URL |
+
+All four use **HTTP Method `POST`**.
+
+<Warning>
+**These are two different URLs, and swapping them is the most common setup error.** Pasting the
+Delivery Report URL where the Inbound URL belongs causes CleverTap to reject the relay with
+`providerId query parameter is required for replied events`.
+</Warning>
+
+<Note>
+Two things that catch people out:
+
+- RCS delivery reports and suggestion-button replies **share the `/dlr` webhook**. OneXtel
+  sends both there.
+- The SMS fallback report is a **separate webhook on the SMS channel**. Do not reuse
+  the RCS DLR entry for it.
+</Note>
+
+See [Callback configuration](/guides/platform/callback-configuration) for how to add a callback
+and its headers.
+
+<Frame caption="RCS delivery notification webhook: Channel RCS, Type Delivery Notification, POST">
+  <img src="/images/plugins/clevertap-webhook-rcs-dlr.png" alt="OneXtel Edit Callback screen with Channel RCS, Callback Format RCS, Type Delivery Notification and HTTP method POST" />
+</Frame>
+
+<Frame caption="Additional Configuration: the callback header carries the CleverTap URL">
+  <img src="/images/plugins/clevertap-webhook-callback-header.png" alt="OneXtel Additional Configuration section with a header named callback set to a CleverTap cb.wzrkt.com URL" />
+</Frame>
+
+<Frame caption="Inbound webhook: Type Incoming">
+  <img src="/images/plugins/clevertap-webhook-inbound.png" alt="OneXtel Edit Callback screen with Type Incoming and the inbound request preview" />
+</Frame>
+
+<Frame caption="URL click webhook: Type URL Click">
+  <img src="/images/plugins/clevertap-webhook-urlclick.png" alt="OneXtel Edit Callback screen with Type URL Click and the click event request preview" />
+</Frame>
+
+<Frame caption="SMS fallback webhook: the channel is SMS, not RCS">
+  <img src="/images/plugins/clevertap-webhook-sms-fallback.png" alt="OneXtel Edit Callback screen with Channel SMS and the SMS delivery report default parameters" />
+</Frame>
+
+## Part E — Send and validate
+
+Send to a small test audience first, and confirm each of these independently before sending to
+everyone:
+
+<Steps>
+  <Step title="Publish to a test audience">
+    Open the draft, choose the send time, review the summary, and publish it to test devices you
+    control, including one number that can't receive RCS, for the fallback check.
+  </Step>
+  <Step title="Confirm RCS delivery">
+    A test send shows as Delivered in OneXtel reporting, and the same event appears in
+    CleverTap's campaign stats.
+  </Step>
+  <Step title="Confirm inbound replies">
+    A reply from a test device appears in CleverTap under **People**, in that profile's event
+    timeline.
+  </Step>
+  <Step title="Confirm click tracking">
+    A button or URL click on a template message reaches CleverTap.
+  </Step>
+  <Step title="Confirm SMS fallback">
+    An RCS send to a number that can't receive RCS triggers the fallback, the SMS arrives,
+    and its delivery status comes back through the `/delivery` webhook.
+  </Step>
+  <Step title="Go live">
+    Once all four check out, send the campaign to your full audience.
+  </Step>
+</Steps>
+
+## Personalize a template
+
+Personalization happens in CleverTap, before the send reaches OneXtel, and it travels entirely in
+the campaign's RCS key-value pairs. The connector does not substitute anything itself: it forwards
+each campaign key-value pair to OneXtel as a template variable under the same key name, and
+OneXtel fills the matching `[placeholder]` in the approved template. The step-by-step is in
+[Part C](#part-c-—-build-the-campaign-and-personalize-it); this section is the reference.
+
+| Key | Value | Example |
+| --- | --- | --- |
+| `template_id` | The OneXtel template code | `ct_var2` |
+| `message_type` | `Promotional` or `Transactional` | `Promotional` |
+| `sender_id` (optional) | The OneXtel sender profile, only when the account has more than one | `Acme_1` |
+| The placeholder name, without brackets | A CleverTap `@` personalization token, with a default | `custom_param0` set to `@Profile - Name \| default: "Customer"` |
+
+<Warning>
+**CleverTap's recommended positional `{{1}}` placeholders do not personalize OneXtel
+templates.** Their values are not passed to OneXtel. Use key-value pairs named after the
+OneXtel placeholders instead. Creating a matching template in CleverTap is optional. See
+[Part B](#part-b-—-add-templates-in-clevertap-optional).
+</Warning>
+
+When you create OneXtel templates for CleverTap, name the variables `[custom_param1]`,
+`[custom_param2]` and so on. Any name is accepted, but one convention keeps campaigns
+predictable. To check an existing template's variable names, open it in the OneXtel portal or
+use [Fetch templates](/api-reference/rcs/templates#fetch-template).
+
+What the connector sends to OneXtel for a `custom_param1` pair resolved to `Kabir Sethi`:
+
+```json
+{
+  "templateMessage": {
+    "templateCode": "ct_var1",
+    "customParams": "{\"custom_param1\":\"Kabir Sethi\"}"
+  }
+}
+```
+
+<Warning>
+**Provider-level parameters are not personalized per user.** A key added under
+**RCS Body Parameters** in the provider setup (Part A) takes one value per campaign. Per-user
+values must come from a key-value pair added on the campaign itself, in the **What** section.
+</Warning>
+
+For CleverTap's own guidance on personalization tokens, defaults, and Liquid expressions, see
+[RCS Message Editor](https://docs.clevertap.com/docs/rcs-message-editor),
+[Personalize Message](https://docs.clevertap.com/docs/personalize-message-sms), and
+[Liquid Tags](https://docs.clevertap.com/docs/liquid-tags) in the CleverTap documentation.
+
+## Buttons and templates
+
+CleverTap's composer cannot reference a saved OneXtel template by ID directly. To send one, use
+the `template_id` custom parameter. Every other custom param on that campaign is then passed
+through as a placeholder value.
+
+<Note>
+This is currently the only reliable way to get a working URL-action or dial-action button.
+Ad-hoc, non-template cards reliably support only a plain Reply button.
+</Note>

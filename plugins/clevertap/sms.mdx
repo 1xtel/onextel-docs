@@ -1,0 +1,173 @@
+---
+title: "CleverTap SMS setup"
+description: "Set up SMS for CleverTap campaigns through OneXtel, step by step, from configuration to a test send."
+---
+
+Part of the [CleverTap connector](/plugins/clevertap) guide. Before you start, complete the [prerequisites](/plugins/clevertap#before-you-start).
+
+Standalone SMS uses its own CleverTap provider (a **Generic SMS Provider**), separate from the
+RCS provider and from the fallback SMS block inside it. A project can run both.
+
+| Part | What you do | Where |
+| --- | --- | --- |
+| [A](#part-a-—-create-the-generic-sms-provider) | Create the SMS provider and its request body | CleverTap |
+| [B](#part-b-—-configure-the-sms-callbacks) | Configure the delivery callback | OneXtel |
+| [C](#part-c-—-build-the-sms-campaign) | Build the campaign | CleverTap |
+| [D](#part-d-—-send-a-test-sms-and-go-live) | Send to a test audience, then go live | Both |
+
+## Part A — Create the Generic SMS provider
+
+<Steps>
+  <Step title="Create the provider">
+    In CleverTap, go to **Settings → Channels → SMS**, add a provider, and set **Provider** to
+    **Generic SMS Provider**. Give it a clear nickname. It is what you pick in the campaign
+    composer.
+  </Step>
+
+  <Step title="Set the messaging endpoint">
+    | Field | Value |
+    | --- | --- |
+    | Request Type | `POST`, with a **JSON** body |
+    | HTTPS Endpoint | `https://ct.onex-aura.com/sms/send` |
+    | Authentication | No Authentication |
+    | Headers | Key `apikey` → your OneXtel API key |
+
+    As with RCS, the API key travels as a header rather than an auth scheme CleverTap manages.
+  </Step>
+
+  <Step title="Set the request body">
+    Paste this into the provider's parameters JSON, then replace the last three values with your
+    own:
+
+    ```json
+    {
+      "to": "$$To",
+      "body": "$$Body",
+      "templateId": "$$TemplateID",
+      "msgId": "$$MessageID",
+      "campaignId": "$$CampaignID",
+      "senderId": "YOUR_SENDER_ID",
+      "entityId": "YOUR_DLT_ENTITY_ID",
+      "type": "SI"
+    }
+    ```
+
+    The `$$` values are CleverTap's own macros and stay exactly as written. CleverTap fills them
+    for each recipient at send time.
+
+    | Key | Value | Notes |
+    | --- | --- | --- |
+    | `to` | `$$To` | Recipient number |
+    | `body` | `$$Body` | Message text. Must match the DLT template word for word |
+    | `templateId` | `$$TemplateID` | The DLT template ID, set per campaign |
+    | `msgId` | `$$MessageID` | **Required.** CleverTap matches each delivery report to its message by this value |
+    | `campaignId` | `$$CampaignID` | Passed to OneXtel as the campaign name, for reporting |
+    | `senderId` | Your DLT sender ID | For example `ONEXTL` |
+    | `entityId` | Your DLT entity ID | The principal entity ID the templates are registered under |
+    | `type` | `SI`, `OTP` or `SE` | The DLT category the template is registered under. Case-sensitive; defaults to `SI` if left out |
+    | `unicode` | `1` | **Optional.** Add it for bodies with non-ASCII characters. Any value other than `0` or `1` is ignored |
+    | `urlTracking` | `1` | **Optional.** Turns link shortening ON. Leave it out and your links are sent untouched. See below |
+
+    <Warning>
+    **Key names are exact.** A misspelled key, such as `templateID` for `templateId`, is
+    dropped without an error, and the SMS goes out without it. Keep the quotes around every value
+    too: a long ID sent as a bare number loses digits before it arrives.
+    </Warning>
+
+    To choose a value per campaign instead of fixing it here, make it a CleverTap custom
+    replacement, for example `"senderId": "$$senderId"`. CleverTap then asks for it as a
+    required field on every campaign that uses this provider.
+
+    <Note>
+    **Link shortening is off by default.** Your links are sent exactly as written unless you ask
+    for shortening. Add `"urlTracking": "1"` to the parameters JSON to turn it on: every link in
+    the message body is then rewritten to a OneXtel short link, and the taps are counted in
+    OneXtel's Clicker Data and Clicker Details reports.
+
+    **Those taps stay in OneXtel.** SMS clicks are not sent back to CleverTap. The `/click`
+    webhook above carries RCS URL clicks only, so turning this on will not populate click metrics
+    on your CleverTap SMS campaign. If you want SMS clicks in CleverTap, use CleverTap's own link
+    tracking instead, and leave `urlTracking` off so the link is not rewritten a second time.
+
+    Shortening is opt-in because the rewrite has consequences under DLT. Once it is on, the
+    OneXtel short domain has to be whitelisted on the DLT template in place of your own link's
+    domain, so switching it on without updating the template registration gets the message
+    rejected at scrubbing.
+
+    Values `1`, `true`, `yes` and `on` turn it on; anything else, including a missing or
+    misspelled value, leaves your links untouched.
+    </Note>
+  </Step>
+
+  <Step title="Save, then copy the callback URL">
+    Save the provider, then **reopen it** and copy the **Delivery Report Callback URL** under
+    **Callback Config**. You paste it into OneXtel in
+    [Part B](#part-b-—-configure-the-sms-callbacks).
+  </Step>
+</Steps>
+
+## Part B — Configure the SMS callbacks
+
+In OneXtel, go to **Configuration → Add New Callback** and add the SMS delivery callback against
+the **same API key** you put on the provider:
+
+| Field | Value |
+| --- | --- |
+| Channel | `SMS` |
+| Type | `Delivery Notification` |
+| HTTP Method | `POST` |
+| Callback URL | `https://ct.onex-aura.com/delivery` |
+| Header | Key `callback`, value = the Delivery Report Callback URL from Part A |
+| Callback Format | Default |
+
+<Warning>
+**The `callback` header is required.** It tells the connector which CleverTap account the report
+belongs to. A report that arrives without it is rejected with code `2004` and never reaches
+CleverTap. Never save a callback with an empty header row either. OneXtel then sends a header
+with no name, which the connector's web server refuses.
+</Warning>
+
+If you also run RCS with SMS fallback on the same API key, this is the same callback as the **SMS fallback DLR**
+in [RCS setup](/plugins/clevertap/rcs). One SMS delivery callback serves both.
+
+## Part C — Build the SMS campaign
+
+<Steps>
+  <Step title="Create the campaign">
+    In CleverTap, create an SMS campaign. Under **From**, select the Generic SMS provider from
+    Part A, and choose your audience under **Who**.
+  </Step>
+  <Step title="Write the message and set the DLT template ID">
+    Under **What**, enter the message exactly as registered on DLT, with personalization where
+    the template has variables, and set the DLT template ID CleverTap passes as `$$TemplateID`.
+    Fill any custom replacements you added to the provider body.
+  </Step>
+  <Step title="Save the campaign as a draft">
+    Save it, but do not publish until the Part B callback is in place. Otherwise the delivery
+    reports from the first send never reach CleverTap.
+  </Step>
+</Steps>
+
+## Part D — Send a test SMS and go live
+
+<Steps>
+  <Step title="Publish to a test audience">
+    Send to test devices you control.
+  </Step>
+  <Step title="Confirm the send was accepted">
+    A send OneXtel refuses comes back in the provider's reply with code `900` and OneXtel's own
+    reason, rather than as a delivery report. See [Error code mapping](/plugins/clevertap/error-codes).
+  </Step>
+  <Step title="Confirm delivery">
+    The SMS arrives, shows as Delivered in OneXtel reporting, and the same event appears in
+    CleverTap's campaign stats.
+  </Step>
+  <Step title="Go live">
+    Once both check out, send the campaign to your full audience.
+  </Step>
+</Steps>
+
+<Note>
+CleverTap's **Preview & Test** sends all share one placeholder message ID, so their delivery
+reports cannot be matched one-to-one. Judge delivery tracking from a real test campaign.
+</Note>

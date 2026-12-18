@@ -1,0 +1,122 @@
+---
+title: "MoEngage error codes"
+description: "How each OneXtel error code reaches MoEngage, for every channel the connector sends."
+---
+
+Part of the [MoEngage connector](/plugins/moengage) guide.
+
+MoEngage's SMS and WhatsApp providers use five failure codes. The connector returns them on send
+replies, and on every SMS and WhatsApp delivery report that goes through it:
+
+| Code | MoEngage meaning |
+| --- | --- |
+| `7000` | Invalid credentials |
+| `7001` | Invalid template parameters |
+| `7002` | Invalid phone number |
+| `7003` | Phone number not subscribed to receiving messages |
+| `7004` | Any other error |
+
+<Tabs>
+<Tab title="WhatsApp" icon="whatsapp" id="errors-whatsapp">
+
+**Delivery reports**
+
+The connector maps each WhatsApp failure onto MoEngage's codes, using Meta's code. For what a Meta
+code means, see [WhatsApp error codes](/api-reference/whatsapp/error-codes).
+
+| Meta code | MoEngage code |
+| --- | --- |
+| `131005` | `7000` |
+| `1000`, `131008`, `131009`, `131051`, `132000`, `132001`, `132005`, `132007`, `132012`, `132015`, `132016`, `132068`, `MM100` | `7001` |
+| `131021` | `7002` |
+| `131026`, `131047`, `131049`, `131050` | `7003` |
+| Anything else, including `4012` (wait time expired) | `7004` |
+
+When the RCS leg also fails, the WhatsApp failure decides the code, from the table above: it is
+the cause a campaign owner can act on. The description keeps both reasons, for example
+`WhatsApp: Api Level Failure (Meta 132005); fallback: RCS Disabled (OneXtel 5)`.
+
+**Send replies**
+
+| Situation | MoEngage code |
+| --- | --- |
+| No Authorization value on the sender | `7000` |
+| `from` or `to` missing from the payload | `7002` |
+| Message ID, template or template name missing from the payload | `7004` |
+| OneXtel refused the request, including a rejected API key | `7004` |
+| RCS fallback only: the Fallback ID is not a valid ID, the wait time is not whole seconds between `1` and `86400`, or the fifth Authorization value is not `<senderProfile>_<type>` | `7004` |
+| RCS fallback only: a template parameter has no value, or a media header has no link | `7001` |
+| RCS fallback only: the template uses a feature RCS cannot show; see [Limitations](/plugins/moengage#limitations) | `7004` |
+
+</Tab>
+<Tab title="RCS" icon="comment-dots" id="errors-rcs">
+
+**Delivery reports**
+
+RCS delivery reports reach MoEngage on its RCS message-status contract, either straight from
+OneXtel or through the connector's `/moengage/rcs/dlr`. Through the connector, a delivery is
+`RCS_DELIVERED`, a read `RCS_READ`, a sent-only event `RCS_SENT` (never counted as delivered), and
+a failure `RCS_DELIVERY_FAILED` with OneXtel's reason. For what an operator code means, see
+[RCS error codes](/api-reference/rcs/error-codes). Button clicks go through the connector and reach
+MoEngage as `SUGGESTION_CLICKED` events.
+
+**Send replies**
+
+RCS replies carry a status per message rather than a numbered code:
+
+| Situation | Reply |
+| --- | --- |
+| Accepted | `SUCCESS` |
+| No API key in the Authorization value | `FAILURE` — `Invalid credentials` |
+| No messages in the payload | `FAILURE` — `Invalid payload` |
+| OneXtel refused the request | `FAILURE`, with the HTTP error OneXtel returned |
+
+The SMS leg of an RCS fallback reports through the SMS delivery callback and reaches MoEngage as
+`SMS_DELIVERED` or `SMS_DELIVERY_FAILED` against the original RCS message.
+
+</Tab>
+<Tab title="SMS" icon="comment-sms" id="errors-sms">
+
+**Delivery reports**
+
+A report is `delivered` only when OneXtel's code is `000`. Every other code is reported as
+`failed`, with a MoEngage code:
+
+| MoEngage code | OneXtel codes | What they have in common |
+| --- | --- | --- |
+| `7002` | `108`, `115`, `142`, `143`, `972` | The number is invalid or unknown |
+| `7003` | `109`, `218`, `974`, `976`, `978` | The number is on DND or a blacklist |
+| `7001` | `107`, `131`, `141`, `201`, `203`–`211`, `213`–`216`, `220`, `222`, `223`, `225`–`227`, `971`, `975`, `977`, `979`–`981`, `989` | Sender ID, DLT registration or content problems |
+| `7000` | `990`–`993` | The sending account is disabled or expired |
+| `7004` | Every other code, for example an absent handset, network congestion, expiry, `982` no balance or `987` credit limit | Anything else |
+
+Interim receipts are not forwarded: `111` (delivery awaited), and the `SUBMITTED` receipt OneXtel
+posts when it hands the SMS to the operator. MoEngage only ever sees the final report, so a
+message still in flight is never counted as failed. For what each OneXtel
+code means, see [India SMS error codes](/api-reference/sms/error-codes).
+
+**Send replies**
+
+Every accepted send gets HTTP `200` with `status: "success"` and a `messageId`. A refused send gets
+HTTP `401` (code `7000`) or `400` (every other code), with `status: "failure"`, an `errorCode` and a
+`description`:
+
+| Situation | MoEngage code |
+| --- | --- |
+| No API key in the body or headers, or OneXtel rejected it | `7000` |
+| `to` missing, or OneXtel rejected the recipient | `7002` |
+| `from` or `body` missing; an invalid `type`; an ID sent as a bare number; or OneXtel rejected the template, entity or DLT details | `7001` |
+| Any other rejection | `7004` |
+
+`7003` is returned only on a delivery report, never on a send. OneXtel's own reason is always in
+`description`.
+
+<Note>
+MoEngage decides whether a send failed from the HTTP status alone. A refused send therefore appears
+in the campaign report as a send failure named after the status, **Unauthorized** or **Bad
+Request**. The `7000`–`7004` code and the description are in the reply body, not in MoEngage's
+report.
+</Note>
+
+</Tab>
+</Tabs>

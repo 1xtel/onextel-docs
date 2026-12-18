@@ -1,0 +1,91 @@
+---
+title: "WebEngage SMS setup"
+description: "Set up SMS for WebEngage campaigns through OneXtel, step by step, from configuration to a test send."
+---
+
+Part of the [WebEngage connector](/plugins/webengage) guide. Before you start, complete the [prerequisites](/plugins/webengage#before-you-start).
+
+SMS sends go to the connector, which checks the payload and forwards it unchanged to OneXtel's own
+WebEngage endpoint, India DLT fields included. On the return leg the connector
+maps each OneXtel delivery report onto WebEngage's SMS codes and forwards it to WebEngage.
+
+| Part | What you do | Where |
+| --- | --- | --- |
+| [A](#part-a-—-add-onextel-as-a-private-ssp) | Add OneXtel as a Private SSP and set the DLT fields | WebEngage |
+| [B](#part-b-—-register-the-sms-delivery-callback) | Register the delivery callback | OneXtel |
+| [C](#part-c-—-create-the-campaign-and-test-it) | Create the campaign and test it | WebEngage |
+
+## Part A — Add OneXtel as a Private SSP
+
+<Steps>
+  <Step title="Get your OneXtel API key">
+    In the OneXtel portal, go to **API** and click **Show API Key**. Use the key your DLT
+    sender and templates are registered under.
+  </Step>
+  <Step title="Open the SMS integration">
+    In WebEngage, go to **Data Platform → Integrations → SMS Setup**, and select
+    **Private SSP** from the list of available SSPs.
+  </Step>
+  <Step title="Configure the Private SSP">
+    | Field | Value |
+    | --- | --- |
+    | SSP Name | Any name you choose |
+    | URL | `https://wen.onexaura.com/webengage/sms/send` |
+
+    Add a custom header:
+
+    | Header key | Value |
+    | --- | --- |
+    | `Authorization` | `Bearer <your OneXtel API key>` |
+
+    Save the configuration.
+
+    <Note>
+    If your account is already configured with `…/api/we`, it keeps working. That is the same
+    route under its original name.
+    </Note>
+  </Step>
+  <Step title="Set the India DLT details">
+    In WebEngage's India DLT settings, enter your **principal entity ID**, and set each
+    template's **DLT template ID**. Add your **telemarketer ID** too if your route needs one.
+    WebEngage then sends every SMS with the DLT fields OneXtel needs.
+
+    Store recipient numbers in WebEngage with the country code: `91XXXXXXXXXX`. A ten-digit
+    Indian number is completed for you; see [Indian numbers](/plugins/webengage#indian-numbers).
+  </Step>
+</Steps>
+
+## Part B — Register the SMS delivery callback
+
+In the OneXtel portal, go to **Configuration → Add New Callback** and add a callback against the
+**same API key** you put on the Private SSP:
+
+| Field | Value |
+| --- | --- |
+| Channel | `SMS` |
+| Type | `Delivery Notification` |
+| HTTP Method | `POST` |
+| Callback Format | `WebEngage` |
+| Callback URL | `https://wen.onexaura.com/webengage/sms/dlr/<dc>`, where `<dc>` is `in`, `ksa` or `us` |
+
+<Warning>
+**The URL suffix is the only way the connector learns your data centre for SMS.** Without it,
+reports go to the India data centre. A `region` header on this callback is not read.
+</Warning>
+
+## Part C — Create the campaign and test it
+
+<Steps>
+  <Step title="Create the campaign">
+    Go to the **Channels** tab, select **SMS**, and create a campaign against the Private SSP
+    from Part A. Write the message exactly as registered on DLT, and pick the template that
+    carries its DLT template ID.
+  </Step>
+  <Step title="Send a test">
+    Send to a device you control and confirm the SMS arrives.
+  </Step>
+  <Step title="Confirm the delivery report">
+    The message shows as sent in WebEngage's campaign report. A failure shows with a WebEngage
+    code. See [Error code mapping](/plugins/webengage/error-codes).
+  </Step>
+</Steps>
