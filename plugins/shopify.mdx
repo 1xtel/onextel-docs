@@ -30,13 +30,20 @@ delivery status.
     Open the app and go to the **Authentication** tab, then select the channel you are
     configuring.
 
-    For **SMS** and **WhatsApp**, click **Add Account** and enter an account name and your
-    OneXtel API key.
+    Click **Add Account** and fill in the fields for the channel:
 
-    For **RCS**, enter the account name, sender profile, API key, and message type, then click
-    **Add Account**.
+    | Channel | Fields |
+    | --- | --- |
+    | SMS | Account Name, API key, Endpoint |
+    | WhatsApp | Account Name, Sender ID (your WhatsApp Business number), API Key, WABA ID, Endpoint |
+    | RCS | Account Name, Sender Profile, API Key, Message Type (**Promotional** or **Transactional**), Endpoint |
 
-    You can add multiple accounts per channel.
+    Set **Endpoint** to **Onexaura** for an India account or **OnexGlobal** for an international
+    one. Every field is required. For SMS, the app checks the API key with OneXtel when you save,
+    and refuses a key that doesn't work.
+
+    You can add multiple accounts per channel. An RCS account covers one message type, so add one
+    for each type you send.
   </Step>
   <Step title="Register the DLR callback">
     Share the callback URL shown in the app with the OneXtel team so delivery updates are
@@ -46,7 +53,9 @@ delivery status.
   <Step title="Map events to templates">
     Go to the channel's mapping tab — **SMS Mapping**, **WhatsApp Mapping**, or **RCS
     Mapping** — and click **Add Trigger** or **Add Template**. Select the store event, the
-    configured account, and the template. If the template has placeholders, choose the values
+    configured account, and the template. The template list is read from OneXtel each time:
+    approved templates only, and for RCS only those of the account's sender profile and message
+    type. If the template has placeholders, choose the values
     to bind from the placeholder dropdown. Save the trigger.
 
     Create as many triggers as you need; existing ones can be edited or deleted later.
@@ -81,6 +90,11 @@ Open the app and go to the **DLR** tab:
   tool for ad-hoc or segmented broadcasts.
 - **Inbound messages are not routed to Shopify.** RCS suggestion replies and URL actions are
   reported in Advanced DLR, but free-form customer replies are not surfaced in the store.
+- **Delivery status stays in the app.** Reports appear in the **DLR** tab; they are not written
+  back to the Shopify order or customer.
+- **Some WhatsApp templates can't be mapped.** Carousel and limited-time-offer templates don't
+  appear in the template list. Only the first page of approved WhatsApp templates is read, so
+  an account with a very large template library may not show them all.
 
 ## Related
 
