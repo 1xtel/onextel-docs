@@ -3,6 +3,19 @@ title: "Salesforce Sales & Service Cloud"
 description: "Install the OneXtel managed package in Salesforce to send SMS and WhatsApp from records, Flows, and Apex, with reports stored in your own org."
 ---
 
+{/* Logos are defined on the page, not imported from a .jsx snippet: scripts/pdf prints an imported
+    snippet as an "Interactive tool" box, and leaves a page-defined component out of the PDF. */}
+
+export const PartnerMark = () => (
+  <div className="ox-partner-mark">
+    <img src="/images/onextel-logo.svg" alt="OneXtel" noZoom />
+    <span aria-hidden="true">+</span>
+    <img src="/images/logos/salesforce.png" alt="Salesforce" noZoom />
+  </div>
+);
+
+<PartnerMark />
+
 The Salesforce package brings SMS and WhatsApp messaging into Sales Cloud and Service Cloud.
 Agents message contacts, leads, and accounts from the record itself; message history, delivery
 reports, and inbound replies are stored as records in your own org.
@@ -31,15 +44,15 @@ OneXtel. Your org calls the OneXtel APIs directly.
 
 ### Supported message types
 
-| Type | SMS | WhatsApp |
+| Type | <Icon icon="comment-sms" /> SMS | <Icon icon="whatsapp" /> WhatsApp |
 | --- | :---: | :---: |
-| Text | ✅ | ✅ |
-| Media — image, video, document | — | ✅ |
-| Buttons — Copy Code, Copy Offer, URL, Phone Number, Reply with Payload | — | ✅ |
-| Carousel | — | ✅ |
-| Limited Time Offer (LTO) | — | ✅ |
-| Free-form (non-template) | — | ✅ |
-| Inbound — text, media, button reply, contact, location | — | ✅ |
+| Text | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> |
+| Media — image, video, document | — | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> |
+| Buttons — Copy Code, Copy Offer, URL, Phone Number, Reply with Payload | — | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> |
+| Carousel | — | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> |
+| Limited Time Offer (LTO) | — | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> |
+| Free-form (non-template) | — | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> |
+| Inbound — text, media, button reply, contact, location | — | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> |
 
 Delivery events `Sent`, `Delivered`, `Read`, and `Failed` are written back against the original
 message record. When a message fails, see
@@ -148,7 +161,7 @@ object, create it yourself.
   <Step title="Create the action">
     Go to **Setup → Object Manager**, select the target object, then **Buttons → New Action**:
 
-    | Field | SMS | WhatsApp |
+    | Field | <Icon icon="comment-sms" /> SMS | <Icon icon="whatsapp" /> WhatsApp |
     | --- | --- | --- |
     | Action Type | Lightning Web Components | Lightning Web Components |
     | Lightning Web Component | `c:sendSmsForm` | `sendWhatsappAction` |

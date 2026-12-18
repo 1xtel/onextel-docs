@@ -3,6 +3,19 @@ title: "LeadSquared"
 description: "Install and configure the OneXtel WhatsApp connector in LeadSquared to message leads, with delivery reports and replies written back to the lead."
 ---
 
+{/* Logos are defined on the page, not imported from a .jsx snippet: scripts/pdf prints an imported
+    snippet as an "Interactive tool" box, and leaves a page-defined component out of the PDF. */}
+
+export const PartnerMark = () => (
+  <div className="ox-partner-mark">
+    <img src="/images/onextel-logo.svg" alt="OneXtel" noZoom />
+    <span aria-hidden="true">+</span>
+    <img src="/images/logos/leadsquared.png" alt="LeadSquared" noZoom />
+  </div>
+);
+
+<PartnerMark />
+
 The LeadSquared plugin adds WhatsApp to LeadSquared's messaging actions. Sales and marketing
 teams message leads from the same screens they already use, and replies and delivery status
 come back against the lead.

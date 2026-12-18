@@ -1,27 +1,41 @@
 ---
-title: "OneXtel Documentation"
+title: "OneXtel documentation"
 description: "Enterprise messaging APIs and campaign tools — WhatsApp, RCS, SMS, and omnichannel."
 mode: "custom"
 ---
 
-export const Page = ({children}) => (
-  <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 clamp(20px, 5vw, 64px) 64px' }}>
+{/* Defined on the page, as the home page always was, rather than imported from a .jsx snippet:
+    scripts/pdf prints an imported snippet as an "Interactive tool" box. */}
+
+export const Page = ({ children }) => (
+  <div className="ox-home" style={{ maxWidth: "1200px", margin: "0 auto", padding: "0 clamp(20px, 5vw, 64px) 64px" }}>
     {children}
   </div>
-)
+);
+
+{/* Hero after the brand guide's social templates (pp. 79-90): bold left-aligned headline,
+    red primary CTA and the corporate deck's channel artwork, which carries its own swoosh. */}
 
 export const Hero = () => (
-  <div style={{ background: '#252E6A', borderRadius: '16px', padding: '56px 40px', textAlign: 'center', marginBottom: '32px' }}>
-    <h1 style={{ margin: 0, lineHeight: 0 }}>
-      <img src="/images/logo-white.png" alt="OneXtel" noZoom style={{ display: 'block', height: 'clamp(40px, 6vw, 64px)', width: 'auto', margin: '0 auto' }} />
-    </h1>
-    <p style={{ color: '#DAE6F1', maxWidth: '620px', margin: '24px auto 0' }}>
-      One platform for WhatsApp, RCS, and SMS at enterprise scale — send via a single
-      omnichannel API, orchestrate fallback across channels, and run campaigns from the
-      OneXtel portal.
-    </p>
+  <div className="ox-hero">
+    <div className="ox-hero-copy">
+      <h1 className="ox-hero-title">
+        Communication <em>that matters</em>, on every channel
+      </h1>
+      <p className="ox-hero-lead">
+        Reach customers on WhatsApp, RCS and SMS. Send from one API, the OneXtel portal, or the CRM
+        you already use, and fall back to another channel when one fails.
+      </p>
+      <div className="ox-hero-actions">
+        <a className="ox-btn ox-btn--primary" href="/api-reference/quickstart">Send your first message<svg className="ox-btn-arrow" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 8h10M9 4l4 4-4 4" /></svg></a>
+        <a className="ox-btn ox-btn--secondary" href="/guides/platform/overview">Use the portal</a>
+      </div>
+    </div>
+    <figure className="ox-hero-art">
+      <img src="/images/brand/channels.png" alt="" noZoom />
+    </figure>
   </div>
-)
+);
 
 <Page>
 
@@ -33,82 +47,87 @@ not share this site or its content with customers. If something is wrong, select
 page and choose **Give feedback**.
 </Warning>
 
+<p className="ox-home-lead">Two ways in: write code against the OneXtel API, or send from the OneXtel portal and the CRM tools your team already uses.</p>
+
+## Build with the API
+
+<CardGroup cols={3}>
+
+<Card title="Omnichannel API" icon="arrows-split-up-and-left" href="/api-reference/omnichannel/overview">
+
+One send API for WhatsApp, RCS and SMS, with fallback between channels.
+
+</Card>
+
+<Card title="WhatsApp API" icon="whatsapp" href="/api-reference/whatsapp/overview">
+
+Template and session messages, media, opt-outs and callbacks.
+
+</Card>
+
+<Card title="RCS API" icon="comment-dots" href="/api-reference/rcs/overview">
+
+Rich cards, carousels and template messages over RCS.
+
+</Card>
+
+</CardGroup>
+
+New to the API? [Send your first message](/api-reference/quickstart), then see [where each API expects your key](/api-reference/authentication). Not sure which channel to use? [Compare them](/guides/choose-a-channel).
+
+Also in the API reference: [SMS for India](/api-reference/sms/overview) and [international SMS](/api-reference/sms-international/overview), [Verify](/api-reference/verify/overview) and [WhatsApp callbacks](/api-reference/whatsapp/callback-events).
+
+## Send from the portal or your CRM
+
+<CardGroup cols={3}>
+
+<Card title="Sign in to the portal" icon="right-to-bracket" href="/guides/platform/getting-started">
+
+Sign in, read the dashboard, and see what your account can do.
+
+</Card>
+
+<Card title="Run a campaign" icon="bullhorn" href="/guides/campaigns/overview">
+
+Create, schedule and launch WhatsApp and RCS campaigns.
+
+</Card>
+
+<Card title="Connect your CRM" icon="plug" href="/plugins/overview">
+
+MoEngage, CleverTap, WebEngage, Salesforce, Zoho CRM and more, with no code.
+
+</Card>
+
+</CardGroup>
+
+Also for the portal: [fallback between channels](/guides/omnichannel/fallback-overview) and [SMS campaigns](/guides/sms/overview).
+
 ## Start here
 
 <CardGroup cols={2}>
-  <Card title="About OneXtel" icon="circle-info" href="/guides/about-onextel">
-    Who OneXtel is, what you can do on the platform, and how these docs are organised.
-  </Card>
-  <Card title="Sign in to the portal" icon="right-to-bracket" href="/guides/platform/getting-started">
-    Sign in, read the dashboard, and see what your account can do.
-  </Card>
-  <Card title="Understand your account" icon="sitemap" href="/guides/platform/overview">
-    Tenants, TUCs, users, roles and credits, and what to set up before you send.
-  </Card>
-  <Card title="Release notes" icon="bullhorn" href="/guides/release-notes">
-    What has shipped on the platform and its connectors, newest first.
-  </Card>
+
+<Card title="About OneXtel" icon="circle-info" href="/guides/about-onextel">
+
+Who OneXtel is, what you can do on the platform, and how these docs are organised.
+
+</Card>
+
+<Card title="Understand your account" icon="sitemap" href="/guides/platform/overview">
+
+Tenants, Tenant User Customers (TUCs), users, roles and credits, and what to set up before you send.
+
+</Card>
+
 </CardGroup>
 
-## Platform guides
-
-<CardGroup cols={2}>
-  <Card title="WhatsApp Campaigns" icon="bullhorn" href="/guides/campaigns/overview">
-    Create templates and launch WhatsApp campaigns from the portal.
-  </Card>
-  <Card title="RCS Campaigns" icon="mobile-screen" href="/guides/campaigns/overview">
-    Run rich RCS campaigns end to end.
-  </Card>
-  <Card title="Multi-Channel Fallback" icon="shuffle" href="/guides/omnichannel/fallback-overview">
-    Configure fallback chains so every message reaches its recipient.
-  </Card>
-  <Card title="SMS" icon="paper-plane" href="/guides/sms/overview">
-    Portal guide for SMS campaigns, templates, and reporting.
-  </Card>
-</CardGroup>
-
-## Developer API reference
-
-<CardGroup cols={3}>
-  <Card title="WhatsApp API" icon="whatsapp" href="/api-reference/whatsapp/overview">
-    Send template and session messages, manage media, opt-outs, and receive callbacks.
-  </Card>
-  <Card title="RCS API" icon="message" href="/api-reference/rcs/overview">
-    Rich cards, carousels, and template messaging over RCS Business Messaging.
-  </Card>
-  <Card title="SMS API" icon="globe" href="/api-reference/sms/overview">
-    Domestic and international SMS with delivery reports.
-  </Card>
-</CardGroup>
-
-<CardGroup cols={2}>
-  <Card title="Omnichannel & Fallback" icon="arrows-split-up-and-left" href="/api-reference/omnichannel/overview">
-    One send API across channels, automatic fallback, message status and history.
-  </Card>
-  <Card title="WhatsApp Callbacks" icon="webhook" href="/api-reference/whatsapp/callback-events">
-    Incoming messages, delivery notifications, button clicks, and URL click events.
-  </Card>
-</CardGroup>
-
-## Plugins & connectors
-
-Send through OneXtel from the tools your team already works in — no code required.
-
-<CardGroup cols={3}>
-  <Card title="MoEngage" icon="chart-line" href="/plugins/moengage">
-    WhatsApp and RCS campaigns from MoEngage.
-  </Card>
-  <Card title="WebEngage" icon="chart-simple" href="/plugins/webengage">
-    WhatsApp and RCS campaigns from WebEngage.
-  </Card>
-  <Card title="All connectors" icon="plug" href="/plugins/overview">
-    Salesforce, LeadSquared, Zoho CRM, Shopify, Optimove, and more.
-  </Card>
-</CardGroup>
+What's new: [release notes](/guides/release-notes). Spotted a mistake? On the published docs, select the text on any page and choose **Give feedback**.
 
 <Note>
+
 Integrating against `api.onex-aura.com` or `365cx.io`? Those are earlier APIs, still documented
 under [Archived APIs](/legacy/overview). Everything current uses `api.onexaura.com`.
+
 </Note>
 
 </Page>

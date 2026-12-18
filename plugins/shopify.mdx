@@ -3,6 +3,19 @@ title: "Shopify"
 description: "Trigger SMS, WhatsApp, and RCS messages from Shopify store events through OneXtel, with delivery tracking in the app dashboard."
 ---
 
+{/* Logos are defined on the page, not imported from a .jsx snippet: scripts/pdf prints an imported
+    snippet as an "Interactive tool" box, and leaves a page-defined component out of the PDF. */}
+
+export const PartnerMark = () => (
+  <div className="ox-partner-mark">
+    <img src="/images/onextel-logo.svg" alt="OneXtel" noZoom />
+    <span aria-hidden="true">+</span>
+    <img src="/images/logos/shopify.png" alt="Shopify" noZoom />
+  </div>
+);
+
+<PartnerMark />
+
 The Shopify app sends SMS, WhatsApp, and RCS messages in response to store events such as order
 confirmations and delivery updates. You map each event to a
 template once, and every matching order sends automatically.
@@ -11,9 +24,9 @@ template once, and every matching order sends automatically.
 
 | Channel | Supported |
 | --- | :---: |
-| SMS | ✅ |
-| WhatsApp | ✅ |
-| RCS | ✅ |
+| <Icon icon="comment-sms" /> SMS | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> |
+| <Icon icon="whatsapp" /> WhatsApp | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> |
+| <Icon icon="comment-dots" /> RCS | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> |
 
 For RCS, the app tracks suggestion replies and URL actions as well as delivery status.
 
@@ -33,9 +46,9 @@ For RCS, the app tracks suggestion replies and URL actions as well as delivery s
 
     | Channel | Fields |
     | --- | --- |
-    | SMS | Account Name, API key, Endpoint |
-    | WhatsApp | Account Name, Sender ID (your WhatsApp Business number), API Key, WABA ID, Endpoint |
-    | RCS | Account Name, Sender Profile, API Key, Message Type (**Promotional** or **Transactional**), Endpoint |
+    | <Icon icon="comment-sms" /> SMS | Account Name, API key, Endpoint |
+    | <Icon icon="whatsapp" /> WhatsApp | Account Name, Sender ID (your WhatsApp Business number), API Key, WABA ID, Endpoint |
+    | <Icon icon="comment-dots" /> RCS | Account Name, Sender Profile, API Key, Message Type (**Promotional** or **Transactional**), Endpoint |
 
     Set **Endpoint** to **Onexaura** for an India account or **OnexGlobal** for an international
     one. Every field is required. For SMS, the app checks the API key with OneXtel when you save,
