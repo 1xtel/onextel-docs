@@ -1,9 +1,9 @@
-// Shared store for the docs feedback widget (feedback.js), as a Google Apps Script web app.
+// Shared store for the docs feedback widget (theme/feedback.js), as a Google Apps Script web app.
 //
 // Set up, once:
 //   1. Create a Google Sheet. Extensions -> Apps Script, and paste this file in.
 //   2. Deploy -> New deployment -> Web app. Execute as: Me. Who has access: Anyone.
-//   3. Copy the web app URL (it ends in /exec) into FEEDBACK_ENDPOINT in feedback.js.
+//   3. Copy the web app URL (it ends in /exec) into FEEDBACK_ENDPOINT in theme/feedback.js.
 //
 // The sheet gets one row per note. Anyone who can load the docs site can read and add notes
 // through this URL, so keep customer data and secrets out of feedback.

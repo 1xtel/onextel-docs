@@ -1,0 +1,393 @@
+---
+title: "CleverTap WhatsApp setup"
+description: "Set up WhatsApp for CleverTap campaigns through OneXtel, step by step, from configuration to a test send."
+---
+
+Part of the [CleverTap connector](/plugins/clevertap) guide. Before you start, complete the [prerequisites](/plugins/clevertap#before-you-start).
+
+WhatsApp uses its own CleverTap provider (a **Generic WhatsApp** provider), separate from the RCS
+and SMS providers. The recipient gets a native WhatsApp message from your registered business
+number. If you add a fallback, OneXtel sends the same message over RCS, SMS, or both when the
+WhatsApp message fails or is not delivered in time.
+
+| Part | What you do | Where |
+| --- | --- | --- |
+| [A](#part-a-—-create-the-generic-whatsapp-provider) | Create the Generic WhatsApp provider | CleverTap |
+| [B](#part-b-—-import-your-whatsapp-templates) | Import your approved templates | CleverTap |
+| [C](#part-c-—-configure-the-whatsapp-callbacks) | Configure the callbacks | OneXtel |
+| [D](#part-d-—-build-the-whatsapp-campaign) | Build the campaign, with or without fallback | CleverTap |
+| [E](#part-e-—-send-a-test-whatsapp-and-go-live) | Send to a test audience, validate, then go live | Both |
+
+## Part A — Create the Generic WhatsApp provider
+
+<Steps>
+  <Step title="Create the provider">
+    In CleverTap, go to **Settings → Channels → WhatsApp**, add a provider, and choose
+    **Generic WhatsApp**. There is no OneXtel-specific entry in CleverTap's list; the generic
+    provider pointed at the connector is the integration.
+  </Step>
+
+  <Step title="Set the messaging endpoint">
+    | Field | Value |
+    | --- | --- |
+    | Request Type | `POST` |
+    | HTTPS Endpoint | `https://ct.onex-aura.com/whatsapp/send` |
+    | Authentication | No Authentication |
+    | Headers | Key `apikey` → your OneXtel API key |
+    | WABA number | Your WhatsApp business **phone number** with country code |
+
+    <Warning>
+    **Enter the business phone number, not the WABA ID.** OneXtel identifies the WhatsApp
+    account from the number. A WABA ID in this field is refused on every send as an invalid
+    sender.
+    </Warning>
+  </Step>
+
+  <Step title="Save the provider">
+    When you save, CleverTap sends a validation request to the endpoint. The connector answers it
+    directly and sends no message, so saving costs nothing and reaches no one.
+  </Step>
+
+  <Step title="Copy the callback URLs">
+    Reopen the saved provider and copy the URLs under **Callback Config**. You paste them into
+    OneXtel in [Part C](#part-c-—-configure-the-whatsapp-callbacks).
+
+    | URL | Used for |
+    | --- | --- |
+    | Delivery Report Callback URL | Delivery reports, clicks, and fallback outcomes |
+    | Inbound Message Callback URL | Customer replies |
+  </Step>
+</Steps>
+
+## Part B — Import your WhatsApp templates
+
+CleverTap can pull your approved WhatsApp templates from the connector, so campaign builders pick
+from the same list OneXtel will send. In the provider's template import settings, enter:
+
+| Field | Value |
+| --- | --- |
+| Method | `GET` |
+| URL | `https://ct.onex-aura.com/whatsapp/templates` |
+| Header | Key `apikey` → your OneXtel API key |
+| Header | Key `wabaid` → your WABA ID |
+
+Only **approved** templates are returned by default, 50 per page. The connector pages through the
+full list for CleverTap, and you can import again whenever new templates are approved.
+
+If the import fails, CleverTap shows an error rather than an empty list: a missing `wabaid` header
+is refused with HTTP 400, and a failure on the OneXtel side with HTTP 502. An empty, successful
+import means the WABA has no approved templates under that key.
+
+## Part C — Configure the WhatsApp callbacks
+
+Create these callbacks in OneXtel **on the same API key** as the provider. Each needs a custom
+header named `callback`, set to one of the CleverTap URLs you copied in Part A. All use **HTTP
+Method `POST`**.
+
+| Webhook | Channel | Type | Callback URL | `callback` header |
+| --- | --- | --- | --- | --- |
+| WhatsApp DLR | <Icon icon="whatsapp" /> WhatsApp | Delivery Notification | `https://ct.onex-aura.com/whatsapp/dlr` | Delivery Report URL |
+| WhatsApp inbound | <Icon icon="whatsapp" /> WhatsApp | Incoming | `https://ct.onex-aura.com/whatsapp/inbound` | **Inbound Message URL** |
+| WhatsApp URL click | <Icon icon="whatsapp" /> WhatsApp | URL Click | `https://ct.onex-aura.com/whatsapp/click` | Delivery Report URL |
+
+**If you use fallback**, OneXtel reports the fallback message on the RCS or SMS delivery callback,
+not the WhatsApp one. Make sure these also exist on the same API key:
+
+| Webhook | Channel | Type | Callback URL | `callback` header |
+| --- | --- | --- | --- | --- |
+| RCS fallback DLR | <Icon icon="comment-dots" /> RCS | Delivery Notification | `https://ct.onex-aura.com/dlr` | Delivery Report URL |
+| SMS fallback DLR | <Icon icon="comment-sms" /> SMS | Delivery Notification | `https://ct.onex-aura.com/delivery` | Delivery Report URL |
+
+If you already created these for an RCS or SMS provider on the same key (see RCS setup,
+[Part D](/plugins/clevertap/rcs#part-d-—-configure-the-callbacks-before-you-send), and SMS setup,
+[Part B](/plugins/clevertap/sms#part-b-—-configure-the-sms-callbacks)), keep them as they are. One callback per
+channel serves both. The connector recognises a WhatsApp campaign's fallback
+report and records it against the original WhatsApp message in CleverTap.
+
+<Warning>
+**A missing callback fails silently.** A report that arrives without the `callback` header is
+rejected with code `2004` and never reaches CleverTap. A fallback whose RCS or SMS delivery
+callback sits on a different API key never reports its outcome at all. Never save a callback with
+an empty header row either. OneXtel then sends a header with no name, which the connector's web
+server refuses.
+</Warning>
+
+See [Callback configuration](/guides/platform/callback-configuration) for how to add a callback
+and its headers.
+
+## Part D — Build the WhatsApp campaign
+
+<Steps>
+  <Step title="Create the campaign">
+    In CleverTap, create a WhatsApp campaign. Under **From**, select the provider from Part A,
+    and choose your audience under **Who**.
+  </Step>
+
+  <Step title="Choose the message">
+    Under **What**, pick an imported template and fill its variables, media, and button values.
+    CleverTap sends them in template order, and the connector passes them to OneXtel in that same
+    order.
+
+    To send a freeform message instead, choose a non-template message. Freeform messages reach
+    only recipients who messaged your business number in the last 24 hours. Outside that window,
+    WhatsApp fails the message.
+  </Step>
+
+  <Step title="Add fallback, if you want it">
+    Add the fallback keys below as the campaign's custom key-value pairs. Leave them all out for
+    a WhatsApp-only campaign. See [Fallback](#whatsapp-fallback) for what each key does.
+  </Step>
+
+  <Step title="Save the campaign as a draft">
+    Save it, but do not publish until the Part C callbacks are in place. Otherwise reports from
+    the first send never reach CleverTap.
+  </Step>
+</Steps>
+
+## Part E — Send a test WhatsApp and go live
+
+<Steps>
+  <Step title="Publish to a test audience">
+    Send to test devices you control. For a fallback check, include a number that is not on
+    WhatsApp.
+  </Step>
+  <Step title="Confirm the send was accepted">
+    A refused send comes back in the provider's reply with a code and a reason. See
+    [Send responses](/plugins/clevertap/error-codes#errors-whatsapp).
+  </Step>
+  <Step title="Confirm delivery">
+    The message arrives on WhatsApp, and sent, delivered, and read appear in CleverTap's campaign
+    stats.
+  </Step>
+  <Step title="Confirm replies">
+    A reply from a test device appears in CleverTap in that profile's event timeline.
+  </Step>
+  <Step title="Confirm fallback">
+    The send to the non-WhatsApp number fails on WhatsApp, the RCS or SMS message arrives, and
+    the outcome appears on the same message in CleverTap.
+  </Step>
+  <Step title="Go live">
+    Once each check passes, send the campaign to your full audience.
+  </Step>
+</Steps>
+
+## WhatsApp fallback
+
+A fallback has two halves, and you set them in different places:
+
+- **The Fallback ID**, created in the OneXtel portal, holds the **channel order**: RCS first,
+  SMS first, or one channel only. See [Configure fallback](/guides/omnichannel/configure-fallback).
+- **The campaign's key-value pairs** carry the **content** for each fallback channel: which sender
+  and template to use, and the SMS text.
+
+OneXtel sends the fallback when the WhatsApp message fails, or when no delivered or failed status
+arrives within the wait time. A WhatsApp message that is delivered does not fall back. See
+[Fallback overview](/guides/omnichannel/fallback-overview).
+
+The `fallback_id` key is the switch. Without it, every other fallback key is ignored and the
+campaign sends WhatsApp only.
+
+### Fallback keys
+
+| Key | Required | Notes |
+| --- | --- | --- |
+| `fallback_id` | For any fallback | The Fallback ID from the OneXtel portal |
+| `fallback_waittime` | No | Seconds to wait for a WhatsApp status before falling back. Default `30` |
+| `fallback_rcs_sender` | For an RCS leg | Your OneXtel RCS sender profile name, not a phone number |
+| `fallback_rcs_template` | For an RCS leg | The OneXtel RCS template code to send |
+| `fallback_rcs_message_type` | No | `Promotional` or `Transactional`. Default `Promotional` |
+| `fallback_sms_sender` | For an SMS leg | Your DLT sender ID, for example `ONEXTL` |
+| `fallback_sms_body` | For an SMS leg | The SMS text. Must match the DLT template word for word |
+| `fallback_sms_templateId` | With `fallback_sms_entityId` | The DLT template ID |
+| `fallback_sms_entityId` | With `fallback_sms_templateId` | Your DLT entity ID |
+| `fallback_sms_type` | No | The DLT category. Default `SI` |
+
+Set the RCS keys, the SMS keys, or both. With both, the Fallback ID's channel order decides which
+leg OneXtel tries first.
+
+<Warning>
+**Check the Fallback ID character for character.** OneXtel accepts an unknown Fallback ID without
+an error, and the campaign then goes out as WhatsApp only. Nothing in CleverTap shows that the
+fallback is missing, so confirm it with a test send to a number that is not on WhatsApp.
+</Warning>
+
+**Example: WhatsApp with RCS fallback**
+
+| Key | Value |
+| --- | --- |
+| `fallback_id` | `4f2005fa-…` |
+| `fallback_rcs_sender` | `Acme_1` |
+| `fallback_rcs_template` | `order_update_rcs` |
+| `fallback_rcs_message_type` | `Transactional` |
+| `fallback_waittime` | `60` |
+
+**Example: WhatsApp with SMS fallback**
+
+| Key | Value |
+| --- | --- |
+| `fallback_id` | `4f2005fa-…` |
+| `fallback_sms_sender` | `ONEXTL` |
+| `fallback_sms_body` | Your DLT-approved text |
+| `fallback_sms_templateId` | Your DLT template ID |
+| `fallback_sms_entityId` | Your DLT entity ID |
+| `fallback_sms_type` | `SI` |
+
+### Create the RCS fallback template
+
+The RCS leg sends a template from your OneXtel RCS account, filled with the WhatsApp message's
+own values. WhatsApp numbers its variables by position (`{{1}}`, `{{2}}`); RCS templates fill
+named `[placeholders]`. The connector bridges the two with fixed names, so build one RCS template
+per WhatsApp template, using exactly the placeholders below.
+
+<Warning>
+**If the placeholders don't match, the RCS leg fails.** An RCS template that expects a placeholder
+the connector doesn't send is rejected by OneXtel with `4018` "Platform_Invalid Payload or
+Template". The WhatsApp message has already failed by then, so the recipient gets nothing.
+</Warning>
+
+<Steps>
+  <Step title="Choose the RCS template type">
+    Match the WhatsApp template's header:
+
+    | WhatsApp template | RCS template type |
+    | --- | --- |
+    | Text only, or a text header | **Text message.** Put the header text in front of the body. |
+    | Image or video header | **Rich card**, with the media URL set to `[media_url]` |
+    | Document header | Not supported. OneXtel can't send a document from a variable link. |
+    | Carousel | Not supported. The send is refused with `2001`. |
+  </Step>
+
+  <Step title="Copy the text and swap each variable for its placeholder">
+    | <Icon icon="whatsapp" /> WhatsApp | RCS placeholder |
+    | --- | --- |
+    | Body `{{1}}`, `{{2}}`, … | `[var1]`, `[var2]`, … in the same order |
+    | Text header `{{1}}` | `[header_var1]` |
+    | Image or video header | `[media_url]` |
+    | 1st button's dynamic URL | `[button1_url]` |
+    | 2nd button's dynamic URL | `[button2_url]` |
+    | 3rd button's dynamic URL | `[button3_url]` |
+
+    Buttons are counted from **1**, by their position in the WhatsApp template, including
+    buttons that have no variable. If the URL button is the second button, its placeholder is
+    `[button2_url]`.
+
+    Use every placeholder the WhatsApp template produces, and no others. Drop the footer, because RCS
+    has none.
+  </Step>
+
+  <Step title="Recreate the buttons as suggestions">
+    | WhatsApp button | RCS suggestion |
+    | --- | --- |
+    | URL | **Open URL**. Keep the static part of the link and replace the variable with its `[buttonN_url]` placeholder. |
+    | Phone number | **Dial** |
+    | Quick reply | **Reply** |
+
+    Copy, OTP, catalog, flow and voice-call buttons have no RCS equivalent; a WhatsApp template
+    with any of them can't have an RCS fallback.
+  </Step>
+
+  <Step title="Create it on the fallback sender and wait for approval">
+    In the RCS platform, go to **Channels > RCS > Templates**, add the template on the sender
+    profile you'll use as `fallback_rcs_sender`, and submit it. See
+    [RCS templates](/guides/rcs-platform/templates).
+
+    Use the template's **Template Name/Code** as `fallback_rcs_template`. Send the campaign only after the
+    template shows **Approved**: a fallback to a pending or rejected template fails.
+  </Step>
+</Steps>
+
+**Example.** A WhatsApp template with a body, a URL button and a quick reply:
+
+```text WhatsApp template
+Body:     Hi {{1}}, your order {{2}} ships {{3}}.
+Button 1: URL "Track order" → https://acme.com/track/{{1}}
+Button 2: Quick reply "Thanks"
+```
+
+becomes this RCS **text message**:
+
+```text RCS fallback template
+Text:         Hi [var1], your order [var2] ships [var3].
+Suggestion 1: Open URL "Track order" → https://acme.com/track/[button1_url]
+Suggestion 2: Reply "Thanks"
+```
+
+When CleverTap sends `Asha`, `OX-1042`, `today` and `OX-1042` for the button, the RCS message reads
+"Hi Asha, your order OX-1042 ships today." and the button opens `https://acme.com/track/OX-1042`.
+
+**Carrier rules that also apply.** Your template is checked against the
+[RCS template guidelines](/guides/rcs-platform/template-guidelines). The ones that most often trip
+up a converted WhatsApp template:
+
+- Two placeholders can't sit next to each other. `[var1][var2]` is rejected; `[var1] [var2]` is fine.
+- A rich card takes at most 4 suggestions; a text message at most 11.
+- A suggestion label is at most 25 characters.
+
+<Tip>
+Test the fallback before going live: send the campaign to one number that isn't on WhatsApp, then
+check that the RCS message arrives with every placeholder filled. The fallback leg also appears in
+the OneXtel portal's fallback report.
+</Tip>
+
+### The SMS leg carries its own text
+
+The SMS fallback does not reuse the WhatsApp template's text. It sends `fallback_sms_body`
+exactly as you enter it, so every recipient of the campaign gets the same SMS.
+
+Send `fallback_sms_templateId` and `fallback_sms_entityId` together, or leave both out when your
+API key has DLT template auto-match enabled. A send with only one of the two is refused.
+
+### What a fallback campaign cannot contain
+
+A fallback must be renderable on RCS or SMS, so some WhatsApp content is refused when a
+`fallback_id` is present. The send is answered with code `2001` and a reason naming the
+component:
+
+- **Carousel templates with an RCS fallback.** RCS has no equivalent for the cards.
+- **Location headers or location parameters**, and **product headers**.
+- **Catalog, multi-product, flow, order-details, voice-call, and OTP buttons.**
+- **Order-status, product-list, and catalog components.**
+
+Without a fallback, the same content is sent to WhatsApp as it is.
+
+## WhatsApp messages you can send
+
+### Templates
+
+| Component | Supported |
+| --- | --- |
+| Body variables | Yes, in template order |
+| Text header | Yes, with its variable |
+| Image, video, or document header | Yes. The media URL must be a public `http` or `https` link |
+| Dynamic URL button | Yes |
+| Quick reply button | Yes, with its payload |
+| Copy-code button | Yes, with the coupon code |
+| Limited-time offer | Yes, with its expiry time |
+| Carousel | Yes, up to 10 cards |
+| Static URL and phone-number buttons | Fixed by the approved template, so nothing is sent for them |
+
+<Note>
+**Media must be a link WhatsApp can download.** The connector refuses a media value that is not an
+`http` or `https` URL, with code `2001`. Upload references from a template's sample media are not
+URLs and cannot be used at send time.
+</Note>
+
+### Freeform messages
+
+Freeform messages are for an open conversation: a customer who messaged your business number in
+the last 24 hours.
+
+| Type | Content |
+| --- | --- |
+| Text | The message body |
+| Image | Media URL, optional caption |
+| Video | Media URL, optional caption |
+| Document | Media URL, optional caption and file name |
+| Audio | Media URL |
+
+A text message with no body, or a media message with no URL, is refused with code `2001`.
+
+### Message validity
+
+To limit how long OneXtel keeps trying to deliver, add a `ttl` key-value pair to the campaign,
+for example `60s`. The connector passes it to OneXtel unchanged.

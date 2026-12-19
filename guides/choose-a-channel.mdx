@@ -1,0 +1,65 @@
+---
+title: "Choose a channel"
+description: "Compare WhatsApp, RCS, SMS and Truecaller on what they show, what they need before the first send, and what they report back."
+---
+
+OneXtel sends on four messaging channels. They differ less in how you send, which is one API for
+all of them, than in what the customer sees, what has to be approved first, and what you learn
+afterwards. Use this page to pick a primary channel, then add [fallback](/guides/omnichannel/fallback-overview)
+so a message that can't arrive one way arrives another.
+
+## At a glance
+
+| | <Icon icon="whatsapp" /> WhatsApp | <Icon icon="comment-dots" /> RCS | <Icon icon="comment-sms" /> SMS | <Icon icon="address-card" /> Truecaller |
+| --- | --- | --- | --- | --- |
+| Arrives in | The WhatsApp app | The phone's own messaging app, nothing to install | The phone's own messaging app | The Truecaller app |
+| Sender shown as | The display name you set for your WhatsApp number | Your brand name and logo, with a verified badge | A sender ID or a number | Your business name and logo, with a verified badge |
+| Content | Text, images, video, documents, location, buttons | Rich text, images, video, audio, rich cards, carousels, buttons | 160 characters of plain text | Text, rich media and templates |
+| Approval before sending | Meta approves each template, in a category | Each operator approves the sender profile and each template | In India, the entity, sender ID and every template are registered under DLT | Templates are approved when you submit them |
+| Free-form messages | Only within 24 hours of the customer's last message | Yes, with the [non-template API](/api-reference/rcs/send-messages) | In India, content must match a DLT template | Templates or single messages |
+| What you learn | Delivered, read (when the customer has read receipts on), replies and button taps | Delivered, read, and which button was tapped | Delivered, and link clicks when you use the URL shortener | Delivered, read and clicked |
+| Customers can reply | Yes | Yes, with suggested replies and actions | By texting a keyword to your [virtual mobile number](/guides/platform/vmn-configuration) | See the [Truecaller API](/api-reference/truecaller/overview) |
+
+<Note>
+**Truecaller messaging is in beta.** OneXtel is rolling it out to a few selected customers first.
+To ask about access, contact your OneXtel account manager.
+</Note>
+
+## Which one fits
+
+<AccordionGroup>
+  <Accordion title="You need the message to reach almost everyone" icon="comment-sms">
+    SMS reaches any phone with a mobile number. In India, finish [DLT registration](/guides/sms/dlt)
+    first, or messages are accepted and then dropped by the operator. Use SMS as the last
+    fallback behind a richer channel.
+  </Accordion>
+  <Accordion title="You want a conversation the customer can reply to" icon="whatsapp">
+    WhatsApp keeps the whole exchange in one thread, and replies come back to you. Start with an
+    approved template; once the customer writes back, you have 24 hours of free-form replies. See
+    [About WhatsApp](/guides/channels/about-whatsapp).
+  </Accordion>
+  <Accordion title="You want rich content without an app install" icon="comment-dots">
+    RCS shows your brand, rich cards and buttons in the phone's own messaging app, and tells you
+    what the customer tapped. Not every handset or network can receive RCS, so pair it with SMS
+    fallback. See [About RCS](/guides/channels/about-rcs).
+  </Accordion>
+  <Accordion title="You want to reach Truecaller users with a verified profile" icon="address-card">
+    Truecaller shows your verified business profile above every message and reports delivered,
+    read and clicked. Access is in beta. See the [Truecaller API](/api-reference/truecaller/overview).
+  </Accordion>
+</AccordionGroup>
+
+## Combine channels
+
+You don't have to choose one. A single request to the
+[Omnichannel API](/api-reference/omnichannel/overview) sends on a primary channel and falls back
+to the next if the message isn't delivered within the wait time you set.
+
+<CardGroup cols={2}>
+  <Card title="How fallback works" icon="shuffle" href="/guides/omnichannel/fallback-overview">
+    Set up fallback chains in the portal.
+  </Card>
+  <Card title="Send your first message" icon="rocket" href="/api-reference/quickstart">
+    Send a WhatsApp message through the API and check that it was delivered.
+  </Card>
+</CardGroup>

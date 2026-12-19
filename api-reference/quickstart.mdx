@@ -1,0 +1,120 @@
+---
+title: "Send your first message"
+description: "Send a WhatsApp template message through the OneXtel API and check that it was delivered."
+---
+
+This page takes you from an API key to a delivered WhatsApp message, using the send endpoint that
+also carries RCS and SMS. Each step links to the full reference when you need more than the basics.
+
+## Before you start
+
+You need three things from the OneXtel portal. Without them the send in step 3 is rejected.
+
+- **An API key with the WhatsApp account type.** A key carries one channel, and its account type
+  can't be changed later. See [API keys](/guides/platform/api-keys).
+- **A WhatsApp sender number** that is live on your account. See
+  [Onboarding WhatsApp](/guides/whatsapp/activation).
+- **An approved WhatsApp template.** Outside the 24-hour window after a customer's last message,
+  WhatsApp only delivers templates that Meta has approved. See
+  [Create WhatsApp templates](/guides/whatsapp/templates).
+
+## Send and check a message
+
+<Steps>
+  <Step title="Copy your API key">
+    In the portal, open **API** and copy the key you generated for WhatsApp. Every request sends it
+    in the `apikey` header. Other APIs use a different header; see
+    [Authentication](/api-reference/authentication).
+  </Step>
+  <Step title="Send a template message">
+    Replace `YOUR_API_KEY`, the recipient, the sender and the template name with your own, then run
+    the request:
+
+    ```bash cURL
+    curl --location 'https://api.onexaura.com/oapi/send_sms' \
+    --header 'Content-Type: application/json' \
+    --header 'apikey: YOUR_API_KEY' \
+    --data '{
+      "wa": [
+        {
+          "messaging_product": "whatsapp",
+          "recipient": ["919999999999"],
+          "sender": "919888888888",
+          "type": "template",
+          "template": {
+            "name": "onextel_warcs",
+            "language": { "code": "en_US" }
+          }
+        }
+      ],
+      "prefix": "+91"
+    }'
+    ```
+
+    The `wa` key tells the endpoint to send on WhatsApp. The same endpoint sends RCS with an `rcs`
+    key and SMS with an `sms` key. To check a request body before you send it, paste it into the
+    [payload validator](/api-reference/payload-validator).
+  </Step>
+  <Step title="Keep the message ID">
+    A successful send returns one entry per recipient:
+
+    ```json Response
+    [
+      {
+        "messageId": "35NIvS1Ry8m1RWUylXbgESEOqRi",
+        "code": 200,
+        "status": "success",
+        "recipient": "919999999999",
+        "sender": "919888888888",
+        "custref1": "custref1",
+        "custref2": "custref2",
+        "custref3": "",
+        "custref4": "",
+        "custref5": ""
+      }
+    ]
+    ```
+
+    `"status": "success"` means OneXtel accepted the message, not that it reached the phone. Store
+    the `messageId`: it is how you look the message up in the next step.
+  </Step>
+  <Step title="Check delivery">
+    Look the message up by its ID:
+
+    ```bash cURL
+    curl --request POST \
+      --url https://api.onexaura.com/status \
+      --header 'apikey: YOUR_API_KEY' \
+      --header 'Content-Type: application/json' \
+      --data '{
+      "channel": "whatsapp",
+      "messageId": [
+        "35NIvS1Ry8m1RWUylXbgESEOqRi"
+      ],
+      "pageNo": 0,
+      "limit": 100
+    }'
+    ```
+
+    In the response, `failedErrorCode` `000` means the message was delivered. Any other code is the
+    reason it failed; look it up in the [error code lookup](/api-reference/error-lookup).
+    See [Message status](/api-reference/omnichannel/message-status) for every field.
+  </Step>
+</Steps>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Add fallback" icon="shuffle" href="/api-reference/omnichannel/fallback">
+    Send on WhatsApp and fall back to RCS or SMS when the message isn't delivered in time.
+  </Card>
+  <Card title="Receive delivery reports" icon="bell" href="/guides/platform/callback-configuration">
+    Register a callback URL so delivery reports reach your systems without polling.
+  </Card>
+  <Card title="Send rich messages" icon="whatsapp" href="/api-reference/whatsapp/send-session-messages">
+    Text, media, buttons and lists inside an open WhatsApp conversation.
+  </Card>
+  <Card title="Choose a channel" icon="route" href="/guides/choose-a-channel">
+    Compare WhatsApp, RCS, SMS and Truecaller before you build.
+  </Card>
+</CardGroup>

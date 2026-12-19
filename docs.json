@@ -4,25 +4,25 @@
   "name": "OneXtel",
   "colors": {
     "primary": "#252E6A",
-    "light": "#252E6A",
+    "light": "#A9B4F0",
     "dark": "#252E6A"
   },
   "fonts": {
     "heading": {
-      "family": "Open Sans",
-      "weight": 600
+      "family": "Montserrat",
+      "weight": 700
     },
     "body": {
       "family": "Open Sans"
     }
   },
   "favicon": {
-    "light": "/images/Xsymbol.png",
-    "dark": "/images/Xsymbol.png"
+    "light": "/images/brand/Xsymbol.png",
+    "dark": "/images/brand/Xsymbol.png"
   },
   "logo": {
-    "light": "/images/logo.png",
-    "dark": "/images/logo.png"
+    "light": "/images/brand/onextel-logo.svg",
+    "dark": "/images/brand/onextel-logo-white.svg"
   },
   "banner": {
     "content": "**Beta documentation, for internal review.** Do not share this site with customers.",
@@ -47,6 +47,7 @@
             "group": "Get started",
             "pages": [
               "guides/about-onextel",
+              "guides/choose-a-channel",
               "guides/release-notes"
             ]
           },
@@ -80,6 +81,7 @@
           },
           {
             "group": "WhatsApp",
+            "icon": "whatsapp",
             "pages": [
               "guides/channels/about-whatsapp",
               {
@@ -139,6 +141,7 @@
           },
           {
             "group": "RCS",
+            "icon": "comment-dots",
             "pages": [
               "guides/channels/about-rcs",
               {
@@ -193,6 +196,7 @@
           },
           {
             "group": "SMS",
+            "icon": "comment-sms",
             "pages": [
               "guides/sms/overview",
               "guides/sms/dlt",
@@ -205,6 +209,7 @@
           },
           {
             "group": "SMS (International)",
+            "icon": "comment-sms",
             "pages": [
               "guides/sms-international/overview",
               "guides/sms-international/send-sms",
@@ -230,6 +235,14 @@
         "tab": "API Reference",
         "groups": [
           {
+            "group": "Get started",
+            "pages": [
+              "api-reference/quickstart",
+              "api-reference/authentication",
+              "api-reference/error-lookup"
+            ]
+          },
+          {
             "group": "Tools",
             "pages": [
               "api-reference/payload-validator",
@@ -238,6 +251,7 @@
           },
           {
             "group": "WhatsApp",
+            "icon": "whatsapp",
             "pages": [
               "api-reference/whatsapp/overview",
               "api-reference/whatsapp/templates-create",
@@ -262,6 +276,7 @@
           },
           {
             "group": "RCS",
+            "icon": "comment-dots",
             "pages": [
               "api-reference/rcs/overview",
               "api-reference/rcs/templates",
@@ -275,6 +290,7 @@
           },
           {
             "group": "SMS (India)",
+            "icon": "comment-sms",
             "pages": [
               "api-reference/sms/overview",
               "api-reference/sms/send-sms-omni",
@@ -287,6 +303,7 @@
           },
           {
             "group": "SMS (International)",
+            "icon": "comment-sms",
             "pages": [
               "api-reference/sms-international/overview",
               "api-reference/sms-international/send-sms",
@@ -393,8 +410,35 @@
             "group": "Connectors",
             "pages": [
               "plugins/moengage",
+              {
+                "group": "MoEngage setup",
+                "pages": [
+                  "plugins/moengage/whatsapp",
+                  "plugins/moengage/rcs",
+                  "plugins/moengage/sms",
+                  "plugins/moengage/error-codes"
+                ]
+              },
               "plugins/clevertap",
+              {
+                "group": "CleverTap setup",
+                "pages": [
+                  "plugins/clevertap/rcs",
+                  "plugins/clevertap/sms",
+                  "plugins/clevertap/whatsapp",
+                  "plugins/clevertap/error-codes"
+                ]
+              },
               "plugins/webengage",
+              {
+                "group": "WebEngage setup",
+                "pages": [
+                  "plugins/webengage/whatsapp",
+                  "plugins/webengage/rcs",
+                  "plugins/webengage/sms",
+                  "plugins/webengage/error-codes"
+                ]
+              },
               "plugins/salesforce",
               "plugins/salesforce-marketing-cloud",
               "plugins/leadsquared",
@@ -404,63 +448,63 @@
               "plugins/fyno"
             ]
           },
+          "plugins/zoho-crm-wa-and-rcs"
+        ]
+      },
+      {
+        "tab": "Connector APIs",
+        "pages": [
+          "plugins/connector-apis",
           {
-            "group": "Connector APIs",
-            "pages": [
-              "plugins/connector-apis",
-              {
-                "group": "CleverTap",
-                "openapi": {
-                  "source": "openapi/connectors/clevertap.json",
-                  "directory": "plugins/api/clevertap"
-                }
-              },
-              {
-                "group": "WebEngage",
-                "openapi": {
-                  "source": "openapi/connectors/webengage.json",
-                  "directory": "plugins/api/webengage"
-                }
-              },
-              {
-                "group": "MoEngage",
-                "openapi": {
-                  "source": "openapi/connectors/moengage.json",
-                  "directory": "plugins/api/moengage"
-                }
-              },
-              {
-                "group": "LeadSquared",
-                "openapi": {
-                  "source": "openapi/connectors/leadsquared.json",
-                  "directory": "plugins/api/leadsquared"
-                }
-              },
-              {
-                "group": "Shopify",
-                "openapi": {
-                  "source": "openapi/connectors/shopify.json",
-                  "directory": "plugins/api/shopify"
-                }
-              },
-              {
-                "group": "Salesforce Marketing Cloud",
-                "openapi": {
-                  "source": "openapi/connectors/salesforce.json",
-                  "directory": "plugins/api/salesforce"
-                }
-              },
-              {
-                "group": "Bloomreach",
-                "openapi": {
-                  "source": "openapi/connectors/bloomreach.json",
-                  "directory": "plugins/api/bloomreach"
-                },
-                "tag": "In development"
-              }
-            ]
+            "group": "CleverTap",
+            "openapi": {
+              "source": "openapi/connectors/clevertap.json",
+              "directory": "plugins/api/clevertap"
+            }
           },
-          "zoho-crm-wa-and-rcs"
+          {
+            "group": "WebEngage",
+            "openapi": {
+              "source": "openapi/connectors/webengage.json",
+              "directory": "plugins/api/webengage"
+            }
+          },
+          {
+            "group": "MoEngage",
+            "openapi": {
+              "source": "openapi/connectors/moengage.json",
+              "directory": "plugins/api/moengage"
+            }
+          },
+          {
+            "group": "LeadSquared",
+            "openapi": {
+              "source": "openapi/connectors/leadsquared.json",
+              "directory": "plugins/api/leadsquared"
+            }
+          },
+          {
+            "group": "Shopify",
+            "openapi": {
+              "source": "openapi/connectors/shopify.json",
+              "directory": "plugins/api/shopify"
+            }
+          },
+          {
+            "group": "Salesforce Marketing Cloud",
+            "openapi": {
+              "source": "openapi/connectors/salesforce.json",
+              "directory": "plugins/api/salesforce"
+            }
+          },
+          {
+            "group": "Bloomreach",
+            "openapi": {
+              "source": "openapi/connectors/bloomreach.json",
+              "directory": "plugins/api/bloomreach"
+            },
+            "tag": "In development"
+          }
         ]
       },
       {
@@ -524,7 +568,7 @@
   "redirects": [
     {
       "source": "/plugins/clevertap-whatsapp",
-      "destination": "/plugins/clevertap#setup-whatsapp",
+      "destination": "/plugins/clevertap/whatsapp",
       "permanent": true
     },
     {
@@ -606,18 +650,21 @@
       "source": "/guides/rcs-campaigns/schedule-and-launch",
       "destination": "/guides/campaigns/schedule-and-launch",
       "permanent": true
+    },
+    {
+      "source": "/zoho-crm-wa-and-rcs",
+      "destination": "/plugins/zoho-crm-wa-and-rcs"
     }
   ],
   "background": {
     "color": {
       "light": "#F5F6F8",
-      "dark": "#F5F6F8"
-    },
-    "decoration": "grid"
+      "dark": "#0B0F24"
+    }
   },
   "appearance": {
     "default": "light",
-    "strict": true
+    "strict": false
   },
   "icons": {
     "library": "fontawesome"

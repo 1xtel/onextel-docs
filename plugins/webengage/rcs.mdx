@@ -1,0 +1,69 @@
+---
+title: "WebEngage RCS setup"
+description: "Set up RCS for WebEngage campaigns through OneXtel, step by step, from configuration to a test send."
+---
+
+Part of the [WebEngage connector](/plugins/webengage) guide. Before you start, complete the [prerequisites](/plugins/webengage#before-you-start).
+
+<Steps>
+  <Step title="Get your OneXtel API key">
+    As for [WhatsApp](/plugins/webengage/whatsapp): **API → Show API Key** in the OneXtel portal.
+  </Step>
+  <Step title="Open the RCS integration">
+    In WebEngage, go to **Data Platform → Integrations**, scroll down, and click
+    **RCS Setup (Configure)**.
+  </Step>
+  <Step title="Configure a Private RSP">
+    Scroll down and click **Private RSP**, then fill in the configuration popup:
+
+    | Field | Value |
+    | --- | --- |
+    | Configuration Name | Any name you choose |
+    | RCS Business number | Your sender profile name |
+    | URL | `https://wen.onexaura.com/webengage/rcs/send` |
+
+    Add these custom headers:
+
+    | Header key | Value |
+    | --- | --- |
+    | `apikey` | Your OneXtel API key |
+    | `campaigntype` | `Promotional` or `Transactional` |
+    | `region` | `IN`, or `GLOBAL` for accounts sending outside India. Optional. India is the default |
+
+    Save the configuration.
+
+    <Note>
+    Because `campaigntype` is set on the configuration rather than per message, you need a
+    separate Private RSP configuration for each RCS message type you intend to send.
+    </Note>
+  </Step>
+  <Step title="Register the delivery callback in OneXtel">
+    In the OneXtel portal, go to **Configuration → Add New Callback** and add a callback against
+    the same API key:
+
+    | Field | Value |
+    | --- | --- |
+    | Channel | `RCS` |
+    | Type | `Delivery Notification` |
+    | HTTP Method | `POST` |
+    | Callback URL | `https://wen.onexaura.com/webengage/rcs/dlr/<dc>`, where `<dc>` is `in`, `ksa` or `us` |
+
+    See [RCS delivery notification](/api-reference/rcs/callback-delivery-notification) for what
+    OneXtel sends.
+  </Step>
+  <Step title="Create a matching template">
+    On the RCS integration page, scroll to the template section and create a template that
+    replicates one already approved in your OneXtel instance. Save it.
+  </Step>
+  <Step title="Create the campaign">
+    Go to the **Channels** tab, select **RCS**, and create a new campaign. In the **Message**
+    tab, select the template and fill in its variables. Under **Custom Key–Value Pairs**, add
+    `campaignName` with a campaign identifier, so the campaign can be filtered in OneXtel
+    reporting. Optionally add `customRef3`, `customRef4` and `customRef5` to carry your own
+    identifiers through to OneXtel.
+  </Step>
+  <Step title="Test before going live">
+    Before you trigger the live campaign, run a test send. Check that the message renders
+    correctly and that its delivery status appears in WebEngage.
+  </Step>
+</Steps>

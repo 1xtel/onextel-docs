@@ -24,7 +24,9 @@ the message is routed by the shape of `contentMessage`.
 
 ## cURL
 
-```bash
+<CodeGroup>
+
+```bash cURL
 curl --location 'https://api.onexaura.com/oapi/send_sms' \
 --header 'apikey: <api_key>' \
 --header 'Content-Type: application/json' \
@@ -50,6 +52,173 @@ curl --location 'https://api.onexaura.com/oapi/send_sms' \
     "prefix": "+91"
 }'
 ```
+
+```javascript Node.js
+const url = "https://api.onexaura.com/oapi/send_sms";
+const options = {
+  method: "POST",
+  headers: {
+    "apikey": "<api_key>",
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({
+    "rcs": [
+      {
+        "sender": "<sender_bot_id>",
+        "recipient": "<recipient_phone_number>",
+        "messageType": "Transactional",
+        "contentMessage": {
+          "templateMessage": {
+            "templateCode": "SP_testing_demo",
+            "customParams": "{\"custom_param1\":\"Namaste\",\"custom_param2\":\"Name\"}"
+          }
+        },
+        "custref1": "",
+        "custref2": "",
+        "custref3": "",
+        "custref4": "",
+        "custref5": ""
+      }
+    ],
+    "prefix": "+91"
+  })
+};
+
+fetch(url, options)
+  .then((res) => res.text())
+  .then((text) => console.log(text))
+  .catch((err) => console.error(err));
+```
+
+```python Python
+import requests
+
+url = "https://api.onexaura.com/oapi/send_sms"
+headers = {
+    "apikey": "<api_key>",
+    "Content-Type": "application/json"
+}
+payload = {
+    "rcs": [
+        {
+            "sender": "<sender_bot_id>",
+            "recipient": "<recipient_phone_number>",
+            "messageType": "Transactional",
+            "contentMessage": {
+                "templateMessage": {
+                    "templateCode": "SP_testing_demo",
+                    "customParams": "{\"custom_param1\":\"Namaste\",\"custom_param2\":\"Name\"}"
+                }
+            },
+            "custref1": "",
+            "custref2": "",
+            "custref3": "",
+            "custref4": "",
+            "custref5": ""
+        }
+    ],
+    "prefix": "+91"
+}
+
+response = requests.post(url, headers=headers, json=payload)
+print(response.text)
+```
+
+```php PHP
+<?php
+
+$payload = <<<'JSON'
+{
+    "rcs": [
+        {
+            "sender": "<sender_bot_id>",
+            "recipient": "<recipient_phone_number>",
+            "messageType": "Transactional",
+            "contentMessage": {
+                "templateMessage": {
+                    "templateCode": "SP_testing_demo",
+                    "customParams": "{\"custom_param1\":\"Namaste\",\"custom_param2\":\"Name\"}"
+                }
+            },
+            "custref1": "",
+            "custref2": "",
+            "custref3": "",
+            "custref4": "",
+            "custref5": ""
+        }
+    ],
+    "prefix": "+91"
+}
+JSON;
+
+$curl = curl_init();
+
+curl_setopt_array($curl, [
+    CURLOPT_URL => 'https://api.onexaura.com/oapi/send_sms',
+    CURLOPT_CUSTOMREQUEST => 'POST',
+    CURLOPT_FOLLOWLOCATION => true,
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_POSTFIELDS => $payload,
+    CURLOPT_HTTPHEADER => [
+        'apikey: <api_key>',
+        'Content-Type: application/json',
+    ],
+]);
+
+$response = curl_exec($curl);
+curl_close($curl);
+
+echo $response;
+```
+
+```java Java
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+
+public class Main {
+    public static void main(String[] args) throws Exception {
+        String body = "{\n"
+            + "  \"rcs\": [\n"
+            + "    {\n"
+            + "      \"sender\": \"<sender_bot_id>\",\n"
+            + "      \"recipient\": \"<recipient_phone_number>\",\n"
+            + "      \"messageType\": \"Transactional\",\n"
+            + "      \"contentMessage\": {\n"
+            + "        \"templateMessage\": {\n"
+            + "          \"templateCode\": \"SP_testing_demo\",\n"
+            + "          \"customParams\": \"{\\\"custom_param1\\\":\\\"Namaste\\\",\\\"custom_param2\\\":\\\"Name\\\"}\"\n"
+            + "        }\n"
+            + "      },\n"
+            + "      \"custref1\": \"\",\n"
+            + "      \"custref2\": \"\",\n"
+            + "      \"custref3\": \"\",\n"
+            + "      \"custref4\": \"\",\n"
+            + "      \"custref5\": \"\"\n"
+            + "    }\n"
+            + "  ],\n"
+            + "  \"prefix\": \"+91\"\n"
+            + "}";
+
+        HttpClient client = HttpClient.newBuilder()
+            .followRedirects(HttpClient.Redirect.NORMAL)
+            .build();
+
+        HttpRequest request = HttpRequest.newBuilder()
+            .uri(URI.create("https://api.onexaura.com/oapi/send_sms"))
+            .header("apikey", "<api_key>")
+            .header("Content-Type", "application/json")
+            .method("POST", HttpRequest.BodyPublishers.ofString(body))
+            .build();
+
+        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+        System.out.println(response.body());
+    }
+}
+```
+
+</CodeGroup>
 
 ## Request body
 

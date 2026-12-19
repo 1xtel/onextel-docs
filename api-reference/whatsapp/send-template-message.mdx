@@ -157,7 +157,9 @@ For one recipient, `recipient` can be a single number or an array with one numbe
 
 ## cURL
 
-```bash
+<CodeGroup>
+
+```bash cURL
 curl --location 'https://api.onexaura.com/oapi/send_sms' \
 --header 'Content-Type: application/json' \
 --header 'apikey: YOUR_API_KEY' \
@@ -177,6 +179,165 @@ curl --location 'https://api.onexaura.com/oapi/send_sms' \
   "prefix": "+91"
 }'
 ```
+
+```javascript Node.js
+const url = "https://api.onexaura.com/oapi/send_sms";
+const options = {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    "apikey": "YOUR_API_KEY"
+  },
+  body: JSON.stringify({
+    "wa": [
+      {
+        "messaging_product": "whatsapp",
+        "recipient": [
+          "919999999999"
+        ],
+        "sender": "919888888888",
+        "type": "template",
+        "template": {
+          "name": "onextel_warcs",
+          "language": {
+            "code": "en_US"
+          }
+        }
+      }
+    ],
+    "prefix": "+91"
+  })
+};
+
+fetch(url, options)
+  .then((res) => res.text())
+  .then((text) => console.log(text))
+  .catch((err) => console.error(err));
+```
+
+```python Python
+import requests
+
+url = "https://api.onexaura.com/oapi/send_sms"
+headers = {
+    "Content-Type": "application/json",
+    "apikey": "YOUR_API_KEY"
+}
+payload = {
+    "wa": [
+        {
+            "messaging_product": "whatsapp",
+            "recipient": [
+                "919999999999"
+            ],
+            "sender": "919888888888",
+            "type": "template",
+            "template": {
+                "name": "onextel_warcs",
+                "language": {
+                    "code": "en_US"
+                }
+            }
+        }
+    ],
+    "prefix": "+91"
+}
+
+response = requests.post(url, headers=headers, json=payload)
+print(response.text)
+```
+
+```php PHP
+<?php
+
+$payload = <<<'JSON'
+{
+    "wa": [
+        {
+            "messaging_product": "whatsapp",
+            "recipient": [
+                "919999999999"
+            ],
+            "sender": "919888888888",
+            "type": "template",
+            "template": {
+                "name": "onextel_warcs",
+                "language": {
+                    "code": "en_US"
+                }
+            }
+        }
+    ],
+    "prefix": "+91"
+}
+JSON;
+
+$curl = curl_init();
+
+curl_setopt_array($curl, [
+    CURLOPT_URL => 'https://api.onexaura.com/oapi/send_sms',
+    CURLOPT_CUSTOMREQUEST => 'POST',
+    CURLOPT_FOLLOWLOCATION => true,
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_POSTFIELDS => $payload,
+    CURLOPT_HTTPHEADER => [
+        'Content-Type: application/json',
+        'apikey: YOUR_API_KEY',
+    ],
+]);
+
+$response = curl_exec($curl);
+curl_close($curl);
+
+echo $response;
+```
+
+```java Java
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+
+public class Main {
+    public static void main(String[] args) throws Exception {
+        String body = "{\n"
+            + "  \"wa\": [\n"
+            + "    {\n"
+            + "      \"messaging_product\": \"whatsapp\",\n"
+            + "      \"recipient\": [\n"
+            + "        \"919999999999\"\n"
+            + "      ],\n"
+            + "      \"sender\": \"919888888888\",\n"
+            + "      \"type\": \"template\",\n"
+            + "      \"template\": {\n"
+            + "        \"name\": \"onextel_warcs\",\n"
+            + "        \"language\": {\n"
+            + "          \"code\": \"en_US\"\n"
+            + "        }\n"
+            + "      }\n"
+            + "    }\n"
+            + "  ],\n"
+            + "  \"prefix\": \"+91\"\n"
+            + "}";
+
+        HttpClient client = HttpClient.newBuilder()
+            .followRedirects(HttpClient.Redirect.NORMAL)
+            .build();
+
+        HttpRequest request = HttpRequest.newBuilder()
+            .uri(URI.create("https://api.onexaura.com/oapi/send_sms"))
+            .header("Content-Type", "application/json")
+            .header("apikey", "YOUR_API_KEY")
+            .method("POST", HttpRequest.BodyPublishers.ofString(body))
+            .build();
+
+        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+        System.out.println(response.body());
+    }
+}
+```
+
+</CodeGroup>
 
 ## Response
 

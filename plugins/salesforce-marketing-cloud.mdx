@@ -3,6 +3,19 @@ title: "Salesforce Marketing Cloud"
 description: "Send SMS and WhatsApp from Journey Builder through OneXtel, with delivery reports written to data extensions and channel fallback via decision splits."
 ---
 
+{/* Logos are defined on the page, not imported from a .jsx snippet: scripts/pdf prints an imported
+    snippet as an "Interactive tool" box, and leaves a page-defined component out of the PDF. */}
+
+export const PartnerMark = () => (
+  <div className="ox-partner-mark">
+    <img src="/images/brand/onextel-logo.svg" alt="OneXtel" noZoom />
+    <span aria-hidden="true">+</span>
+    <img src="/images/logos/salesforce.png" alt="Salesforce" noZoom />
+  </div>
+);
+
+<PartnerMark />
+
 The Salesforce Marketing Cloud plugin adds SMS and WhatsApp as Journey Builder activities.
 You build journeys as you do today. OneXtel handles delivery and writes message reports to
 data extensions in your own Marketing Cloud instance.
@@ -31,16 +44,16 @@ journey.
 
 ### Supported message types
 
-| Type | SMS | WhatsApp |
+| Type | <Icon icon="comment-sms" /> SMS | <Icon icon="whatsapp" /> WhatsApp |
 | --- | :---: | :---: |
-| Text | ✅ | ✅ |
-| Free-form | — | ✅ |
-| Media header (image, video, document) | — | ✅ |
-| Quick Reply buttons | — | ✅ |
-| Copy Code buttons | — | ✅ |
-| Carousel | — | ✅ |
-| Limited Time Offer (LTO) | — | ✅ |
-| Inbound | — | ✅ |
+| Text | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> |
+| Free-form | — | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> |
+| Media header (image, video, document) | — | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> |
+| Quick Reply buttons | — | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> |
+| Copy Code buttons | — | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> |
+| Carousel | — | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> |
+| Limited Time Offer (LTO) | — | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> |
+| Inbound | — | <Icon icon="check" color="#17663F" size={16} /><span className="sr-only">Supported</span> |
 
 ## Setup
 

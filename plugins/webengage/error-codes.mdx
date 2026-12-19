@@ -1,0 +1,169 @@
+---
+title: "WebEngage error codes"
+description: "How each OneXtel error code reaches WebEngage, for every channel the connector sends."
+---
+
+Part of the [WebEngage connector](/plugins/webengage) guide.
+
+Every report the connector forwards carries a WebEngage `statusCode`. Failures also carry a
+`message` (WhatsApp and RCS call it `reason`) that ends with OneXtel's original code, for
+example `[onextel=131026]`, so the raw value is never lost.
+
+<Tabs>
+<Tab title="WhatsApp" icon="whatsapp" id="errors-whatsapp">
+
+**Delivery reports**
+
+`sent`, `delivered` and `read` are forwarded as `whatsapp_sent`, `whatsapp_delivered` and
+`whatsapp_read` with code `0`. A failure is forwarded as `whatsapp_failed` with the code below.
+
+| WebEngage code | WebEngage meaning | OneXtel / Meta codes |
+| --- | --- | --- |
+| `2000` | Insufficient credit balance | `4010`, `131042`, `134011` |
+| `2003` | Invalid mobile number | `131021` |
+| `2004` | Invalid business number | `33`, `4021`, `131037`, `131045` |
+| `2005` | Authorization failure | `3`, `10`, `368`, `4022`, `131005`, `131031`, and any other `200`–`299` |
+| `2007` | Message body exceeds maximum length | `132005` |
+| `2009` | Message not delivered by operator | `130472`, `130497`, `131026` |
+| `2011` | Authentication failure | `0`, `190` |
+| `2015` | Throttled | `2`, `4`, `80007`, `130429`, `131016`, `131048`, `131056`, `131057`, `132069`, `134101`, `900115`, `900117`, `900121` |
+| `2019` | Invalid message format | `100`, `4019`, `131008`, `131009`, `131051`, `132007`, `135000` |
+| `2021` | Template missing | `4001`, `132001`, `134102` |
+| `2022` | Template parameter format mismatch | `4018`, `132000`, `132012`, `132018` |
+| `2023` | Template did not match | `131055`, `131063`, `132015`, `132016`, `132068`, `134100`, `900118`, `900119` |
+| `2024` | User not opted in, or opted out of marketing | `4013`, `131047`, `131050` |
+| `2026` | Meta frequency cap | `131049` |
+| `9988` | Other outcome | `1`, `4017`, `131000`, `131052`, `131053`, `900120`, `900122`, `900256`, and any code not listed |
+
+For what each Meta code means, see [WhatsApp error codes](/api-reference/whatsapp/error-codes).
+
+**Send replies**
+
+The send route answers WebEngage straight away, with a code and the matching HTTP status:
+
+| Situation | WebEngage code | HTTP |
+| --- | --- | --- |
+| Accepted by OneXtel | `0` (`whatsapp_accepted`) | 200 |
+| No API key | `2005` | 403 |
+| OneXtel rejected the API key | `2011` | 401 |
+| Payload `version` is not `1.0` | `2010` | 400 |
+| Missing template data, recipient, business number or template name | `2002`, `2003`, `2004` or `2019` | 400 |
+| OneXtel rejected the sender, for example a WABA ID in place of the business number | `2004` | 400 |
+| Recipient India cannot dial (not ten digits in the 6–9 series), or OneXtel rejected it | `2003` | 400 |
+| Template or template-parameter problem | `2021` or `2022` | 400 |
+| Rate limited | `2015` | 429 |
+| OneXtel answered `AUTHENTICATION FAILURE!` inside an HTTP 200 | `2011` | 401 |
+| Any other rejection | `9988` | 200 |
+
+</Tab>
+<Tab title="RCS" icon="comment-dots" id="errors-rcs">
+
+**Delivery reports**
+
+`delivered` and `read` are forwarded as `rcs_delivered` and `rcs_read` with code `0`. A failure
+is forwarded as `rcs_failed` with the code below. The operator's "sent" event is not forwarded:
+WebEngage's RCS reports cover delivered, read and failed only.
+
+| WebEngage code | WebEngage meaning | OneXtel / operator codes |
+| --- | --- | --- |
+| `1000` | Insufficient credit balance | Vi `402-A`; `4010` |
+| `1001` | Number is RCS disabled | Vi `404-A`; Jio `5` |
+| `1002` | Entity was not found | Vi `400-E`, `403-A`; Jio `4`, `25`, `30` |
+| `1003` | Template code with bot doesn't exist | Vi `400-D`; `4006` |
+| `2005` | Authorization failure | Vi `401-A`, `401-B`, `401-C`; Jio `3`; `4020` |
+| `2007` | Expired | `4009`, `4011`, `4012` |
+| `2011` | Others | Vi `403-C` |
+| `2012` | DND time | Vi `403-D`, `503-A` |
+| `2014` | Rate limit exceeded | Vi `400-C`, `429-A`; Jio `6`, `9`, `28`; `900120` |
+| `2015` | Rate limited — retry later | Vi `429-B`, `429-M01`; `900115`, `900121` |
+| `2017` | Invalid message format | Vi `400-F`, `400-G`; Jio `2`, `15`, `16`, `17`; `4002`–`4005`, `4018`, `4019` |
+| `2021` | Mobile number invalid | Vi `400-H` |
+| `2023` | Template missing | Vi `400-B`; `4001`, `900118`, `900119` |
+| `2024` | Template parameter format mismatch | Vi `400-A`; `4007` |
+| `2025` | User not opted in or inactive | Vi `401-D`, `403-B`; Jio `24`; `4013`, `900122` |
+| `9988` | Other outcome | Vi `400-M01`, `409-M01`, `500-A`, `502-A`, `502-M01`, `504-A`; Jio `7`, `11`–`14`, `20`, `21`, `23`; `4017`, `900117`, `900256` |
+
+A code not in the table is classified by the operator's wording, because Jio and Vi reuse the
+same numbers for different conditions: RCS disabled or invalid number → `1001`; DND, opt-out or
+blacklist → `2025`; expired or timed out → `2007`; rate limited → `2014`; template → `2023`;
+unauthorised → `2005`; anything else → `9988`. For what each operator code means, see
+[RCS error codes](/api-reference/rcs/error-codes).
+
+**Send replies**
+
+| Situation | WebEngage code | HTTP |
+| --- | --- | --- |
+| Accepted by OneXtel | `0` (`rcs_accepted`) | 200 |
+| No API key, or OneXtel rejected it | `2005` | 401 |
+| Payload `version` is not `1.0` | `2010` | 400 |
+| Missing sender | `2022` | 413 |
+| Missing recipient, one India cannot dial, or OneXtel rejected it | `2021` | 200 |
+| Missing template data | `2020` | 403 |
+| Number is not RCS-capable | `1001` | 200 |
+| Template or template-parameter problem | `2023` or `2024` | 200 |
+| Insufficient credit | `1000` | 200 |
+| Opted out, blacklisted or DND | `2025` | 200 |
+| OneXtel answered `AUTHENTICATION FAILURE!` inside an HTTP 200 | `2005` | 401 |
+| Any other rejection | `9988` | 400 |
+
+</Tab>
+<Tab title="SMS" icon="comment-sms" id="errors-sms">
+
+**Send replies**
+
+The connector checks each send before forwarding it to OneXtel, and answers WebEngage with a code
+and the matching HTTP status:
+
+| Situation | WebEngage code | HTTP |
+| --- | --- | --- |
+| Accepted by OneXtel | `0` (`sms_accepted`) | 200 |
+| No API key, or OneXtel rejected it | `2011` | 401 |
+| Payload `version` is not supported | `2010` | 400 |
+| Empty message body | `2002` | 400 |
+| Missing sender ID | `2004` | 400 |
+| Recipient India cannot dial, or OneXtel rejected the number | `2003` | 400 |
+| Missing `metadata.messageId`, without which the delivery receipt could not be matched | `9988` | 200 |
+| OneXtel unreachable, throttled, or answering 5xx | `2015` | 429 |
+| Any other rejection | `9988` | 200 |
+
+**Delivery reports**
+
+A delivered report is forwarded as `sms_sent` with code `0`; every failure is forwarded as
+`sms_failed` with the code below. India and international codes are both handled. See
+[India SMS error codes](/api-reference/sms/error-codes) and
+[International SMS error codes](/api-reference/sms-international/error-codes).
+
+| WebEngage code | WebEngage meaning | India codes | International codes |
+| --- | --- | --- | --- |
+| `2000` | Insufficient credit balance | `982`, `987`, `900111`, `900116` | `900111`, `900116`, `900210` |
+| `2003` | Invalid mobile number | `108`, `115`, `142`, `143`, `972`, `900101` | `001`, `009`, `033`, `900101` |
+| `2004` | Invalid sender ID | `107`, `131`, `141`, `971`, `975`, `977`, `989`, `900100`, `900104`, `900106`, `900119` | `900100`, `900104`, `900106`, `900119` |
+| `2005` | Authorization failure | `990`–`993`, `900120`–`900123` | `900120`–`900123` |
+| `2006` | Recipient on national DND list | `218`, `978`, `900107` | `900107` |
+| `2007` | Message body exceeds maximum length | `988`, `900118` | `900118` |
+| `2008` | Message expired before delivery | `114`, `136`, `985`, `995`, `900114`, `900125` | `900114`, `900125` |
+| `2009` | Not delivered by the mobile operator | `101`–`104`, `113`, `116`–`119`, `121`, `123`–`130`, `132`–`135`, `137`–`140` | `002`–`044` other than `009` and `033` |
+| `2015` | Throttled by operator or route | `120`, `970`, `986`, `900088`, `900115` | `900088`, `900115` |
+| `2022` | Blocked by DLT scrubbing | `214`, `216`, `220`, `223` | — |
+| `2024` | Sender header blocked by DLT | `203`, `204`, `209`, `213`, `222`, `900126`, `900128` | `900126`, `900128` |
+| `2025` | Entity blocked by DLT | `201`, `205`–`207`, `225`, `227`, `980`, `900109` | `900109` |
+| `2026` | Template blocked by DLT | `208`, `210`, `215`, `226`, `979`, `981`, `900108`, `900110` | `900108`, `900110` |
+| `2027` | Template variable exceeds configured length | `211`, `900127` | `900127` |
+| `3000` | Recipient blacklisted | `109`, `224`, `973`, `974`, `976`, `900102`, `900103`, `900105`, `900129` | `900102`, `900103`, `900105`, `900129` |
+| `9988` | Outcome not covered by a specific code | `110`, `112`, `527`, `983`, `984`, `994`, `900112`, `900113`, `900124`, `900130` | `900112`, `900113`, `900124`, `900130` |
+
+<Note>
+**Not every report is a failure.**
+
+- `111` (delivery awaited) is not forwarded; the final report follows it.
+- `112`, `994` and `900124` mean no final receipt arrived in time. They are sent as `9988` with
+  *outcome unknown* in the message, because the SMS may still have been delivered.
+</Note>
+
+A code not in the table is classified by its description (DND, blacklist, DLT, balance,
+expiry, throttling or invalid number) and, failing that, by the report's delivery status:
+`UNDELIV` and `DELETED` become `2009`, `EXPIRED` becomes `2008`, and anything else `9988`. `ACCEPTD` and
+`ENROUTE` get code `0`.
+
+</Tab>
+</Tabs>

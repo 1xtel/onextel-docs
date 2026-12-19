@@ -1,0 +1,356 @@
+/* OneXtel brand kit stylesheet (Brand Guidelines v11).
+ * Lives in theme/ with brand.css and banner.css. Mintlify loads every .css file in the repo.
+ * It does not require editing brand.css, banner.css or feedback.css: part A overrides the values
+ * those files set, and every rule that targets the same element as one of theirs carries an
+ * extra `html` so it wins whichever file loads last. */
+
+/* A. Overrides of brand.css, banner.css and feedback.css. */
+/* Brand red from the guide's colour page (#D72327), deeper red for hover; Montserrat for headings
+   (the guide's digital typeface), Gotham kept as the next choice. */
+html:root {
+  --ox-red-600: #d72327;
+  --ox-red-700: #b51d21;
+  --ox-card-hover-border: #252e6a;
+  --ox-gold-100: #f7e7ce;
+  --ox-font-heading: "Montserrat", "Gotham", var(--font-family-headings-custom, "Open Sans"), system-ui, sans-serif;
+}
+/* Links: underline in the link colour (navy), not pale blue. */
+html #content a:not(.card):not([class*="ox-"]),
+html #content a:not(.card):not([class*="ox-"]):hover { text-decoration-color: currentColor; text-underline-offset: auto; }
+/* Card hover: navy border instead of gold, which is not in the palette. */
+html #content a.card:hover { border-color: var(--ox-card-hover-border); }
+/* Copy page menu: no white box behind it on the navy header. */
+html [data-layout-item="page-header"] #page-context-menu { background: transparent; overflow: hidden; }
+/* Beta banner: Deep Navy, so red stays for calls to action. */
+html #banner { background-color: #181e4a !important; color: #ffffff !important; }
+html #banner * { color: #ffffff !important; }
+/* Feedback widget: brand red, and a full border on quotes instead of a left stripe. */
+html .oxf { --oxf-red: #d72327; }
+html .oxf-quote, html .oxf-jump { border: 1px solid var(--oxf-navy); }
+html .oxf-pick-target { outline-color: #d72327; }
+
+/* B. Additions. */
+/* Brand Guidelines v11: red CTA and brand curve */
+/* 3. Primary CTA — the guide: red for calls-to-action, navy "avoid for
+ *    primary CTAs". The navbar "OneXtel" button is the site's one CTA. */
+#topbar-cta-button [class*="bg-primary"] {
+  background-color: var(--ox-red-600) !important;
+  border-color: var(--ox-red-600) !important;
+  color: #ffffff !important;
+}
+#topbar-cta-button a:hover [class*="bg-primary"] {
+  background-color: var(--ox-red-700) !important;
+}
+
+/* 4. Page header: Deep Navy panel with the standalone X mark (guide p. 14: white X on Deep Navy).
+ *    The mark is never cropped, tinted or faded; it sits whole in the bottom-right corner,
+ *    and the Copy page menu sits in the top-right corner on wider screens. */
+html [data-layout-item="page-header"]{ position: relative; }
+html [data-layout-item="page-header"]::after{
+  content: "";
+  position: absolute;
+  right: 28px;
+  bottom: 24px;
+  width: 56px;
+  height: 57px;
+  background: url("/images/brand/onextel-x-white.svg") no-repeat center / contain;
+  will-change: transform; /* constant layer: the intro cannot re-rasterise the header when it ends */
+  pointer-events: none;
+}
+html [data-layout-item="page-header"] .prose{ max-width: min(64ch, calc(100% - 80px)); }
+@media (min-width: 641px) {
+  html [data-layout-item="page-header"] div:has(> #page-context-menu){ position: static; }
+  html [data-layout-item="page-header"] #page-context-menu{ position: absolute; top: 20px; right: 20px; z-index: 1; }
+}
+@media (max-width: 640px) {
+  html [data-layout-item="page-header"]::after{ width: 32px; height: 33px; right: 18px; bottom: 18px; }
+}
+@media print { html [data-layout-item="page-header"]::after{ display: none; } }
+
+/* 5. Wider reading column: a slimmer "On this page" rail gives the content ~80px more at laptop widths. */
+@media (min-width: 1280px) {
+  #content-side-layout:has(#table-of-contents) { max-width: 15rem; }
+  #table-of-contents-layout { width: 15rem; padding-left: 1.5rem; }
+  #table-of-contents { width: 13.5rem; }
+}
+
+/* 6. Palette fixes for Mintlify defaults. */
+/* "Try it" and "Send" are calls to action: brand red, not Mintlify green. */
+.tryit-button, [data-testid="try-it-button"] { background-color: var(--ox-red-600) !important; color: #ffffff !important; }
+.tryit-button:hover { background-color: var(--ox-red-700) !important; opacity: 1 !important; }
+/* "required" pill: brand red-700 for AA contrast at 12px (was #dc2626, ~4.2:1). */
+[data-component-part="field-required-pill"] { color: var(--ox-red-700) !important; background-color: #fbe9ea !important; }
+/* Footer "Powered by Mintlify" line: 2.44:1 -> 5.1:1. */
+footer a[href*="mintlify"], footer a[href*="mintlify"] * { color: var(--ox-text-subtle) !important; }
+
+/* Home page hero (snippets/home.jsx), after the guide's social templates (pp. 79-90):
+ * bold left-aligned headline, red primary CTA, and the deck's channel artwork on the right.
+ * The artwork carries its own swoosh, so the red curve is not repeated here. */
+.ox-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: center;
+  gap: 24px;
+  background: #ffffff;
+  border: 1px solid var(--ox-border-panel);
+  border-radius: 16px;
+  padding: 48px 0 0 48px;
+  margin-bottom: 40px;
+  min-height: 440px;
+}
+.ox-hero-copy { padding-bottom: 48px; }
+.ox-hero-title {
+  margin: 0;
+  font: 700 clamp(32px, 4vw, 48px)/1.1 var(--ox-font-heading);
+  letter-spacing: -0.02em;
+  color: var(--ox-navy-900);
+}
+.ox-hero-title em { font-style: normal; color: var(--ox-red-600); }
+.ox-hero-lead {
+  margin: 20px 0 0;
+  max-width: 46ch;
+  font-size: 18px;
+  line-height: 28px;
+  color: var(--ox-text-muted);
+}
+.ox-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.ox-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font: 700 15px/1 var(--ox-font-heading);
+  text-decoration: none;
+  border: 2px solid var(--ox-red-600);
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+.ox-btn--primary { background: var(--ox-red-600); color: #ffffff !important; }
+.ox-btn--primary:hover { background: var(--ox-red-700); border-color: var(--ox-red-700); }
+.ox-btn--secondary { background: #ffffff; color: var(--ox-navy-900) !important; border-color: var(--ox-navy-900); }
+.ox-btn--secondary:hover { background: var(--ox-navy-900); color: #ffffff !important; }
+.ox-btn:focus-visible { outline: 3px solid var(--ox-navy-900); outline-offset: 3px; }
+.ox-hero-art { align-self: end; justify-self: end; margin: 0; line-height: 0; }
+.ox-hero-art img { display: block; width: 100%; max-width: 400px; height: auto; margin: 0 !important; border-radius: 0 0 16px 0; }
+@media (max-width: 1023px) {
+  .ox-hero { margin-top: 72px; }
+}
+@media (max-width: 760px) {
+  .ox-hero { grid-template-columns: 1fr; padding: 32px 24px 0; min-height: 0; }
+  .ox-hero-copy { padding-bottom: 0; }
+  .ox-hero-art img { max-width: 300px; }
+}
+
+/* Home page hierarchy: section headings clearly above card titles (16px/600). */
+.ox-home h2:not([data-component-part]) {
+  font-family: var(--ox-font-heading);
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  color: var(--ox-heading);
+  letter-spacing: -0.015em;
+  margin: 48px 0 16px;
+}
+.ox-home-lead {
+  font-size: 18px;
+  line-height: 28px;
+  color: var(--ox-text);
+  max-width: 62ch;
+  margin: 0 0 8px;
+}
+.ox-home p:not(.ox-home-lead):not(.card p):not(.callout p) { margin-top: 16px; color: var(--ox-text-muted); }
+
+/* Field names in the first column of reference tables never break mid-word (e.g. sendPinPerTemplateLimit). */
+#content table td:first-child > code,
+#content table td:first-child > a > code { white-space: nowrap; }
+
+/* Skip link (skip-link.js): hidden until focused. */
+#ox-skip-link {
+  position: fixed; top: 8px; left: 8px; z-index: 1000;
+  padding: 10px 16px; border-radius: var(--ox-radius-lg);
+  background: var(--ox-navy-900); color: #ffffff; font-weight: 600; text-decoration: none;
+  transform: translateY(-200%);
+}
+#ox-skip-link:focus { transform: none; outline: 2px solid var(--ox-red-600); outline-offset: 2px; }
+#content-area:focus { outline: none; }
+
+/* Tab buttons: at least 44px wide so RCS and SMS are easy to tap. */
+#content [data-component-part="tab-button"] { min-width: 44px; justify-content: center; padding-inline: 12px; }
+
+/* 7. Brand colour in navigation and cards (guide: red for emphasis and CTAs, navy for structure). */
+/* Active sidebar page: Sky Mist panel, Deep Navy text. */
+#sidebar a[aria-current="page"], #navigation-items a.bg-primary\/10 { background-color: var(--ox-sky-100) !important; color: var(--ox-navy-900) !important; font-weight: 600; }
+/* Active top tab: brand red underline, 3px. */
+.nav-tabs-item[data-active="true"] > div.absolute { background-color: var(--ox-red-600) !important; height: 3px !important; }
+.nav-tabs-item[data-active="true"] { color: var(--ox-navy-900) !important; font-weight: 600; }
+/* Card icons in brand red. */
+html #content .card [data-component-part="card-icon"] svg{ color: var(--ox-red-600) !important; background-color: var(--ox-red-600) !important; }
+/* Sidebar group headings in the heading face. */
+#sidebar h5, #navigation-items .sidebar-group-header h5 { font-family: var(--ox-font-heading); color: var(--ox-navy-900); }
+
+/* 8. Partner logos (snippets/logos.jsx): logos from the corporate deck, never recoloured. */
+.ox-partners { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; margin: 16px 0 28px; }
+.ox-partner {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  min-height: 96px; padding: 16px 20px;
+  background: #ffffff; border: 1px solid var(--ox-border-panel); border-radius: var(--ox-radius-lg);
+  text-decoration: none !important; border-bottom-width: 1px !important;
+  box-shadow: 0 4px 12px rgba(24, 30, 74, 0);
+  transition: border-color 200ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.ox-partner:hover { border-color: var(--ox-navy-900); box-shadow: var(--ox-shadow-hover); }
+.ox-partner:focus-visible { outline: 3px solid var(--ox-navy-900); outline-offset: 2px; }
+.ox-partner-logo { display: block; max-width: 128px; max-height: 40px; width: auto; height: auto; margin: 0 !important; object-fit: contain; }
+.ox-partner-name { font: 700 16px/1.2 var(--ox-font-heading); color: var(--ox-navy-900); text-align: center; }
+.ox-partner-caption { font-size: 12px; line-height: 16px; color: var(--ox-text-muted); text-align: center; }
+.ox-partner-mark { display: flex; align-items: center; gap: 14px; margin: 0 0 24px; }
+.ox-partner-mark img { display: block; height: 28px; width: auto; max-width: 160px; margin: 0 !important; object-fit: contain; }
+.ox-partner-mark span { font: 400 20px/1 var(--ox-font-heading); color: var(--ox-text-subtle); }
+#content .ox-na { color: var(--ox-text-subtle); }
+
+/* 9. Motion (Read mode: feedback and one earned moment, never page-load choreography). */
+/* Starts and ends at the resting X, so it cannot flash however late the script runs. */
+@keyframes ox-x-settle { 0%, 100% { transform: none; } 30% { transform: rotate(-14deg) scale(.9); } }
+
+/* The one authored moment: the X mark turns and settles in the first header of a visit (rule injected by ox-motion.js; none under reduced motion). */
+
+/* Feedback: children move, the hovered element stays still. */
+.ox-btn-arrow { display: inline-block; width: 16px; height: 16px; margin-left: 8px; transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1); }
+.ox-btn:hover .ox-btn-arrow { transform: translateX(4px); }
+.ox-partner-logo, .ox-partner-name { transform: translateY(0); will-change: transform; transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1); }
+.ox-partner:hover .ox-partner-logo, .ox-partner:hover .ox-partner-name { transform: translateY(-2px); }
+#content a.card [data-component-part="card-icon"] { transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1); }
+#content a.card:hover [data-component-part="card-icon"] { transform: translateX(3px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ox-btn:hover .ox-btn-arrow, .ox-partner:hover .ox-partner-logo, .ox-partner:hover .ox-partner-name,
+  #content a.card:hover [data-component-part="card-icon"] { transform: none; }
+}
+
+/* 10. Phones: nothing may widen the page.
+   - Screen-reader labels next to table ticks are absolutely positioned; anchoring them to their cell keeps
+     them inside the table's own scroll box instead of stretching the page (plugins overview, 794px at 390).
+   - Descriptions on connector API pages contain long unbroken names (env vars, URL paths); let those
+     paragraphs break inside a word only when nothing else fits. Tables are untouched and still scroll. */
+#content-area td, #content-area th { position: relative; }
+#content-area .mdx-content > span, #content-area .mdx-content > p { overflow-wrap: anywhere; }
+
+/* 11. Error code lookup (snippets/error-lookup.jsx). */
+.ox-el { margin: 24px 0 32px; }
+.ox-el-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.ox-el-field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; color: var(--ox-navy-900); }
+.ox-el-field--grow { flex: 1 1 280px; }
+.ox-el-field input, .ox-el-field select {
+  height: 44px; padding: 0 14px; border: 1px solid #c9cfdc; border-radius: 10px;
+  font: 400 16px/1 var(--font-family-body, "Open Sans"), system-ui, sans-serif; color: #1b2033; background: #ffffff;
+}
+.ox-el-field input:focus-visible, .ox-el-field select:focus-visible { outline: 3px solid var(--ox-navy-900); outline-offset: 1px; border-color: var(--ox-navy-900); }
+.ox-el-count { margin: 12px 0; font-size: 14px; color: #4a5068; }
+.ox-el-results { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.ox-el-card { border: 1px solid #dfe3ec; border-radius: 12px; padding: 16px 18px; background: #ffffff; }
+.ox-el-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; margin-bottom: 8px; }
+.ox-el-code { font-size: 16px; font-weight: 700; color: var(--ox-navy-900); background: #eef1f8; padding: 2px 8px; border-radius: 6px; }
+.ox-el-channel { font-size: 13px; font-weight: 700; color: var(--ox-red-700); }
+.ox-el-section { font-size: 13px; color: #4a5068; }
+.ox-el-fields { margin: 0; display: grid; gap: 4px; }
+.ox-el-fields > div { display: grid; grid-template-columns: minmax(110px, 160px) 1fr; gap: 12px; font-size: 14px; line-height: 22px; }
+.ox-el-fields dt { color: #4a5068; }
+.ox-el-fields dd { margin: 0; color: #1b2033; overflow-wrap: anywhere; }
+.ox-el-link { display: inline-block; margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--ox-navy-900); }
+@media (max-width: 520px) { .ox-el-fields > div { grid-template-columns: 1fr; gap: 0; } }
+
+/* 12. Live-API notice in the playground (ox-playground-warning.js). */
+.ox-live-notice {
+  margin: 12px 16px; padding: 10px 14px; border-radius: 10px;
+  background: #fbe9ea; border: 1px solid #f0c4c6; color: #5c1013;
+  font-size: 14px; line-height: 21px;
+}
+.ox-live-notice strong { color: #5c1013; }
+
+/* 13. Dark mode. The brand guidelines define no dark palette, so this one is derived from Deep Navy:
+ *     surfaces are darker navies, text is near-white, and red and navy accents are lifted for contrast.
+ *     Partner logo tiles stay white, because the partners' logos are drawn for light backgrounds. */
+html.dark {
+  /* Navy used as text and borders turns light on dark surfaces; navy fills are set explicitly below. */
+  --ox-navy-900: #a9b4f0;
+  --ox-navy-950: #f1f3f8;
+  --ox-red-600: #f0565b;
+  --ox-red-700: #f37a7e;
+  --ox-sky-25: #141933;
+  --ox-sky-50: #181e3d;
+  --ox-sky-100: #232b52;
+  --ox-sky-200: #2e3866;
+  --ox-text: #d6dae8;
+  --ox-text-strong: #f1f3f8;
+  --ox-text-muted: #aab1c8;
+  --ox-text-subtle: #9ea6bf;
+  --ox-heading: #f1f3f8;
+  --ox-border: #2a3152;
+  --ox-border-panel: #2a3152;
+  --ox-border-strong: #3a4370;
+  --ox-panel: #121730;
+  --ox-card-hover-border: #8f9ce0;
+  --ox-success-bg: #10291e;
+  --ox-success-text: #7fd3a4;
+  --ox-success-border: #24563d;
+  --ox-warning-bg: #2d2210;
+  --ox-warning-text: #f0c46e;
+  --ox-warning-border: #5c4519;
+  --ox-critical-bg: #2e1214;
+  --ox-critical-text: #f7a3a6;
+  --ox-critical-border: #5e2226;
+  --ox-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+/* Navy text that sits on page surfaces becomes a light periwinkle. Navy fills (header band, buttons) stay navy. */
+html.dark #content a:not(.card):not([class*="ox-"]) { color: #a9b4f0; }
+html.dark .ox-hero { background: var(--ox-panel); }
+html.dark .ox-hero-title, html.dark .ox-home h2:not([data-component-part]) { color: var(--ox-heading); }
+html.dark .ox-btn--secondary { background: transparent; color: #f1f3f8 !important; border-color: #a9b4f0; }
+html.dark .ox-btn--secondary:hover { background: #a9b4f0; color: #121730 !important; }
+html.dark .ox-btn--primary { background: #d72327; border-color: #d72327; }
+html.dark .ox-btn--primary:hover { background: #b51d21; border-color: #b51d21; }
+html.dark .tryit-button, html.dark [data-testid="try-it-button"] { background-color: #d72327 !important; }
+html.dark #topbar-cta-button [class*="bg-primary"] { background-color: #d72327 !important; border-color: #d72327 !important; }
+html.dark [data-component-part="field-required-pill"] { color: #f7a3a6 !important; background-color: #2e1214 !important; }
+html.dark #sidebar a[aria-current="page"], html.dark #navigation-items a.bg-primary\/10 { background-color: #232b52 !important; color: #f1f3f8 !important; }
+html.dark .ox-partner { background: #ffffff; border-color: #ffffff; }
+html.dark .ox-partner-name { color: #252e6a; }
+html.dark .ox-partner-caption { color: #555c7c; }
+html.dark .ox-el-field { color: #f1f3f8; }
+html.dark .ox-el-field input, html.dark .ox-el-field select { background: #121730; color: #f1f3f8; border-color: #3a4370; }
+html.dark .ox-el-field input:focus-visible, html.dark .ox-el-field select:focus-visible { outline-color: #a9b4f0; border-color: #a9b4f0; }
+html.dark .ox-el-count, html.dark .ox-el-section, html.dark .ox-el-fields dt { color: #aab1c8; }
+html.dark .ox-el-card { background: #121730; border-color: #2a3152; }
+html.dark .ox-el-code { background: #232b52; color: #f1f3f8; }
+html.dark .ox-el-channel { color: #f37a7e; }
+html.dark .ox-el-fields dd { color: #e4e7f0; }
+html.dark .ox-el-link { color: #a9b4f0; }
+html.dark .ox-live-notice { background: #2e1214; border-color: #5e2226; color: #f7d4d5; }
+html.dark .ox-live-notice strong { color: #ffffff; }
+
+/* The header band stays a navy, a step lighter than the page so it still reads as a band. */
+html.dark [data-layout-item="page-header"] { background: #1c2457; }
+html.dark [data-layout-item="page-header"] .eyebrow,
+html.dark [data-layout-item="page-header"] .prose,
+html.dark [data-layout-item="page-header"] .prose * { color: #c9d0f0; }
+html.dark .nav-tabs-item[data-active="true"] { color: #f1f3f8 !important; }
+html.dark #ox-skip-link { background: #1c2457; color: #ffffff; }
+
+/* 14. Mintlify's small grey labels sit just under 4.5:1. Scoped to the parts that measured short:
+ *     unselected code tabs, code-block headers, parameter "default" pills and grey spans in descriptions. */
+html:not(.dark) [role="tab"][aria-selected="false"].text-gray-500,
+html:not(.dark) .relative.antialiased.text-gray-500,
+html:not(.dark) [data-component-part="code-group-tab-bar"] .text-gray-500,
+html:not(.dark) .prose span.text-gray-500 { color: #5e5e62; }
+html:not(.dark) [data-component-part="field-info-pill"] .text-stone-400 { color: #6b6560; }
+html.dark [data-component-part="field-info-pill"] .text-stone-400,
+html.dark .prose span.text-gray-500 { color: #a8a29e; }
+/* Ticks and crosses in tables carry their colour inline; on the dark page they are lifted to stay above 3:1. */
+html.dark #content svg.icon[style*="#17663F"], html.dark #content svg.icon[style*="rgb(23, 102, 63)"] { background-color: #5fd08f !important; }
+html.dark #content svg.icon[style*="#B51D21"], html.dark #content svg.icon[style*="rgb(181, 29, 33)"] { background-color: #f37a7e !important; }
+/* Partner logos are drawn for light backgrounds, so in dark mode the OneXtel + partner pair sits on a white chip, like the partner tiles. */
+html.dark .ox-partner-mark { width: max-content; max-width: 100%; padding: 10px 16px; background: #ffffff; border-radius: var(--ox-radius-lg); }
+html.dark .ox-partner-mark span { color: #555c7c; }

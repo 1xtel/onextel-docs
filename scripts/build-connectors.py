@@ -9,7 +9,8 @@ makes back to the platform, each with an `x-error-code-mapping` list.
 This script rebuilds, from those files only:
   - collections/onextel-connectors.postman.json   one Postman collection, a folder per connector
   - collections/connectors/<id>.postman.json      the same, one file per connector
-  - the "Connector APIs" group in the Plugins tab of docs.json
+  - the "Connector APIs" tab of docs.json (its own tab, after Plugins, so the 150-odd endpoint
+    pages stay out of the plugin setup guides' sidebar)
   - the generated table and error-code sections on plugins/connector-apis.mdx
 
 To add a connector (Bloomreach, say): drop its spec in openapi/connectors/, add a line to
@@ -31,6 +32,7 @@ COLL_DIR = ROOT / "collections"
 PAGE = ROOT / "plugins" / "connector-apis.mdx"
 DOCS = ROOT / "docs.json"
 NAV_GROUP = "Connector APIs"
+NAV_TAB = "Connector APIs"
 STATUS_WORDS = ("status", "delivery", "dlr", "failure")
 NOT_STATUS = ("reply", "inbound", "click", "suggestion")
 NS = uuid.UUID("6f1c1b7e-0b8e-4c3a-9a51-1c0f7e0a0c11")
@@ -318,14 +320,16 @@ def main():
         all_folders, all_vars, "all")
 
     docs = json.loads(DOCS.read_text())
-    tab = next(t for t in docs["navigation"]["tabs"] if t["tab"] == "Plugins")
+    tabs = docs["navigation"]["tabs"]
+    plugins = next(t for t in tabs if t["tab"] == "Plugins")
+    # The group used to live inside the Plugins tab; take it out if it is still there.
+    plugins["pages"] = [g for g in plugins["pages"] if not (isinstance(g, dict) and g.get("group") == NAV_GROUP)]
     group = nav_group(registry)
-    idx = next((i for i, g in enumerate(tab["pages"]) if isinstance(g, dict) and g.get("group") == NAV_GROUP), None)
-    if idx is None:
-        idx = next(i for i, g in enumerate(tab["pages"]) if isinstance(g, dict) and g.get("group") == "Connectors") + 1
-        tab["pages"].insert(idx, group)
-    else:
-        tab["pages"][idx] = group
+    tab = next((t for t in tabs if t["tab"] == NAV_TAB), None)
+    if tab is None:
+        tab = {"tab": NAV_TAB}
+        tabs.insert(tabs.index(plugins) + 1, tab)
+    tab["pages"] = group["pages"]
 
     table, errors = page_sections(registry, specs)
     page = replace_between(replace_between(PAGE.read_text(), "table", table), "errors", errors)

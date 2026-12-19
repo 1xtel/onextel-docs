@@ -145,6 +145,8 @@ Sends a plain text message, optionally with link preview.
 }
 ```
 
+<CodeGroup>
+
 ```bash cURL
 curl --location 'https://api.onexaura.com/oapi/send_sms' \
 --header 'apikey: YOUR_API_KEY' \
@@ -165,6 +167,149 @@ curl --location 'https://api.onexaura.com/oapi/send_sms' \
     ]
 }'
 ```
+
+```javascript Node.js
+const url = "https://api.onexaura.com/oapi/send_sms";
+const options = {
+  method: "POST",
+  headers: {
+    "apikey": "YOUR_API_KEY",
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({
+    "wa": [
+      {
+        "messaging_product": "whatsapp",
+        "recipient_type": "individual",
+        "recipient": "919999999999",
+        "sender": "919888888888",
+        "type": "text",
+        "text": {
+          "body": "xx",
+          "preview_url": true
+        }
+      }
+    ]
+  })
+};
+
+fetch(url, options)
+  .then((res) => res.text())
+  .then((text) => console.log(text))
+  .catch((err) => console.error(err));
+```
+
+```python Python
+import requests
+
+url = "https://api.onexaura.com/oapi/send_sms"
+headers = {
+    "apikey": "YOUR_API_KEY",
+    "Content-Type": "application/json"
+}
+payload = {
+    "wa": [
+        {
+            "messaging_product": "whatsapp",
+            "recipient_type": "individual",
+            "recipient": "919999999999",
+            "sender": "919888888888",
+            "type": "text",
+            "text": {
+                "body": "xx",
+                "preview_url": True
+            }
+        }
+    ]
+}
+
+response = requests.post(url, headers=headers, json=payload)
+print(response.text)
+```
+
+```php PHP
+<?php
+
+$payload = <<<'JSON'
+{
+    "wa": [
+        {
+            "messaging_product": "whatsapp",
+            "recipient_type": "individual",
+            "recipient": "919999999999",
+            "sender": "919888888888",
+            "type": "text",
+            "text": {
+                "body": "xx",
+                "preview_url": true
+            }
+        }
+    ]
+}
+JSON;
+
+$curl = curl_init();
+
+curl_setopt_array($curl, [
+    CURLOPT_URL => 'https://api.onexaura.com/oapi/send_sms',
+    CURLOPT_CUSTOMREQUEST => 'POST',
+    CURLOPT_FOLLOWLOCATION => true,
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_POSTFIELDS => $payload,
+    CURLOPT_HTTPHEADER => [
+        'apikey: YOUR_API_KEY',
+        'Content-Type: application/json',
+    ],
+]);
+
+$response = curl_exec($curl);
+curl_close($curl);
+
+echo $response;
+```
+
+```java Java
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+
+public class Main {
+    public static void main(String[] args) throws Exception {
+        String body = "{\n"
+            + "  \"wa\": [\n"
+            + "    {\n"
+            + "      \"messaging_product\": \"whatsapp\",\n"
+            + "      \"recipient_type\": \"individual\",\n"
+            + "      \"recipient\": \"919999999999\",\n"
+            + "      \"sender\": \"919888888888\",\n"
+            + "      \"type\": \"text\",\n"
+            + "      \"text\": {\n"
+            + "        \"body\": \"xx\",\n"
+            + "        \"preview_url\": true\n"
+            + "      }\n"
+            + "    }\n"
+            + "  ]\n"
+            + "}";
+
+        HttpClient client = HttpClient.newBuilder()
+            .followRedirects(HttpClient.Redirect.NORMAL)
+            .build();
+
+        HttpRequest request = HttpRequest.newBuilder()
+            .uri(URI.create("https://api.onexaura.com/oapi/send_sms"))
+            .header("apikey", "YOUR_API_KEY")
+            .header("Content-Type", "application/json")
+            .method("POST", HttpRequest.BodyPublishers.ofString(body))
+            .build();
+
+        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+        System.out.println(response.body());
+    }
+}
+```
+
+</CodeGroup>
 
 </Tab>
 

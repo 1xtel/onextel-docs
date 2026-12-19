@@ -79,6 +79,215 @@ curl --location 'https://api.onexaura.com/send_sms' \
 }'
 ```
 
+```javascript Node.js
+const url = "https://api.onexaura.com/send_sms";
+const options = {
+  method: "POST",
+  headers: {
+    "apikey": "YOUR_API_KEY",
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({
+    "sms": [
+      {
+        "sender": "ONEXTL",
+        "recipient": "919999999999",
+        "templateId": "YOUR_DLT_TEMPLATE_ID",
+        "entityId": "YOUR_DLT_ENTITY_ID",
+        "type": "SI",
+        "custRef1": "order-4821",
+        "custRef2": "",
+        "custRef3": "",
+        "custRef4": "",
+        "custRef5": "",
+        "messageBody": "Hi {#var#}, your secure code is {#var#}. Click here {#var#}",
+        "unicode": 0
+      }
+    ],
+    "validation": false,
+    "campaignName": "SpringPromo2026",
+    "prefix": "+91",
+    "urlShortener": {
+      "flag": 1,
+      "urlDetails": [
+        {
+          "longUrl": "https://example.com/offers/spring",
+          "senderId": "ONEXTL",
+          "domain": "links.example.com",
+          "track_user": 1
+        }
+      ]
+    }
+  })
+};
+
+fetch(url, options)
+  .then((res) => res.text())
+  .then((text) => console.log(text))
+  .catch((err) => console.error(err));
+```
+
+```python Python
+import requests
+
+url = "https://api.onexaura.com/send_sms"
+headers = {
+    "apikey": "YOUR_API_KEY",
+    "Content-Type": "application/json"
+}
+payload = {
+    "sms": [
+        {
+            "sender": "ONEXTL",
+            "recipient": "919999999999",
+            "templateId": "YOUR_DLT_TEMPLATE_ID",
+            "entityId": "YOUR_DLT_ENTITY_ID",
+            "type": "SI",
+            "custRef1": "order-4821",
+            "custRef2": "",
+            "custRef3": "",
+            "custRef4": "",
+            "custRef5": "",
+            "messageBody": "Hi {#var#}, your secure code is {#var#}. Click here {#var#}",
+            "unicode": 0
+        }
+    ],
+    "validation": False,
+    "campaignName": "SpringPromo2026",
+    "prefix": "+91",
+    "urlShortener": {
+        "flag": 1,
+        "urlDetails": [
+            {
+                "longUrl": "https://example.com/offers/spring",
+                "senderId": "ONEXTL",
+                "domain": "links.example.com",
+                "track_user": 1
+            }
+        ]
+    }
+}
+
+response = requests.post(url, headers=headers, json=payload)
+print(response.text)
+```
+
+```php PHP
+<?php
+
+$payload = <<<'JSON'
+{
+    "sms": [
+        {
+            "sender": "ONEXTL",
+            "recipient": "919999999999",
+            "templateId": "YOUR_DLT_TEMPLATE_ID",
+            "entityId": "YOUR_DLT_ENTITY_ID",
+            "type": "SI",
+            "custRef1": "order-4821",
+            "custRef2": "",
+            "custRef3": "",
+            "custRef4": "",
+            "custRef5": "",
+            "messageBody": "Hi {#var#}, your secure code is {#var#}. Click here {#var#}",
+            "unicode": 0
+        }
+    ],
+    "validation": false,
+    "campaignName": "SpringPromo2026",
+    "prefix": "+91",
+    "urlShortener": {
+        "flag": 1,
+        "urlDetails": [
+            {
+                "longUrl": "https://example.com/offers/spring",
+                "senderId": "ONEXTL",
+                "domain": "links.example.com",
+                "track_user": 1
+            }
+        ]
+    }
+}
+JSON;
+
+$curl = curl_init();
+
+curl_setopt_array($curl, [
+    CURLOPT_URL => 'https://api.onexaura.com/send_sms',
+    CURLOPT_CUSTOMREQUEST => 'POST',
+    CURLOPT_FOLLOWLOCATION => true,
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_POSTFIELDS => $payload,
+    CURLOPT_HTTPHEADER => [
+        'apikey: YOUR_API_KEY',
+        'Content-Type: application/json',
+    ],
+]);
+
+$response = curl_exec($curl);
+curl_close($curl);
+
+echo $response;
+```
+
+```java Java
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+
+public class Main {
+    public static void main(String[] args) throws Exception {
+        String body = "{\n"
+            + "  \"sms\": [\n"
+            + "    {\n"
+            + "      \"sender\": \"ONEXTL\",\n"
+            + "      \"recipient\": \"919999999999\",\n"
+            + "      \"templateId\": \"YOUR_DLT_TEMPLATE_ID\",\n"
+            + "      \"entityId\": \"YOUR_DLT_ENTITY_ID\",\n"
+            + "      \"type\": \"SI\",\n"
+            + "      \"custRef1\": \"order-4821\",\n"
+            + "      \"custRef2\": \"\",\n"
+            + "      \"custRef3\": \"\",\n"
+            + "      \"custRef4\": \"\",\n"
+            + "      \"custRef5\": \"\",\n"
+            + "      \"messageBody\": \"Hi {#var#}, your secure code is {#var#}. Click here {#var#}\",\n"
+            + "      \"unicode\": 0\n"
+            + "    }\n"
+            + "  ],\n"
+            + "  \"validation\": false,\n"
+            + "  \"campaignName\": \"SpringPromo2026\",\n"
+            + "  \"prefix\": \"+91\",\n"
+            + "  \"urlShortener\": {\n"
+            + "    \"flag\": 1,\n"
+            + "    \"urlDetails\": [\n"
+            + "      {\n"
+            + "        \"longUrl\": \"https://example.com/offers/spring\",\n"
+            + "        \"senderId\": \"ONEXTL\",\n"
+            + "        \"domain\": \"links.example.com\",\n"
+            + "        \"track_user\": 1\n"
+            + "      }\n"
+            + "    ]\n"
+            + "  }\n"
+            + "}";
+
+        HttpClient client = HttpClient.newBuilder()
+            .followRedirects(HttpClient.Redirect.NORMAL)
+            .build();
+
+        HttpRequest request = HttpRequest.newBuilder()
+            .uri(URI.create("https://api.onexaura.com/send_sms"))
+            .header("apikey", "YOUR_API_KEY")
+            .header("Content-Type", "application/json")
+            .method("POST", HttpRequest.BodyPublishers.ofString(body))
+            .build();
+
+        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+        System.out.println(response.body());
+    }
+}
+```
+
 ```json Request body
 {
   "sms": [

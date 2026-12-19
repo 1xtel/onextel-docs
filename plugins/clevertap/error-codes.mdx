@@ -1,0 +1,192 @@
+---
+title: "CleverTap error codes"
+description: "How each OneXtel error code reaches CleverTap, for every channel the connector sends."
+---
+
+Part of the [CleverTap connector](/plugins/clevertap) guide.
+
+The connector translates OneXtel's outcome codes into CleverTap's own vocabulary, so campaign
+stats in CleverTap show a CleverTap reason. OneXtel's original description travels with each
+failure in the `description` field.
+
+<Tabs>
+<Tab title="RCS" icon="comment-dots" id="errors-rcs">
+
+**Delivery events**
+
+| OneXtel RCS event | CleverTap event |
+| --- | --- |
+| `MESSAGE_DELIVERED` | `delivered` |
+| `MESSAGE_READ` | `viewed` |
+| `SEND_MESSAGE_FAILURE` | `failed`, with a code from the table below |
+| Suggestion reply | `replied` |
+| Suggestion action or URL click | `clicked` |
+| `SEND_MESSAGE_SUCCESS` | Not forwarded. CleverTap waits for delivered or failed |
+
+**Failure codes**
+
+RCS failure codes differ by operator. Jio and Vi reuse the same numbers for different
+conditions, so the connector classifies a failure by the operator's wording rather than its
+number.
+
+| The failure says | CleverTap code |
+| --- | --- |
+| RCS disabled, not RCS enabled, invalid phone or number, user not found, or Vi `404-A` / `400-H` | `910` Invalid subscriber |
+| Anything else, for example template errors, opt-outs or throttling | `914` Undelivered |
+
+For what each operator code means, see [RCS error codes](/api-reference/rcs/error-codes).
+
+**Connector response codes**
+
+When the connector refuses a request itself, it answers with one of these:
+
+| Code | Meaning |
+| --- | --- |
+| `2000` | Missing `apikey` header on a send, or OneXtel rejected the API key |
+| `2001` | Invalid send: a missing or wrong `message_type`, a missing `fallback_id` or fallback sender, or OneXtel answered HTTP 400 |
+| `2004` | A OneXtel callback arrived without its `callback` header. The report is not relayed |
+| `2014` | OneXtel did not confirm the message, or another upstream failure |
+
+</Tab>
+<Tab title="SMS" icon="comment-sms" id="errors-sms">
+
+**Send responses**
+
+Every send gets the Generic SMS reply CleverTap expects: `status` of `success`, `partial` or
+`fail`. A rejected message is listed under `unprocessed` with code `900` and OneXtel's own reason
+in `error`, for example an invalid `type`, a DLT mismatch caught at submission, or a rejected
+number. A missing `apikey` header is the one exception: it is refused with HTTP 400, code `2000`.
+
+**Delivery reports**
+
+A report is `delivered` only when OneXtel's code is `000`. Every other code is reported as
+`failed`, with the CleverTap code below. The India codes appear in both their three-digit and
+six-digit forms. See [India SMS error codes](/api-reference/sms/error-codes).
+
+| CleverTap code | CleverTap meaning | OneXtel codes |
+| --- | --- | --- |
+| `901` | DND failure | `218`, `978`, `900107` |
+| `902` | Spam detected | `224`, `973`, `900102` |
+| `903` | Blacklist rejected | `974`, `976`, `900103`, `900105`, `900129` |
+| `904` | System error: a problem on the sending account or platform, not the recipient | `036`, `970`, `971`, `975`, `977`, `982`–`984`, `986`–`993`, `900088`, `900100`, `900104`, `900106`, `900111`–`900113`, `900115`, `900116`, `900118`–`900123`, `900210` |
+| `905` | Subscriber error | `011`, `013`, `015`, `019`, `021` |
+| `910` | Invalid subscriber | `001`, `009`, `033`, `972`, `900101` |
+| `912` | Inbox full | `022` |
+| `914` | Undelivered | `027`, `029`, `030`, `031`, `208` |
+| `915` | Dropped | `044` |
+| `916` | Expired | `313`, `985`, `994`, `900114`, `900124` |
+| `917` | Force expired: dropped by a sending-hours policy | `995`, `900125` |
+| `918` | Duplicate drop | `900130` |
+| `919` | DLT failure | `201`, `203`–`207`, `209`–`211`, `213`–`216`, `220`, `222`, `223`, `225`–`227`, `979`–`981`, `900108`–`900110`, `900126`–`900128` |
+
+Any code not in the table falls back to the report's status: `UNDELIV`, `UNDELIVRD`, `UNDLVRD` or
+`FAILED` becomes `914`, `EXPIRED` becomes `916`, and anything else becomes CleverTap's generic `900`. In the DLT
+band, this applies only to `202`, `212`, `217`, `219` and `221`. OneXtel's error-code sheet does not
+define them, so they follow the status fallback instead of being reported as DLT failures because
+of where they sit in the numbering.
+
+<Note>
+Two codes are mapped on how they arrive in practice rather than on their table meaning. `208`
+arrives on live reports described as *Absent subscriber*, so it maps to `914`; `313` always
+arrives with the status `EXPIRED`, so it maps to `916`.
+</Note>
+
+The same mapping applies to the SMS leg of an RCS fallback: both report through `/delivery`.
+
+</Tab>
+<Tab title="WhatsApp" icon="whatsapp" id="errors-whatsapp">
+
+**Delivery statuses**
+
+WhatsApp reports reach CleverTap through CleverTap's own WhatsApp callback, keyed on the message
+ID CleverTap sent. They do not use the event format of the RCS and SMS channels.
+
+| WhatsApp status | CleverTap status |
+| --- | --- |
+| `sent` | `sent` |
+| `delivered` | `delivered` |
+| `read` | `read` |
+| `failed` | `failed`, with a code from [Delivery failure codes](#errors-whatsapp) |
+| URL click | `clicked`, with the long and short URL |
+
+**Fallback outcomes** land on the same message:
+
+| Fallback report | CleverTap status |
+| --- | --- |
+| RCS `MESSAGE_DELIVERED` | `delivered` |
+| RCS `MESSAGE_READ` | `read` |
+| RCS `SEND_MESSAGE_FAILURE` | `failed`, with WhatsApp's code |
+| RCS `SEND_MESSAGE_SUCCESS` | Not forwarded. CleverTap already has `sent` for the message |
+| SMS delivered (OneXtel code `000`) | `delivered` |
+| SMS failed (any other code) | `failed`, with WhatsApp's code |
+
+When both legs fail, the failure carries WhatsApp's own code from
+[Delivery failure codes](#errors-whatsapp): it is the cause a campaign owner can act on. The title
+keeps both reasons, for example `WhatsApp: <reason>; fallback: <reason>`. If WhatsApp's failure
+was never received, the code is `1009`.
+
+<Note>
+**One message reports one outcome.** When WhatsApp fails on a message that has a fallback, the
+connector holds WhatsApp's failure for up to 15 minutes while the fallback leg runs. If the
+fallback delivers, CleverTap receives only the delivery; if it fails too, CleverTap receives one
+failure.
+</Note>
+
+**Replies**
+
+Customer replies reach CleverTap as `replied` events with channel `WhatsApp`, including messages
+a customer sends without replying to a campaign.
+
+| Reply | What CleverTap receives |
+| --- | --- |
+| Text | The text |
+| Quick reply or list selection | The button's title as the text, and its payload as `postback` |
+| Location | Latitude and longitude, and the address as text when present |
+| Image, video, audio, document, sticker | The media URL |
+
+Other reply types are not relayed.
+
+**Send responses**
+
+The connector answers every send in the form CleverTap's WhatsApp provider reads: `status` of
+`success` or `failure`, and on failure an `error` with a `code` and a `message`.
+
+| Code | Meaning |
+| --- | --- |
+| `2000` | The `apikey` header is missing |
+| `2001` | The request cannot be sent as it stands: a missing message ID or template name, a recipient that is not a valid Indian mobile number, an incomplete fallback, content refused under [What a fallback campaign cannot contain](/plugins/clevertap/whatsapp#what-a-fallback-campaign-cannot-contain), a media value that is not a URL, or a OneXtel rejection that names the template |
+| `2004` | OneXtel refused the message (for example, an invalid sender number) or could not be reached, or the connector is at capacity. The `message` carries the reason |
+
+Codes `2000` and `2001` for a missing header or a malformed body come back with HTTP 400; every
+other outcome comes back with HTTP 200 and the verdict in the body.
+
+<Note>
+**An accepted send is not a delivered one.** OneXtel checks the sender when you send, but a
+template name that does not exist on the WABA is accepted and fails later as a delivery report.
+</Note>
+
+**Delivery failure codes**
+
+WhatsApp failures carry Meta's error code. The connector maps it onto CleverTap's WhatsApp
+callback codes and sends Meta's own description as the failure title. For what each Meta code
+means, see [WhatsApp error codes](/api-reference/whatsapp/error-codes).
+
+| CleverTap code | Covers | Meta codes |
+| --- | --- | --- |
+| `1002` | Recipient cannot be reached on WhatsApp | `131026`, `131005`, `133010` |
+| `1003` | Number no longer valid | `131021` |
+| `1004` | Rate, spam, or marketing-frequency limits, or a paused template | `130429`, `131048`, `131049`, `132015` |
+| `1005` | Temporary or media upload failure | `131000`, `131016`, `131053` |
+| `1006` | Blocked by the user or by policy | `131047`, `368` |
+| `1007` | Message type the device cannot show | `131051` |
+| `1008` | Outside the 24-hour window, or a media download failure | `470`, `131052` |
+| `1010` | Template refused by Meta | `132000`, `132001`, `132005`, `132007`, `132012` |
+| `1009` | Any other failure, and a failed fallback whose WhatsApp failure never arrived | — |
+
+**Callback responses**
+
+When a OneXtel callback arrives without its `callback` header, the connector answers `2004` and
+does not relay the report.
+
+</Tab>
+</Tabs>
