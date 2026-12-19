@@ -452,62 +452,6 @@
         ]
       },
       {
-        "tab": "Connector APIs",
-        "pages": [
-          "plugins/connector-apis",
-          {
-            "group": "CleverTap",
-            "openapi": {
-              "source": "openapi/connectors/clevertap.json",
-              "directory": "plugins/api/clevertap"
-            }
-          },
-          {
-            "group": "WebEngage",
-            "openapi": {
-              "source": "openapi/connectors/webengage.json",
-              "directory": "plugins/api/webengage"
-            }
-          },
-          {
-            "group": "MoEngage",
-            "openapi": {
-              "source": "openapi/connectors/moengage.json",
-              "directory": "plugins/api/moengage"
-            }
-          },
-          {
-            "group": "LeadSquared",
-            "openapi": {
-              "source": "openapi/connectors/leadsquared.json",
-              "directory": "plugins/api/leadsquared"
-            }
-          },
-          {
-            "group": "Shopify",
-            "openapi": {
-              "source": "openapi/connectors/shopify.json",
-              "directory": "plugins/api/shopify"
-            }
-          },
-          {
-            "group": "Salesforce Marketing Cloud",
-            "openapi": {
-              "source": "openapi/connectors/salesforce.json",
-              "directory": "plugins/api/salesforce"
-            }
-          },
-          {
-            "group": "Bloomreach",
-            "openapi": {
-              "source": "openapi/connectors/bloomreach.json",
-              "directory": "plugins/api/bloomreach"
-            },
-            "tag": "In development"
-          }
-        ]
-      },
-      {
         "tab": "Archived APIs",
         "groups": [
           {
@@ -654,6 +598,16 @@
     {
       "source": "/zoho-crm-wa-and-rcs",
       "destination": "/plugins/zoho-crm-wa-and-rcs"
+    },
+    {
+      "source": "/plugins/connector-apis",
+      "destination": "/plugins/overview",
+      "permanent": false
+    },
+    {
+      "source": "/plugins/api/:slug*",
+      "destination": "/plugins/overview",
+      "permanent": false
     }
   ],
   "background": {
