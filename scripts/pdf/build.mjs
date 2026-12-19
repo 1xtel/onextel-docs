@@ -135,7 +135,7 @@ function resolveImage(src) {
 const HERE = dirname(fileURLToPath(import.meta.url));
 const BRAND = { red: "#d72327", navy: "#252e6a", sky: "#dae6f1", grey: "#e6e7e8", gold: "#f7e7ce", ink: "#231f20", muted: "#666666" };
 const fileUrl = (...p) => pathToFileURL(join(...p)).href;
-const curve = fileUrl(HERE, "assets", "curve.svg");
+const swirl = fileUrl(HERE, "assets", "swirl.svg");
 
 // The red wordmark goes on white; on navy the guidelines call for the white wordmark. Both keep
 // their transparency: JPEG would leave a visible box around them.
@@ -182,9 +182,9 @@ const renderOperation = createOpenapiRenderer({ md, code: codeBlock });
 const articles = [];
 for (const tab of tabs) {
   articles.push(h("section.part", { id: anchorFor(`tab-${tab.title}`) }, [
+    h("img.part-swirl", { src: swirl, alt: "" }),
     h("img.part-logo", { src: pathToFileURL(whiteLogo).href, alt: "OneXtel" }),
     h("h1", tab.title),
-    h("img.part-curve", { src: curve, alt: "" }),
   ]));
   for (const page of tab.pages) {
     const file = [`${page.id}.mdx`, `${page.id}.md`].map((f) => join(ROOT, f)).find(existsSync);
@@ -277,16 +277,16 @@ const mermaid = hasMermaid
   : "<script>window.__mermaidDone = true</script>";
 const page = (body, extra = "") => `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${TITLE}</title>${fonts}<style>${css}</style>${extra}</head><body>${body}${mermaid}</body></html>`;
 
-// The cover follows the brand's navy stationery: white wordmark top right, the red curve on the
-// right-hand side, copy on the left.
+// The cover follows the brand's navy stationery: white wordmark top right, copy on the left, and the
+// website's swirl in sky blue running off the bottom right. The swirl comes first so text sits on it.
 const coverHtml = page(`<section style="position:relative;width:210mm;height:296mm;background:${BRAND.navy};overflow:hidden">
+  <img src="${swirl}" alt="" style="position:absolute;right:0;bottom:0;width:160mm;opacity:0.18">
   <img src="${pathToFileURL(whiteLogo).href}" alt="OneXtel" style="position:absolute;top:20mm;right:20mm;width:62mm">
   <div style="position:absolute;left:22mm;top:88mm;width:150mm">
     <div style="font-size:36pt;font-weight:700;color:#fff;line-height:1.1">${COVER_TITLE}</div>
     <div style="font-size:12.5pt;color:${BRAND.sky};margin-top:5mm;line-height:1.45">${COVER_SUBTITLE}</div>
     <div style="font-size:11pt;font-weight:600;color:#fff;margin-top:9mm">Version ${VERSION}</div>
   </div>
-  <img src="${curve}" alt="" style="position:absolute;right:0;bottom:34mm;width:182mm">
   <div style="position:absolute;left:22mm;bottom:16mm;font-size:8.6pt;color:${BRAND.sky};line-height:1.7">Generated ${built}${sha ? ` from revision ${sha}` : ""}<br>
   The latest version is always at <a href="${SITE}" style="color:#fff">${SITE.replace(/^https:\/\//, "")}</a></div></section>`);
 

@@ -93,7 +93,7 @@ node scripts/pdf/build.mjs        # writes .pdf-build/OneXtel_Documentation_<ver
 A component the builder has no mapping for prints its content and a warning in the build log.
 
 The PDF follows the OneXtel brand guidelines: Open Sans, the brand palette only, the wordmark at no less
-than 25 mm, and the brand curve on the cover and section pages. The palette lives in `scripts/pdf/style.css`
+than 25 mm, and the website's sky-blue swirl on the cover and section pages. The palette lives in `scripts/pdf/style.css`
 and in `BRAND` in `build.mjs`; change both together.
 
 ### Versions
