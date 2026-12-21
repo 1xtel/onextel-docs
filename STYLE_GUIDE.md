@@ -54,16 +54,17 @@ confession: "the source does not say which code the platform emits" becomes "han
 | Write | Not |
 | --- | --- |
 | OneXtel | `Onextel`, `ONEXTEL`, `OneXTel` |
-| OneXtel Media Private Limited | `OneXtel Media Pvt Ltd`, `OneXtel Media Pvt. Ltd.`, `Onextel Media` |
+| OneXtel Limited | `OneXtel Media Private Limited`, `OneXtel Media Pvt Ltd`, `Onextel Media`, `OneXtel Ltd` |
 | the OneXtel portal | the dashboard, the panel, the UI |
 | WhatsApp | `Whatsapp`, `whats app` |
 | RCS, SMS, DLT, DLR, MSISDN | expanded on every mention |
 | CleverTap, MoEngage, WebEngage, LeadSquared | `Clevertap`, `Moengage`, `Webengage` |
 | email | `e-mail` |
 
-The company is OneXtel everywhere. Write the legal name, OneXtel Media Private Limited, in full
-and only where the registered entity matters: DLT registration, contracts, compliance and
-copyright lines.
+The company is OneXtel everywhere. Write the legal name, OneXtel Limited, in full and only where
+the registered entity matters: DLT registration, contracts, compliance and copyright lines.
+OneXtel Media Private Limited is the company's old name; don't use it. Government registrations
+such as GST print the legal name in capitals, ONEXTEL LIMITED; in the docs, write OneXtel Limited.
 
 Channel names are WhatsApp, RCS and SMS. Partner product names are spelled the way the partner
 spells them.
