@@ -1,0 +1,8 @@
+extends: substitution
+message: "Use '%s', not '%s'. OneXtel Media Private Limited is the company's old name."
+level: error
+ignorecase: true
+# OneXtel is in the accepted vocabulary, which would otherwise hide these matches.
+vocab: false
+swap:
+  'one?xtel media(?: private limited| pvt\.? ltd\.?)?': OneXtel Limited
