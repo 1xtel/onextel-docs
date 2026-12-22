@@ -42,8 +42,14 @@ top-level fields regardless of message type:
 <ParamField body="recipient_type" type="string" required>
   `"individual"` for a person, or `"group"` for a [WhatsApp group](#send-to-a-group).
 </ParamField>
-<ParamField body="recipient" type="string | array" required>
+<ParamField body="recipient" type="string | array">
   Recipient's WhatsApp phone number, or an array of up to 500 numbers. For a group, the group ID.
+  Required unless you send `recipient_bsuid`.
+</ParamField>
+<ParamField body="recipient_bsuid" type="string">
+  The customer's [BSUID](/guides/whatsapp/usernames-and-bsuid#bsuid), for example
+  `IN.0000000000000000`. Send it in place of `recipient`. If you send both, the phone number is
+  used. A message sent to a BSUID can't fall back to another channel.
 </ParamField>
 <ParamField body="sender" type="string" required>
   Sender's registered WhatsApp number.
@@ -55,6 +61,27 @@ top-level fields regardless of message type:
 <ParamField body="prefix" type="string">
   Optional country prefix (e.g. `+91`), set at the root of the request body alongside `wa`.
 </ParamField>
+
+## Send to a BSUID
+
+Use `recipient_bsuid` for a customer whose phone number you don't have:
+
+```json
+{
+  "wa": [
+    {
+      "messaging_product": "whatsapp",
+      "recipient_type": "individual",
+      "recipient_bsuid": "IN.0000000000000000",
+      "sender": "919888888888",
+      "type": "text",
+      "text": {
+        "body": "Your order 1042 has shipped."
+      }
+    }
+  ]
+}
+```
 
 ## Send to many recipients
 

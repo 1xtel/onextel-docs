@@ -28,7 +28,7 @@ COLLECTION = ROOT / "collections" / "onextel-omnichannel.json"
 PRODUCTS = {
     "whatsapp": {"title": "OneXtel WhatsApp API", "folders": ["WhatsApp"]},
     "rcs": {"title": "OneXtel RCS API", "folders": ["RCS"],
-            "pages": ["rcs/templates"], "page_paths": ["/rcs/templates"]},
+            "pages": ["rcs/templates"], "page_paths": ["/oapi/rcs/templates"]},
     "omnichannel": {"title": "OneXtel Omnichannel API", "folders": ["Fallback", "Status Check"]},
     "sms": {"title": "OneXtel SMS API (India)", "pages": ["sms/send-sms-omni", "sms/url-shortener", "sms/get-status"]},
     "sms-international": {"title": "OneXtel SMS API (International)",
@@ -460,7 +460,7 @@ def build(product, cfg):
         while operation["operationId"] in op_ids:
             operation["operationId"] += "-2"
         op_ids.add(operation["operationId"])
-        operation["tags"] = ["Template"] if ops[0]["path"] == "/rcs/templates" else [operation["summary"]]
+        operation["tags"] = ["Template"] if ops[0]["path"] == "/oapi/rcs/templates" else [operation["summary"]]
         all_servers |= servers
         paths.setdefault(path, {})[method] = operation
 

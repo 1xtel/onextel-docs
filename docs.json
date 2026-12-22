@@ -261,6 +261,7 @@
               "api-reference/whatsapp/templates-delete",
               "api-reference/whatsapp/send-template-message",
               "api-reference/whatsapp/send-session-messages",
+              "api-reference/whatsapp/direct-send",
               {
                 "group": "Groups",
                 "pages": [

@@ -2871,7 +2871,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Jio",
+  "section": "Number codes (2 to 30)",
   "code": "2",
   "fields": [
    [
@@ -2891,7 +2891,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Jio",
+  "section": "Number codes (2 to 30)",
   "code": "3",
   "fields": [
    [
@@ -2911,7 +2911,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Jio",
+  "section": "Number codes (2 to 30)",
   "code": "4",
   "fields": [
    [
@@ -2931,7 +2931,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Jio",
+  "section": "Number codes (2 to 30)",
   "code": "5",
   "fields": [
    [
@@ -2951,7 +2951,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Jio",
+  "section": "Number codes (2 to 30)",
   "code": "6",
   "fields": [
    [
@@ -2971,7 +2971,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Jio",
+  "section": "Number codes (2 to 30)",
   "code": "7",
   "fields": [
    [
@@ -2991,7 +2991,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Jio",
+  "section": "Number codes (2 to 30)",
   "code": "9",
   "fields": [
    [
@@ -3011,7 +3011,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Jio",
+  "section": "Number codes (2 to 30)",
   "code": "11",
   "fields": [
    [
@@ -3031,7 +3031,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Jio",
+  "section": "Number codes (2 to 30)",
   "code": "12",
   "fields": [
    [
@@ -3051,7 +3051,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Jio",
+  "section": "Number codes (2 to 30)",
   "code": "13",
   "fields": [
    [
@@ -3071,7 +3071,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Jio",
+  "section": "Number codes (2 to 30)",
   "code": "14",
   "fields": [
    [
@@ -3091,7 +3091,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Jio",
+  "section": "Number codes (2 to 30)",
   "code": "15",
   "fields": [
    [
@@ -3111,7 +3111,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Jio",
+  "section": "Number codes (2 to 30)",
   "code": "16",
   "fields": [
    [
@@ -3131,7 +3131,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Jio",
+  "section": "Number codes (2 to 30)",
   "code": "17",
   "fields": [
    [
@@ -3151,7 +3151,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Jio",
+  "section": "Number codes (2 to 30)",
   "code": "20",
   "fields": [
    [
@@ -3171,7 +3171,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Jio",
+  "section": "Number codes (2 to 30)",
   "code": "21",
   "fields": [
    [
@@ -3191,7 +3191,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Jio",
+  "section": "Number codes (2 to 30)",
   "code": "23",
   "fields": [
    [
@@ -3211,7 +3211,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Jio",
+  "section": "Number codes (2 to 30)",
   "code": "24",
   "fields": [
    [
@@ -3231,7 +3231,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Jio",
+  "section": "Number codes (2 to 30)",
   "code": "25",
   "fields": [
    [
@@ -3251,7 +3251,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Jio",
+  "section": "Number codes (2 to 30)",
   "code": "28",
   "fields": [
    [
@@ -3271,7 +3271,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Jio",
+  "section": "Number codes (2 to 30)",
   "code": "—",
   "fields": [
    [
@@ -3291,7 +3291,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Jio",
+  "section": "Number codes (2 to 30)",
   "code": "30",
   "fields": [
    [
@@ -3311,7 +3311,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Vi (Vodafone Idea)",
+  "section": "HTTP-style codes (400-A to 504-A)",
   "code": "400-A",
   "fields": [
    [
@@ -3331,7 +3331,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Vi (Vodafone Idea)",
+  "section": "HTTP-style codes (400-A to 504-A)",
   "code": "400-B",
   "fields": [
    [
@@ -3351,7 +3351,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Vi (Vodafone Idea)",
+  "section": "HTTP-style codes (400-A to 504-A)",
   "code": "400-C",
   "fields": [
    [
@@ -3371,7 +3371,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Vi (Vodafone Idea)",
+  "section": "HTTP-style codes (400-A to 504-A)",
   "code": "400-D",
   "fields": [
    [
@@ -3391,7 +3391,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Vi (Vodafone Idea)",
+  "section": "HTTP-style codes (400-A to 504-A)",
   "code": "400-E",
   "fields": [
    [
@@ -3411,7 +3411,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Vi (Vodafone Idea)",
+  "section": "HTTP-style codes (400-A to 504-A)",
   "code": "400-F",
   "fields": [
    [
@@ -3431,7 +3431,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Vi (Vodafone Idea)",
+  "section": "HTTP-style codes (400-A to 504-A)",
   "code": "400-G",
   "fields": [
    [
@@ -3451,7 +3451,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Vi (Vodafone Idea)",
+  "section": "HTTP-style codes (400-A to 504-A)",
   "code": "400-H",
   "fields": [
    [
@@ -3471,7 +3471,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Vi (Vodafone Idea)",
+  "section": "HTTP-style codes (400-A to 504-A)",
   "code": "400-M01",
   "fields": [
    [
@@ -3491,7 +3491,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Vi (Vodafone Idea)",
+  "section": "HTTP-style codes (400-A to 504-A)",
   "code": "401-A",
   "fields": [
    [
@@ -3511,7 +3511,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Vi (Vodafone Idea)",
+  "section": "HTTP-style codes (400-A to 504-A)",
   "code": "401-B",
   "fields": [
    [
@@ -3531,7 +3531,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Vi (Vodafone Idea)",
+  "section": "HTTP-style codes (400-A to 504-A)",
   "code": "401-C",
   "fields": [
    [
@@ -3551,7 +3551,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Vi (Vodafone Idea)",
+  "section": "HTTP-style codes (400-A to 504-A)",
   "code": "401-D",
   "fields": [
    [
@@ -3571,7 +3571,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Vi (Vodafone Idea)",
+  "section": "HTTP-style codes (400-A to 504-A)",
   "code": "402-A",
   "fields": [
    [
@@ -3591,7 +3591,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Vi (Vodafone Idea)",
+  "section": "HTTP-style codes (400-A to 504-A)",
   "code": "403-A",
   "fields": [
    [
@@ -3611,7 +3611,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Vi (Vodafone Idea)",
+  "section": "HTTP-style codes (400-A to 504-A)",
   "code": "403-B",
   "fields": [
    [
@@ -3631,7 +3631,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Vi (Vodafone Idea)",
+  "section": "HTTP-style codes (400-A to 504-A)",
   "code": "403-C",
   "fields": [
    [
@@ -3651,7 +3651,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Vi (Vodafone Idea)",
+  "section": "HTTP-style codes (400-A to 504-A)",
   "code": "403-D",
   "fields": [
    [
@@ -3671,7 +3671,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Vi (Vodafone Idea)",
+  "section": "HTTP-style codes (400-A to 504-A)",
   "code": "404-A",
   "fields": [
    [
@@ -3691,7 +3691,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Vi (Vodafone Idea)",
+  "section": "HTTP-style codes (400-A to 504-A)",
   "code": "409-M01",
   "fields": [
    [
@@ -3711,7 +3711,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Vi (Vodafone Idea)",
+  "section": "HTTP-style codes (400-A to 504-A)",
   "code": "429-A",
   "fields": [
    [
@@ -3731,12 +3731,12 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Vi (Vodafone Idea)",
+  "section": "HTTP-style codes (400-A to 504-A)",
   "code": "429-B",
   "fields": [
    [
     "Error Message",
-    "Test template limit exceeded"
+    "Monthly message limit exceeded"
    ],
    [
     "HTTP Status Code",
@@ -3744,14 +3744,14 @@ export const ERROR_ROWS = [
    ],
    [
     "Retry Allowed",
-    "YES"
+    "NO"
    ]
   ]
  },
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Vi (Vodafone Idea)",
+  "section": "HTTP-style codes (400-A to 504-A)",
   "code": "429-M01",
   "fields": [
    [
@@ -3771,7 +3771,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Vi (Vodafone Idea)",
+  "section": "HTTP-style codes (400-A to 504-A)",
   "code": "500-A",
   "fields": [
    [
@@ -3791,7 +3791,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Vi (Vodafone Idea)",
+  "section": "HTTP-style codes (400-A to 504-A)",
   "code": "502-A",
   "fields": [
    [
@@ -3811,7 +3811,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Vi (Vodafone Idea)",
+  "section": "HTTP-style codes (400-A to 504-A)",
   "code": "502-M01",
   "fields": [
    [
@@ -3831,7 +3831,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Vi (Vodafone Idea)",
+  "section": "HTTP-style codes (400-A to 504-A)",
   "code": "503-A",
   "fields": [
    [
@@ -3851,7 +3851,7 @@ export const ERROR_ROWS = [
  {
   "channel": "RCS",
   "page": "/api-reference/rcs/error-codes",
-  "section": "Vi (Vodafone Idea)",
+  "section": "HTTP-style codes (400-A to 504-A)",
   "code": "504-A",
   "fields": [
    [

@@ -325,7 +325,7 @@
         }
       }
     },
-    "/rcs/mediaupload": {
+    "/oapi/rcs/mediaupload": {
       "post": {
         "tags": [
           "Media"
@@ -379,7 +379,7 @@
         }
       }
     },
-    "/opt/out/rcs": {
+    "/oapi/opt/out/rcs": {
       "get": {
         "tags": [
           "Opt In/ Opt Out"
@@ -513,7 +513,7 @@
         }
       }
     },
-    "/opt/in/rcs": {
+    "/oapi/opt/in/rcs": {
       "get": {
         "tags": [
           "Opt In/ Opt Out"
@@ -647,7 +647,7 @@
         }
       }
     },
-    "/rcs/templates": {
+    "/oapi/rcs/templates": {
       "post": {
         "operationId": "templates-create-template",
         "summary": "Create Template",

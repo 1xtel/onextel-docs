@@ -202,6 +202,12 @@ const pvWaGroup = (r, m, p, d) => {
   if (m.type === "interactive") r.err(`${p}.type`, "Interactive messages can't be sent to a group. Send text, media or a template.", null, d);
 };
 
+const pvWaBsuid = (r, m, p, d) => {
+  if (m.recipient_bsuid === undefined) return;
+  if (!pvIsStr(m.recipient_bsuid)) r.err(`${p}.recipient_bsuid`, "`recipient_bsuid` must be a string, such as `IN.0000000000000000`.", null, d);
+  else if (m.recipient !== undefined) r.info(`${p}.recipient_bsuid`, "Both `recipient` and `recipient_bsuid` are set. The phone number is used.", null, d);
+};
+
 const pvWaTemplate = (r, b) => {
   const d = PV_DOC.waT;
   if (!Array.isArray(b.wa)) { r.err("wa", "`wa` is required: an array of message objects.", null, d); return; }
@@ -213,7 +219,8 @@ const pvWaTemplate = (r, b) => {
     pvWaCommon(r, m, p, d);
     if (m.type !== "template") r.err(`${p}.type`, "`type` must be `\"template\"` for a template message.", null, d);
     const recips = Array.isArray(m.recipient) ? m.recipient : (m.recipient !== undefined ? [m.recipient] : []);
-    if (!recips.length) r.err(`${p}.recipient`, "`recipient` is required.", null, d);
+    if (!recips.length && !m.recipient_bsuid) r.err(`${p}.recipient`, "`recipient` is required, or `recipient_bsuid` in its place.", null, d);
+    pvWaBsuid(r, m, p, d);
     if (m.recipient_type === "group") pvWaGroup(r, m, p, d);
     else recips.forEach((x, j) => pvAnyNumber(r, x, Array.isArray(m.recipient) ? `${p}.recipient[${j}]` : `${p}.recipient`, d, prefixSet));
     const t = m.template;
@@ -291,7 +298,8 @@ const pvWaSession = (r, b) => {
     const p = `wa[${i}]`;
     if (!pvIsObj(m)) { r.err(p, "Each entry must be an object.", null, d); return; }
     pvWaCommon(r, m, p, d);
-    if (m.recipient === undefined) r.err(`${p}.recipient`, "`recipient` is required.", null, d); else if (m.recipient_type === "group") pvWaGroup(r, m, p, d); else (Array.isArray(m.recipient) ? m.recipient : [m.recipient]).forEach((x, j) => pvAnyNumber(r, x, Array.isArray(m.recipient) ? `${p}.recipient[${j}]` : `${p}.recipient`, d, prefixSet));
+    pvWaBsuid(r, m, p, d);
+    if (m.recipient === undefined) { if (!m.recipient_bsuid) r.err(`${p}.recipient`, "`recipient` is required, or `recipient_bsuid` in its place.", null, d); } else if (m.recipient_type === "group") pvWaGroup(r, m, p, d); else (Array.isArray(m.recipient) ? m.recipient : [m.recipient]).forEach((x, j) => pvAnyNumber(r, x, Array.isArray(m.recipient) ? `${p}.recipient[${j}]` : `${p}.recipient`, d, prefixSet));
     const media = ["image", "video", "audio", "document", "sticker"];
     const types = ["text", ...media, "interactive", "contacts"];
     if (!types.includes(m.type)) { r.err(`${p}.type`, `\`type\` must be one of ${types.map((x) => "`" + x + "`").join(", ")}.`, null, d); return; }

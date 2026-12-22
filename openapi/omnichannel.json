@@ -176,8 +176,8 @@
                       "fallback": {
                         "type": "boolean"
                       },
-                      "waittime": {
-                        "type": "string"
+                      "wait_time": {
+                        "type": "integer"
                       },
                       "sms": {
                         "type": "object",
@@ -345,7 +345,7 @@
                     "fallback": {
                       "fallback_id": "{{fallbackid}}",
                       "fallback": true,
-                      "waittime": "",
+                      "wait_time": 30,
                       "sms": {
                         "sender": "{{smssender}}",
                         "type": "xx",
@@ -395,7 +395,7 @@
         }
       }
     },
-    "/status": {
+    "/oapi/status": {
       "post": {
         "tags": [
           "Status Check"
@@ -458,7 +458,7 @@
         }
       }
     },
-    "/history": {
+    "/oapi/history": {
       "get": {
         "tags": [
           "Status Check"

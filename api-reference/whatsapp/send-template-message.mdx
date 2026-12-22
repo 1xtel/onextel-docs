@@ -44,9 +44,15 @@ so a WhatsApp message sent to it is not delivered.
   `"individual"` for a person, or `"group"` to
   [send to a WhatsApp group](#send-a-template-to-a-group).
 </ParamField>
-<ParamField body="wa[].recipient" type="string | array" required>
+<ParamField body="wa[].recipient" type="string | array">
   Recipient phone number, without country prefix (prefix supplied separately via the
   root-level `prefix` field), or an array of up to 500 numbers. For a group, the group ID.
+  Required unless you send `recipient_bsuid`.
+</ParamField>
+<ParamField body="wa[].recipient_bsuid" type="string">
+  The customer's [BSUID](/guides/whatsapp/usernames-and-bsuid#bsuid), for example
+  `IN.0000000000000000`. Send it in place of `recipient`. If you send both, the phone number is
+  used. A message sent to a BSUID can't fall back to another channel.
 </ParamField>
 <ParamField body="wa[].sender" type="string" required>
   Sender's registered WhatsApp number. To send through a
@@ -542,7 +548,7 @@ button, and a URL button.
             "parameters": [
               {
                 "type": "image",
-                "image": { "url": "https://example.com/offer-image.jpg" }
+                "image": { "link": "https://example.com/offer-image.jpg" }
               }
             ]
           },

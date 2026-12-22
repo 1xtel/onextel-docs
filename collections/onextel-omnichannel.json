@@ -272,11 +272,12 @@
                   ]
                 },
                 "url": {
-                  "raw": "{{domain}}/rcs/mediaupload",
+                  "raw": "{{domain}}/oapi/rcs/mediaupload",
                   "host": [
                     "{{domain}}"
                   ],
                   "path": [
+                    "oapi",
                     "rcs",
                     "mediaupload"
                   ]
@@ -303,11 +304,12 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{domain}}/opt/out/rcs",
+                  "raw": "{{domain}}/oapi/opt/out/rcs",
                   "host": [
                     "{{domain}}"
                   ],
                   "path": [
+                    "oapi",
                     "opt",
                     "out",
                     "rcs"
@@ -330,11 +332,12 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{domain}}/opt/in/rcs",
+                  "raw": "{{domain}}/oapi/opt/in/rcs",
                   "host": [
                     "{{domain}}"
                   ],
                   "path": [
+                    "oapi",
                     "opt",
                     "in",
                     "rcs"
@@ -357,11 +360,12 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{domain}}/opt/out/rcs?number={{recipient}}&sender={{rcssender}}&message_type=promotional",
+                  "raw": "{{domain}}/oapi/opt/out/rcs?number={{recipient}}&sender={{rcssender}}&message_type=promotional",
                   "host": [
                     "{{domain}}"
                   ],
                   "path": [
+                    "oapi",
                     "opt",
                     "out",
                     "rcs"
@@ -398,11 +402,12 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{domain}}/opt/in/rcs?number={{recipient}}&sender={{rcssender}}&message_type=promotional",
+                  "raw": "{{domain}}/oapi/opt/in/rcs?number={{recipient}}&sender={{rcssender}}&message_type=promotional",
                   "host": [
                     "{{domain}}"
                   ],
                   "path": [
+                    "oapi",
                     "opt",
                     "in",
                     "rcs"
@@ -448,11 +453,12 @@
                   }
                 },
                 "url": {
-                  "raw": "{{domain}}/opt/out/rcs",
+                  "raw": "{{domain}}/oapi/opt/out/rcs",
                   "host": [
                     "{{domain}}"
                   ],
                   "path": [
+                    "oapi",
                     "opt",
                     "out",
                     "rcs"
@@ -484,11 +490,12 @@
                   }
                 },
                 "url": {
-                  "raw": "{{domain}}/opt/in/rcs",
+                  "raw": "{{domain}}/oapi/opt/in/rcs",
                   "host": [
                     "{{domain}}"
                   ],
                   "path": [
+                    "oapi",
                     "opt",
                     "in",
                     "rcs"
@@ -535,11 +542,12 @@
                   ]
                 },
                 "url": {
-                  "raw": "{{domain}}/wa/templates",
+                  "raw": "{{domain}}/oapi/wa/templates",
                   "host": [
                     "{{domain}}"
                   ],
                   "path": [
+                    "oapi",
                     "wa",
                     "templates"
                   ]
@@ -572,11 +580,12 @@
                   ]
                 },
                 "url": {
-                  "raw": "{{domain}}/wa/templates",
+                  "raw": "{{domain}}/oapi/wa/templates",
                   "host": [
                     "{{domain}}"
                   ],
                   "path": [
+                    "oapi",
                     "wa",
                     "templates"
                   ]
@@ -611,11 +620,12 @@
                   ]
                 },
                 "url": {
-                  "raw": "{{domain}}/wa/templates",
+                  "raw": "{{domain}}/oapi/wa/templates",
                   "host": [
                     "{{domain}}"
                   ],
                   "path": [
+                    "oapi",
                     "wa",
                     "templates"
                   ]
@@ -637,7 +647,7 @@
                   "formdata": [
                     {
                       "key": "data",
-                      "value": "{\n    \"name\": \"xx\",\n    \"language\": \"xx\",\n    \"category\": \"marketing\",\n    \"parameter_format\": \"POSITIONAL\",\n    \"components\": [\n        {\n            \"type\": \"header\",\n            \"format\": \"xx\", //\n            \"example\": {\n                \"url\": \"xx\"\n            }\n        },\n        {\n            \"type\": \"limited_time_offer\",\n            \"limited_time_offer\": {\n                \"text\": \"xx\",\n                \"has_expiration\": true\n            }\n        },\n        {\n            \"type\": \"body\",\n            \"text\": \"<BODY_TEXT>\",\n            \"example\": {\n                \"body_text\": [\n                    \"xx\"\n                ]\n            }\n        },\n        {\n            \"type\": \"buttons\",\n            \"buttons\": [\n                {\n                    \"type\": \"copy_code\",\n                    \"example\": \"xx\"\n                },\n                {\n                    \"type\": \"url\",\n                    \"text\": \"xx\",\n                    \"url\": \"xx\",\n                    \"example\": [\n                        \"xx\"\n                    ]\n                }\n            ]\n        }\n    ]\n}",
+                      "value": "{\n    \"name\": \"xx\",\n    \"language\": \"xx\",\n    \"category\": \"MARKETING\",\n    \"message_send_ttl_seconds\": 43200,\n    \"parameter_format\": \"POSITIONAL\",\n    \"components\": [\n        {\n            \"type\": \"header\",\n            \"format\": \"xx\", //\n            \"example\": {\n                \"url\": \"xx\"\n            }\n        },\n        {\n            \"type\": \"limited_time_offer\",\n            \"limited_time_offer\": {\n                \"text\": \"xx\",\n                \"has_expiration\": true\n            }\n        },\n        {\n            \"type\": \"body\",\n            \"text\": \"<BODY_TEXT>\",\n            \"example\": {\n                \"body_text\": [\n                    \"xx\"\n                ]\n            }\n        },\n        {\n            \"type\": \"buttons\",\n            \"buttons\": [\n                {\n                    \"type\": \"copy_code\",\n                    \"example\": \"xx\"\n                },\n                {\n                    \"type\": \"url\",\n                    \"text\": \"xx\",\n                    \"url\": \"xx\",\n                    \"example\": [\n                        \"xx\"\n                    ]\n                }\n            ]\n        }\n    ]\n}",
                       "type": "text"
                     },
                     {
@@ -648,11 +658,12 @@
                   ]
                 },
                 "url": {
-                  "raw": "{{domain}}/wa/templates",
+                  "raw": "{{domain}}/oapi/wa/templates",
                   "host": [
                     "{{domain}}"
                   ],
                   "path": [
+                    "oapi",
                     "wa",
                     "templates"
                   ]
@@ -688,11 +699,12 @@
                   ]
                 },
                 "url": {
-                  "raw": "{{domain}}/wa/templates",
+                  "raw": "{{domain}}/oapi/wa/templates",
                   "host": [
                     "{{domain}}"
                   ],
                   "path": [
+                    "oapi",
                     "wa",
                     "templates"
                   ]
@@ -729,11 +741,12 @@
                   ]
                 },
                 "url": {
-                  "raw": "{{domain}}/wa/templates",
+                  "raw": "{{domain}}/oapi/wa/templates",
                   "host": [
                     "{{domain}}"
                   ],
                   "path": [
+                    "oapi",
                     "wa",
                     "templates"
                   ]
@@ -770,11 +783,12 @@
                   ]
                 },
                 "url": {
-                  "raw": "{{domain}}/wa/templates",
+                  "raw": "{{domain}}/oapi/wa/templates",
                   "host": [
                     "{{domain}}"
                   ],
                   "path": [
+                    "oapi",
                     "wa",
                     "templates"
                   ]
@@ -811,11 +825,12 @@
                   ]
                 },
                 "url": {
-                  "raw": "{{domain}}/wa/templates",
+                  "raw": "{{domain}}/oapi/wa/templates",
                   "host": [
                     "{{domain}}"
                   ],
                   "path": [
+                    "oapi",
                     "wa",
                     "templates"
                   ]
@@ -852,11 +867,12 @@
                   ]
                 },
                 "url": {
-                  "raw": "{{domain}}/wa/templates",
+                  "raw": "{{domain}}/oapi/wa/templates",
                   "host": [
                     "{{domain}}"
                   ],
                   "path": [
+                    "oapi",
                     "wa",
                     "templates"
                   ]
@@ -882,7 +898,7 @@
                   "formdata": [
                     {
                       "key": "data",
-                      "value": "{\n    \"name\": \"order_status_test1\",\n    \"category\": \"UTILITY\",\n    \"language\": \"en_US\",\n    \"components\": [\n        {\n            \"text\": \"Hello {{1}}, your order #{{2}} is currently {{3}}. We will notify you once it is updated.\",\n            \"type\": \"BODY\",\n            \"example\": {\n                \"body_text\": [\n                    [\n                        \"firdous\",\n                        \"1234\",\n                        \"booked\"\n                    ]\n                ]\n            }\n        },\n        {\n            \"text\": \"thank you for shopping with us\",\n            \"type\": \"FOOTER\"\n        }\n    ],\n    \"sub_category\": \"ORDER_STATUS\",\n    \"parameter_format\": \"POSITIONAL\"\n}",
+                      "value": "{\n    \"name\": \"order_status_test1\",\n    \"category\": \"UTILITY\",\n    \"language\": \"en_US\",\n    \"components\": [\n        {\n            \"text\": \"Hello {{1}}, your order #{{2}} is currently {{3}}. We will notify you once it is updated.\",\n            \"type\": \"BODY\",\n            \"example\": {\n                \"body_text\": [\n                    [\n                        \"Priya\",\n                        \"1234\",\n                        \"booked\"\n                    ]\n                ]\n            }\n        },\n        {\n            \"text\": \"thank you for shopping with us\",\n            \"type\": \"FOOTER\"\n        }\n    ],\n    \"sub_category\": \"ORDER_STATUS\",\n    \"parameter_format\": \"POSITIONAL\"\n}",
                       "type": "text"
                     },
                     {
@@ -893,11 +909,12 @@
                   ]
                 },
                 "url": {
-                  "raw": "{{domain}}/wa/templates",
+                  "raw": "{{domain}}/oapi/wa/templates",
                   "host": [
                     "{{domain}}"
                   ],
                   "path": [
+                    "oapi",
                     "wa",
                     "templates"
                   ]
@@ -934,11 +951,12 @@
                   ]
                 },
                 "url": {
-                  "raw": "{{domain}}/wa/templates",
+                  "raw": "{{domain}}/oapi/wa/templates",
                   "host": [
                     "{{domain}}"
                   ],
                   "path": [
+                    "oapi",
                     "wa",
                     "templates"
                   ]
@@ -972,11 +990,12 @@
                   }
                 },
                 "url": {
-                  "raw": "{{domain}}/templates/fetch",
+                  "raw": "{{domain}}/oapi/templates/fetch",
                   "host": [
                     "{{domain}}"
                   ],
                   "path": [
+                    "oapi",
                     "templates",
                     "fetch"
                   ]
@@ -1632,6 +1651,139 @@
                   }
                 }
               }
+            },
+            {
+              "name": "Text by BSUID",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{domain}}/oapi/send_sms",
+                  "host": [
+                    "{{domain}}"
+                  ],
+                  "path": [
+                    "oapi",
+                    "send_sms"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"wa\": [\n        {\n            \"messaging_product\": \"whatsapp\",\n            \"recipient_type\": \"individual\",\n            \"recipient_bsuid\": \"{{recipient_bsuid}}\",\n            \"sender\": \"{{wasender}}\",\n            \"type\": \"text\",\n            \"text\": {\n                \"body\": \"Your order 1042 has shipped.\"\n            }\n        }\n    ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Direct Send",
+          "item": [
+            {
+              "name": "Direct Send Text",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{domain}}/oapi/send_sms",
+                  "host": [
+                    "{{domain}}"
+                  ],
+                  "path": [
+                    "oapi",
+                    "send_sms"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"wa\": [\n        {\n            \"messaging_product\": \"whatsapp\",\n            \"recipient_type\": \"individual\",\n            \"recipient\": \"{{recipient1}}\",\n            \"sender\": \"{{wasender}}\",\n            \"type\": \"text\",\n            \"category\": \"utility\",\n            \"text\": {\n                \"body\": \"Your order 1042 has shipped.\"\n            }\n        }\n    ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Direct Send URL Button",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{domain}}/oapi/send_sms",
+                  "host": [
+                    "{{domain}}"
+                  ],
+                  "path": [
+                    "oapi",
+                    "send_sms"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"wa\": [\n        {\n            \"messaging_product\": \"whatsapp\",\n            \"recipient_type\": \"individual\",\n            \"recipient\": \"{{recipient1}}\",\n            \"sender\": \"{{wasender}}\",\n            \"type\": \"interactive\",\n            \"category\": \"utility\",\n            \"interactive\": {\n                \"type\": \"cta_url\",\n                \"header\": {\n                    \"type\": \"text\",\n                    \"text\": \"Order 1042\"\n                },\n                \"body\": {\n                    \"text\": \"Your order has shipped. Track it here.\"\n                },\n                \"action\": {\n                    \"name\": \"cta_url\",\n                    \"parameters\": {\n                        \"display_text\": \"Track order\",\n                        \"url\": \"https://example.com/track/1042\"\n                    }\n                }\n            }\n        }\n    ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Direct Send Reply Buttons",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{domain}}/oapi/send_sms",
+                  "host": [
+                    "{{domain}}"
+                  ],
+                  "path": [
+                    "oapi",
+                    "send_sms"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"wa\": [\n        {\n            \"messaging_product\": \"whatsapp\",\n            \"recipient_type\": \"individual\",\n            \"recipient\": \"{{recipient1}}\",\n            \"sender\": \"{{wasender}}\",\n            \"type\": \"interactive\",\n            \"category\": \"utility\",\n            \"interactive\": {\n                \"type\": \"button\",\n                \"header\": {\n                    \"type\": \"text\",\n                    \"text\": \"Order 1042\"\n                },\n                \"body\": {\n                    \"text\": \"Will you be home for delivery tomorrow?\"\n                },\n                \"action\": {\n                    \"buttons\": [\n                        {\n                            \"type\": \"reply\",\n                            \"reply\": {\n                                \"id\": \"home_yes\",\n                                \"title\": \"Yes\"\n                            }\n                        },\n                        {\n                            \"type\": \"reply\",\n                            \"reply\": {\n                                \"id\": \"home_no\",\n                                \"title\": \"Choose another day\"\n                            }\n                        }\n                    ]\n                }\n            }\n        }\n    ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
             }
           ]
         },
@@ -2172,11 +2324,12 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{domain}}/opt/out/wa",
+                  "raw": "{{domain}}/oapi/opt/out/wa",
                   "host": [
                     "{{domain}}"
                   ],
                   "path": [
+                    "oapi",
                     "opt",
                     "out",
                     "wa"
@@ -2199,11 +2352,12 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{domain}}/opt/in/wa",
+                  "raw": "{{domain}}/oapi/opt/in/wa",
                   "host": [
                     "{{domain}}"
                   ],
                   "path": [
+                    "oapi",
                     "opt",
                     "in",
                     "wa"
@@ -2226,11 +2380,12 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{domain}}/opt/out/wa?number={{recipient1}}&sender={{wasender}}&message_type=marketing",
+                  "raw": "{{domain}}/oapi/opt/out/wa?number={{recipient1}}&sender={{wasender}}&message_type=marketing",
                   "host": [
                     "{{domain}}"
                   ],
                   "path": [
+                    "oapi",
                     "opt",
                     "out",
                     "wa"
@@ -2267,11 +2422,12 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{domain}}/opt/in/wa?number={{recipient1}}&sender={{wasender}}&message_type=marketing",
+                  "raw": "{{domain}}/oapi/opt/in/wa?number={{recipient1}}&sender={{wasender}}&message_type=marketing",
                   "host": [
                     "{{domain}}"
                   ],
                   "path": [
+                    "oapi",
                     "opt",
                     "in",
                     "wa"
@@ -2317,11 +2473,12 @@
                   }
                 },
                 "url": {
-                  "raw": "{{domain}}/opt/out/wa",
+                  "raw": "{{domain}}/oapi/opt/out/wa",
                   "host": [
                     "{{domain}}"
                   ],
                   "path": [
+                    "oapi",
                     "opt",
                     "out",
                     "wa"
@@ -2353,11 +2510,12 @@
                   }
                 },
                 "url": {
-                  "raw": "{{domain}}/opt/in/wa",
+                  "raw": "{{domain}}/oapi/opt/in/wa",
                   "host": [
                     "{{domain}}"
                   ],
                   "path": [
+                    "oapi",
                     "opt",
                     "in",
                     "wa"
@@ -2496,7 +2654,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{ // Primary Channel can be one of SMS, RCS, WA\n    \"sms\": [\n        {\n            \"sender\": \"{{smssender}}\",\n            \"recipient\": \"recipient1\",\n            \"type\": \"xx\",\n            \"messageBody\": \"xx\",\n            \"templateId\": \"xx\", //Optional\n            \"entityId\": \"xx\", //Optional\n            \"unicode\": 0, //Optional\n            \"custRef1\": {\n                \"CustomReference1\": \"\",\n                \"CustomReference2\": \"\"\n            }\n        }\n    ],\n    \"wa\": [\n        {\n            \"messaging_product\": \"whatsapp\",\n            \"recipient_type\": \"individual\",\n            \"recipient\": [\n                \"{{recipient1}}\",\n                \"{{recipient2}}\"\n            ],\n            \"sender\": \"{{wasender}}\", // Pool Id can also be passed\n            \"type\": \"template\",\n            \"template\": {\n                \"name\": \"xx\",\n                \"language\": {\n                    \"code\": \"xx\" // Template language needs to be added\n                },\n                \"components\": [] // Similar payload of WhatsApp Template Message\n            } /*\n            \"custref1\": \"\",\n            \"custref2\": \"\",\n            \"custref3\": \"\",\n            \"custref4\": \"\",\n            \"custref5\": \"\" */\n        }\n    ],\n    \"rcs\": [\n        {\n            \"sender\": \"{{rcssender}}\",\n            \"messageType\": \"xx\",\n            \"recipient\": \"{{recipient1}}\",\n            \"contentMessage\": {\n                \"templateMessage\": {\n                    \"templateCode\": \"xx\",\n                    \"customParams\": \"{}\" // Similar payload of RCS Template Message\n                }\n            },\n            \"custref1\": \"\",\n            \"custref2\": \"\",\n            \"custref3\": \"\",\n            \"custref4\": \"\",\n            \"custref5\": \"\"\n        }\n    ],\n    \"fallback\": {\n        // Fallback Channel 1 and Fallback Channel 2 details can be added as per Fallback Configuration. If third party fallback is used the dynamic keys can be added with the speicifc channel.\n        \"fallback_id\": \"{{fallbackid}}\",\n        \"fallback\": true,\n        \"waittime\": \"\",\n        \"sms\": {\n            \"sender\": \"{{smssender}}\",\n            \"type\": \"xx\",\n            \"messageBody\": \"xx\",\n            \"unicode\": 0, //Optional\n            \"templateId\": \"xx\", //Optional\n            \"entityId\": \"xx\", //Optional\n            \"custRef1\": \"\", //Optional\n            \"custRef2\": \"\", //Optional\n            \"custRef3\": \"\", //Optional\n            \"custRef4\": \"\", //Optional\n            \"custRef5\": \"\" //Optional\n        },\n        \"wa\": {\n            \"sender\": \"{{wasender}}\",\n            \"template\": \"xx\",\n            \"languageCode\": \"xx\",\n            \"templateComponents\": [], // Similar payload of WhatsApp Template Message\n            \"custref1\": \"\", //Optional\n            \"custref2\": \"\", //Optional\n            \"custref3\": \"\", //Optional\n            \"custref4\": \"\", //Optional\n            \"custref5\": \"\" //Optional\n        },\n        \"rcs\": {\n            \"sender\": \"{{rcssender}}\",\n            \"messageType\": \"xx\",\n            \"templateCode\": \"xx\",\n            \"customParams\": \"{}\", // Similar payload of RCS Template Message\n            \"custref1\": \"\", //Optional\n            \"custref2\": \"\", //Optional\n            \"custref3\": \"\", //Optional\n            \"custref4\": \"\", //Optional\n            \"custref5\": \"\" //Optional\n        }\n    } /*,\n    \"prefix\": \"+91\", //optional\n    \"campaignName\": \"xx\", //optional\n    \"urlShortener\": {\n        \"flag\": 1, //Mandatory if urlShortner is required in message body\n        \"urlDetails\": [\n            {\n                \"longUrl\": \"xx\", //Mandatory if urlShortner flag is set to 1\n                \"domain\": \"xx\", //optional\n                \"track_user\": 1 //optional\n            }\n        ]\n    }*/\n}",
+              "raw": "{ // Primary Channel can be one of SMS, RCS, WA\n    \"sms\": [\n        {\n            \"sender\": \"{{smssender}}\",\n            \"recipient\": \"recipient1\",\n            \"type\": \"xx\",\n            \"messageBody\": \"xx\",\n            \"templateId\": \"xx\", //Optional\n            \"entityId\": \"xx\", //Optional\n            \"unicode\": 0, //Optional\n            \"custRef1\": {\n                \"CustomReference1\": \"\",\n                \"CustomReference2\": \"\"\n            }\n        }\n    ],\n    \"wa\": [\n        {\n            \"messaging_product\": \"whatsapp\",\n            \"recipient_type\": \"individual\",\n            \"recipient\": [\n                \"{{recipient1}}\",\n                \"{{recipient2}}\"\n            ],\n            \"sender\": \"{{wasender}}\", // Pool Id can also be passed\n            \"type\": \"template\",\n            \"template\": {\n                \"name\": \"xx\",\n                \"language\": {\n                    \"code\": \"xx\" // Template language needs to be added\n                },\n                \"components\": [] // Similar payload of WhatsApp Template Message\n            } /*\n            \"custref1\": \"\",\n            \"custref2\": \"\",\n            \"custref3\": \"\",\n            \"custref4\": \"\",\n            \"custref5\": \"\" */\n        }\n    ],\n    \"rcs\": [\n        {\n            \"sender\": \"{{rcssender}}\",\n            \"messageType\": \"xx\",\n            \"recipient\": \"{{recipient1}}\",\n            \"contentMessage\": {\n                \"templateMessage\": {\n                    \"templateCode\": \"xx\",\n                    \"customParams\": \"{}\" // Similar payload of RCS Template Message\n                }\n            },\n            \"custref1\": \"\",\n            \"custref2\": \"\",\n            \"custref3\": \"\",\n            \"custref4\": \"\",\n            \"custref5\": \"\"\n        }\n    ],\n    \"fallback\": {\n        // Fallback Channel 1 and Fallback Channel 2 details can be added as per Fallback Configuration. If third party fallback is used the dynamic keys can be added with the speicifc channel.\n        \"fallback_id\": \"{{fallbackid}}\",\n        \"fallback\": true,\n        \"wait_time\": 30,\n        \"sms\": {\n            \"sender\": \"{{smssender}}\",\n            \"type\": \"xx\",\n            \"messageBody\": \"xx\",\n            \"unicode\": 0, //Optional\n            \"templateId\": \"xx\", //Optional\n            \"entityId\": \"xx\", //Optional\n            \"custRef1\": \"\", //Optional\n            \"custRef2\": \"\", //Optional\n            \"custRef3\": \"\", //Optional\n            \"custRef4\": \"\", //Optional\n            \"custRef5\": \"\" //Optional\n        },\n        \"wa\": {\n            \"sender\": \"{{wasender}}\",\n            \"template\": \"xx\",\n            \"languageCode\": \"xx\",\n            \"templateComponents\": [], // Similar payload of WhatsApp Template Message\n            \"custref1\": \"\", //Optional\n            \"custref2\": \"\", //Optional\n            \"custref3\": \"\", //Optional\n            \"custref4\": \"\", //Optional\n            \"custref5\": \"\" //Optional\n        },\n        \"rcs\": {\n            \"sender\": \"{{rcssender}}\",\n            \"messageType\": \"xx\",\n            \"templateCode\": \"xx\",\n            \"customParams\": \"{}\", // Similar payload of RCS Template Message\n            \"custref1\": \"\", //Optional\n            \"custref2\": \"\", //Optional\n            \"custref3\": \"\", //Optional\n            \"custref4\": \"\", //Optional\n            \"custref5\": \"\" //Optional\n        }\n    } /*,\n    \"prefix\": \"+91\", //optional\n    \"campaignName\": \"xx\", //optional\n    \"urlShortener\": {\n        \"flag\": 1, //Mandatory if urlShortner is required in message body\n        \"urlDetails\": [\n            {\n                \"longUrl\": \"xx\", //Mandatory if urlShortner flag is set to 1\n                \"domain\": \"xx\", //optional\n                \"track_user\": 1 //optional\n            }\n        ]\n    }*/\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2543,11 +2701,12 @@
               }
             },
             "url": {
-              "raw": "{{domain}}/status",
+              "raw": "{{domain}}/oapi/status",
               "host": [
                 "{{domain}}"
               ],
               "path": [
+                "oapi",
                 "status"
               ]
             }
@@ -2562,11 +2721,12 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{domain}}/history?apiKey={{apikey}}&phoneNumber={{recipient1}}&channel=whatsapp&duration=7&page=1&limit=20&type=template&status=sent,delivered,read,failed",
+              "raw": "{{domain}}/oapi/history?apiKey={{apikey}}&phoneNumber={{recipient1}}&channel=whatsapp&duration=7&page=1&limit=20&type=template&status=sent,delivered,read,failed",
               "host": [
                 "{{domain}}"
               ],
               "path": [
+                "oapi",
                 "history"
               ],
               "query": [
@@ -2664,6 +2824,10 @@
     },
     {
       "key": "business_portfolio_id",
+      "value": ""
+    },
+    {
+      "key": "recipient_bsuid",
       "value": ""
     }
   ]

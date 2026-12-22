@@ -14,7 +14,7 @@ the file yourself.
 ## Endpoint
 
 ```
-POST https://YOUR_DOMAIN/rcs/mediaupload
+POST https://YOUR_DOMAIN/oapi/rcs/mediaupload
 ```
 
 <ParamField header="apikey" type="string" required>
@@ -59,7 +59,7 @@ This is a `multipart/form-data` request, not JSON.
 <CodeGroup>
 
 ```bash Upload a file
-curl --location 'https://YOUR_DOMAIN/rcs/mediaupload' \
+curl --location 'https://YOUR_DOMAIN/oapi/rcs/mediaupload' \
 --header 'apikey: YOUR_API_KEY' \
 --form 'senderProfileName="your_rcs_sender"' \
 --form 'message_type="transactional"' \
@@ -67,7 +67,7 @@ curl --location 'https://YOUR_DOMAIN/rcs/mediaupload' \
 ```
 
 ```bash Fetch from a URL
-curl --location 'https://YOUR_DOMAIN/rcs/mediaupload' \
+curl --location 'https://YOUR_DOMAIN/oapi/rcs/mediaupload' \
 --header 'apikey: YOUR_API_KEY' \
 --form 'senderProfileName="your_rcs_sender"' \
 --form 'message_type="transactional"' \

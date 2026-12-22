@@ -7,7 +7,7 @@ import { PostmanButton } from '/snippets/download-button.jsx';
 
 <PostmanButton href="/collections/onextel-omnichannel.json" file="onextel-omnichannel.postman_collection.json" />
 
-Two endpoints return your WhatsApp templates: the primary OneXtel `/templates/fetch`
+Two endpoints return your WhatsApp templates: the primary OneXtel `/oapi/templates/fetch`
 endpoint (filterable, paginated), and a Meta-passthrough endpoint used for CleverTap
 integrations.
 
@@ -16,7 +16,7 @@ integrations.
 ### Endpoint
 
 ```text
-POST /templates/fetch
+POST /oapi/templates/fetch
 ```
 
 ### Headers
@@ -70,7 +70,7 @@ Send `channel`, `wabaId`, `pageNo`, and `limit` on every request. Filter by date
 ### cURL
 
 ```bash
-curl --location 'https://YOUR_DOMAIN/templates/fetch' \
+curl --location 'https://YOUR_DOMAIN/oapi/templates/fetch' \
 --header 'apikey: YOUR_API_KEY' \
 --header 'Content-Type: application/json' \
 --data '{

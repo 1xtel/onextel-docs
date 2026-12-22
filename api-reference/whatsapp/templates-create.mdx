@@ -14,7 +14,7 @@ they can be sent to recipients via the [Send Template Message API](/api-referenc
 ## Endpoint
 
 ```text
-POST /wa/templates
+POST /oapi/wa/templates
 ```
 
 <Note>
@@ -25,8 +25,7 @@ and the WhatsApp Business Account ID in a `waba_id` form field.
 ## Headers
 
 <ParamField header="apikey" type="string" required>
-  API key generated for the TUC (telecom user connection) associated with the sending
-  WhatsApp phone number. Example: `7pvxoA4c`.
+  API key generated for the TUC associated with the sending WhatsApp phone number.
 </ParamField>
 <ParamField header="accept" type="string">
   `application/json`
@@ -72,6 +71,9 @@ Every template category shares this envelope:
   seconds–15 minutes; Utility 30 seconds–12 hours; Marketing/LTO/Carousel 12 hours–30 days
   (30-day maximum applies only for MM Lite).
 </ParamField>
+<ParamField body="cta_url_link_tracking_opted_out" type="boolean" default="false">
+  Set to `true` to opt the template out of Meta's click tracking on URL buttons.
+</ParamField>
 <ParamField body="sub_category" type="string">
   Only used for `ORDER_STATUS` and `ORDER_DETAILS` utility templates — see those tabs.
 </ParamField>
@@ -79,7 +81,7 @@ Every template category shares this envelope:
 ## cURL
 
 ```bash
-curl --location 'https://YOUR_DOMAIN/wa/templates' \
+curl --location 'https://YOUR_DOMAIN/oapi/wa/templates' \
 --header 'accept: application/json' \
 --header 'apiKey: YOUR_API_KEY' \
 --form 'data="{
@@ -385,9 +387,9 @@ component for LTO templates.
 {
   "name": "lto_template_1",
   "language": "en_US",
-  "category": "LTO",
+  "category": "MARKETING",
   "parameter_format": "POSITIONAL",
-  "message_send_ttl_seconds": 600,
+  "message_send_ttl_seconds": 43200,
   "components": [
     {
       "type": "header",
@@ -418,8 +420,7 @@ component for LTO templates.
 ```
 
 <Note>
-LTO templates take either `"category": "LTO"` or `"category": "marketing"`. Confirm which
-value your WABA setup accepts before you submit.
+Set `category` to `MARKETING`, and `message_send_ttl_seconds` to at least `43200` (12 hours).
 </Note>
 </Tab>
 
@@ -722,7 +723,7 @@ button type is used at send time, not creation time.
       "text": "Hello {{1}}, your order #{{2}} is currently {{3}}. We will notify you once it is updated.",
       "type": "BODY",
       "example": {
-        "body_text": [["firdous", "1234", "booked"]]
+        "body_text": [["Priya", "1234", "booked"]]
       }
     },
     {
