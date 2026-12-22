@@ -44,6 +44,12 @@ top-level fields regardless of message type:
 </ParamField>
 <ParamField body="recipient" type="string | array" required>
   Recipient's WhatsApp phone number, or an array of up to 500 numbers. For a group, the group ID.
+  Leave it out when you send `recipient_bsuid`.
+</ParamField>
+<ParamField body="recipient_bsuid" type="string">
+  The customer's business-scoped user ID, for example `IN.0000000000000000`. Use it in place of
+  `recipient` when you don't have the phone number. If a request has both, OneXtel uses the phone
+  number. See [Send to a BSUID](/api-reference/whatsapp/send-template-message#send-to-a-bsuid).
 </ParamField>
 <ParamField body="sender" type="string" required>
   Sender's registered WhatsApp number.

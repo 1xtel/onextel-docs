@@ -21,7 +21,7 @@ covers the two template-management endpoints: **create** and **fetch**.
   Must be `application/json`.
 </ParamField>
 
-**Endpoint:** `POST https://YOUR_DOMAIN/rcs/templates`
+**Endpoint:** `POST https://YOUR_DOMAIN/oapi/rcs/templates`
 
 This endpoint accepts a `multipart/form-data` request. Template metadata is passed as a JSON
 string in the `data` field, alongside separate form fields for sender profile and media upload.
@@ -29,7 +29,7 @@ string in the `data` field, alongside separate form fields for sender profile an
 ### cURL
 
 ```bash
-curl --location 'https://YOUR_DOMAIN/rcs/templates' \
+curl --location 'https://YOUR_DOMAIN/oapi/rcs/templates' \
 --header 'accept: application/json' \
 --header 'apikey: <api_key>' \
 --form 'data="{
@@ -610,7 +610,7 @@ curl --location 'https://YOUR_DOMAIN/oapi/templates/fetch' \
   "messageType": "Promotional",
   "status": "approved",
   "createdDate": "2025-06-23 12:02:28",
-  "templateName": "jiocarouseltest01",
+  "templateName": "store_carousel",
   "pageNo": 0,
   "limit": 1
 }
@@ -626,7 +626,7 @@ curl --location 'https://YOUR_DOMAIN/oapi/templates/fetch' \
   },
   "data": [
     {
-      "name": "jiocarouseltest01",
+      "name": "store_carousel",
       "type": "carousel",
       "width": "MEDIUM_WIDTH",
       "height": "SHORT_HEIGHT",

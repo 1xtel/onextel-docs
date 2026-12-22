@@ -1,0 +1,229 @@
+---
+title: "Direct Send"
+description: "Check a message with Meta, then send a WhatsApp Utility message without an approved template."
+---
+
+import { PostmanButton } from '/snippets/download-button.jsx';
+
+<PostmanButton href="/collections/onextel-omnichannel.json" file="onextel-omnichannel.postman_collection.json" />
+
+Direct Send delivers a WhatsApp **Utility** message without a template you created first. Meta makes
+the template from your content. Marketing and Authentication messages aren't supported: send them
+with an [approved template](/api-reference/whatsapp/send-template-message).
+
+## Before you start
+
+- Direct Send must be on for your WhatsApp Business Account. See
+  [Getting Direct Send enabled](/guides/whatsapp/direct-send#getting-direct-send-enabled).
+- Send one of three message types: text, one URL button, or up to three reply buttons. URL and reply
+  buttons can't be in the same message.
+- Check new content with Meta first. If Meta calls it Marketing, Direct Send can't carry it.
+
+## Check a message sample
+
+```text
+POST /oapi/meta_message_sample/{waba_id}
+```
+
+<ParamField header="apikey" type="string" required>
+  Your API key.
+</ParamField>
+<ParamField path="waba_id" type="string" required>
+  Your WhatsApp Business Account ID.
+</ParamField>
+
+The body holds the message content only, with the same `type`, `text` and `interactive` fields as a
+send.
+
+```bash
+curl --location 'https://YOUR_DOMAIN/oapi/meta_message_sample/YOUR_WABA_ID' \
+--header 'apikey: YOUR_API_KEY' \
+--header 'Content-Type: application/json' \
+--data '{
+  "type": "text",
+  "text": {
+    "body": "Your order 48213 has shipped."
+  }
+}'
+```
+
+### Response
+
+```json
+{
+  "success": true,
+  "category": "UTILITY"
+}
+```
+
+<ResponseField name="success" type="boolean">
+  Whether Meta processed the sample.
+</ResponseField>
+<ResponseField name="category" type="string">
+  Category Meta gives the message: `UTILITY`, `MARKETING` or `AUTHENTICATION`. Only `UTILITY` can go
+  by Direct Send.
+</ResponseField>
+
+## Send the message
+
+```text
+POST /oapi/send_sms
+```
+
+The request is a normal WhatsApp send with `"category": "utility"` in the message object. That field
+makes it a Direct Send.
+
+<ParamField body="wa[].messaging_product" type="string" required>
+  Always `whatsapp`.
+</ParamField>
+<ParamField body="wa[].recipient_type" type="string" required>
+  Always `individual`.
+</ParamField>
+<ParamField body="wa[].recipient" type="string" required>
+  The customer's number.
+</ParamField>
+<ParamField body="wa[].sender" type="string" required>
+  Your WhatsApp business number.
+</ParamField>
+<ParamField body="wa[].category" type="string" required>
+  Always `utility`.
+</ParamField>
+<ParamField body="wa[].type" type="string" required>
+  `text`, or `interactive` for buttons.
+</ParamField>
+<ParamField body="wa[].text.body" type="string">
+  Message text, up to 1,024 characters. Needed when `type` is `text`.
+</ParamField>
+<ParamField body="wa[].interactive.type" type="string">
+  `cta_url` for a URL button, or `button` for reply buttons.
+</ParamField>
+<ParamField body="wa[].interactive.header" type="object">
+  Text (up to 60 characters) or an image link.
+</ParamField>
+<ParamField body="wa[].interactive.body.text" type="string">
+  Message text, up to 1,024 characters. Needed when `type` is `interactive`.
+</ParamField>
+<ParamField body="wa[].interactive.footer.text" type="string">
+  Up to 60 characters.
+</ParamField>
+<ParamField body="wa[].interactive.action" type="object">
+  The buttons, as in the samples below. Button labels hold up to 20 characters.
+</ParamField>
+<ParamField body="prefix" type="string">
+  Country code added to the recipient, for example `+91`.
+</ParamField>
+
+<Tabs>
+  <Tab title="Text">
+```json
+{
+  "wa": [
+    {
+      "messaging_product": "whatsapp",
+      "recipient_type": "individual",
+      "recipient": "919999999999",
+      "sender": "919888888888",
+      "category": "utility",
+      "type": "text",
+      "text": {
+        "body": "Your order 48213 has shipped."
+      }
+    }
+  ]
+}
+```
+  </Tab>
+  <Tab title="URL button">
+```json
+{
+  "wa": [
+    {
+      "messaging_product": "whatsapp",
+      "recipient_type": "individual",
+      "recipient": "919999999999",
+      "sender": "919888888888",
+      "category": "utility",
+      "type": "interactive",
+      "interactive": {
+        "type": "cta_url",
+        "header": {
+          "type": "text",
+          "text": "Order update"
+        },
+        "body": {
+          "text": "Your order 48213 has shipped."
+        },
+        "footer": {
+          "text": "Thank you"
+        },
+        "action": {
+          "name": "cta_url",
+          "parameters": {
+            "display_text": "Track order",
+            "url": "https://example.com/track/48213"
+          }
+        }
+      }
+    }
+  ]
+}
+```
+  </Tab>
+  <Tab title="Reply buttons">
+```json
+{
+  "wa": [
+    {
+      "messaging_product": "whatsapp",
+      "recipient_type": "individual",
+      "recipient": "919999999999",
+      "sender": "919888888888",
+      "category": "utility",
+      "type": "interactive",
+      "interactive": {
+        "type": "button",
+        "header": {
+          "type": "text",
+          "text": "Delivery slot"
+        },
+        "body": {
+          "text": "Is 10 am tomorrow fine for delivery?"
+        },
+        "footer": {
+          "text": "Thank you"
+        },
+        "action": {
+          "buttons": [
+            {
+              "type": "reply",
+              "reply": {
+                "id": "YES",
+                "title": "Yes"
+              }
+            },
+            {
+              "type": "reply",
+              "reply": {
+                "id": "NO",
+                "title": "No"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
+```
+  </Tab>
+</Tabs>
+
+The response and error codes are the same as for a
+[template send](/api-reference/whatsapp/send-template-message#response). Delivery updates arrive on
+your [delivery notification callback](/api-reference/whatsapp/callback-delivery-notification).
+
+## Related
+
+- [Direct Send in the portal](/guides/whatsapp/direct-send)
+- [Utility templates](/guides/whatsapp/template-categories-utility)
+- [WhatsApp error codes](/api-reference/whatsapp/error-codes)

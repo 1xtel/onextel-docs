@@ -13,10 +13,10 @@
     "/oapi/send_sms": {
       "post": {
         "tags": [
-          "Fallback"
+          "Send with fallback"
         ],
-        "summary": "Fallback API",
-        "operationId": "fallback-fallback-api-post",
+        "summary": "Send with fallback",
+        "operationId": "fallback-and-reports-send-with-fallback-post",
         "parameters": [
           {
             "name": "apikey",
@@ -33,46 +33,6 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "sms": {
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "properties": {
-                        "sender": {
-                          "type": "string"
-                        },
-                        "recipient": {
-                          "type": "string"
-                        },
-                        "type": {
-                          "type": "string"
-                        },
-                        "messageBody": {
-                          "type": "string"
-                        },
-                        "templateId": {
-                          "type": "string"
-                        },
-                        "entityId": {
-                          "type": "string"
-                        },
-                        "unicode": {
-                          "type": "integer"
-                        },
-                        "custRef1": {
-                          "type": "object",
-                          "properties": {
-                            "CustomReference1": {
-                              "type": "string"
-                            },
-                            "CustomReference2": {
-                              "type": "string"
-                            }
-                          }
-                        }
-                      }
-                    }
-                  },
                   "wa": {
                     "type": "array",
                     "items": {
@@ -112,57 +72,30 @@
                             },
                             "components": {
                               "type": "array",
-                              "items": {}
-                            }
-                          }
-                        }
-                      }
-                    }
-                  },
-                  "rcs": {
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "properties": {
-                        "sender": {
-                          "type": "string"
-                        },
-                        "messageType": {
-                          "type": "string"
-                        },
-                        "recipient": {
-                          "type": "string"
-                        },
-                        "contentMessage": {
-                          "type": "object",
-                          "properties": {
-                            "templateMessage": {
-                              "type": "object",
-                              "properties": {
-                                "templateCode": {
-                                  "type": "string"
-                                },
-                                "customParams": {
-                                  "type": "string"
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "type": "string"
+                                  },
+                                  "parameters": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "type": {
+                                          "type": "string"
+                                        },
+                                        "text": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    }
+                                  }
                                 }
                               }
                             }
                           }
-                        },
-                        "custref1": {
-                          "type": "string"
-                        },
-                        "custref2": {
-                          "type": "string"
-                        },
-                        "custref3": {
-                          "type": "string"
-                        },
-                        "custref4": {
-                          "type": "string"
-                        },
-                        "custref5": {
-                          "type": "string"
                         }
                       }
                     }
@@ -176,8 +109,25 @@
                       "fallback": {
                         "type": "boolean"
                       },
-                      "waittime": {
-                        "type": "string"
+                      "wait_time": {
+                        "type": "integer"
+                      },
+                      "rcs": {
+                        "type": "object",
+                        "properties": {
+                          "sender": {
+                            "type": "string"
+                          },
+                          "messageType": {
+                            "type": "string"
+                          },
+                          "templateCode": {
+                            "type": "string"
+                          },
+                          "customParams": {
+                            "type": "string"
+                          }
+                        }
                       },
                       "sms": {
                         "type": "object",
@@ -199,21 +149,6 @@
                           },
                           "entityId": {
                             "type": "string"
-                          },
-                          "custRef1": {
-                            "type": "string"
-                          },
-                          "custRef2": {
-                            "type": "string"
-                          },
-                          "custRef3": {
-                            "type": "string"
-                          },
-                          "custRef4": {
-                            "type": "string"
-                          },
-                          "custRef5": {
-                            "type": "string"
                           }
                         }
                       },
@@ -231,54 +166,61 @@
                           },
                           "templateComponents": {
                             "type": "array",
-                            "items": {}
-                          },
-                          "custref1": {
-                            "type": "string"
-                          },
-                          "custref2": {
-                            "type": "string"
-                          },
-                          "custref3": {
-                            "type": "string"
-                          },
-                          "custref4": {
-                            "type": "string"
-                          },
-                          "custref5": {
-                            "type": "string"
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string"
+                                },
+                                "parameters": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "type": {
+                                        "type": "string"
+                                      },
+                                      "text": {
+                                        "type": "string"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
                           }
                         }
-                      },
-                      "rcs": {
-                        "type": "object",
-                        "properties": {
-                          "sender": {
-                            "type": "string"
-                          },
-                          "messageType": {
-                            "type": "string"
-                          },
-                          "templateCode": {
-                            "type": "string"
-                          },
-                          "customParams": {
-                            "type": "string"
-                          },
-                          "custref1": {
-                            "type": "string"
-                          },
-                          "custref2": {
-                            "type": "string"
-                          },
-                          "custref3": {
-                            "type": "string"
-                          },
-                          "custref4": {
-                            "type": "string"
-                          },
-                          "custref5": {
-                            "type": "string"
+                      }
+                    }
+                  },
+                  "rcs": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "sender": {
+                          "type": "string"
+                        },
+                        "recipient": {
+                          "type": "string"
+                        },
+                        "messageType": {
+                          "type": "string"
+                        },
+                        "contentMessage": {
+                          "type": "object",
+                          "properties": {
+                            "templateMessage": {
+                              "type": "object",
+                              "properties": {
+                                "templateCode": {
+                                  "type": "string"
+                                },
+                                "customParams": {
+                                  "type": "string"
+                                }
+                              }
+                            }
                           }
                         }
                       }
@@ -287,99 +229,101 @@
                 }
               },
               "examples": {
-                "fallback-api": {
-                  "summary": "Fallback API",
+                "whatsapp-then-rcs-then-sms": {
+                  "summary": "WhatsApp, then RCS, then SMS",
                   "value": {
-                    "sms": [
-                      {
-                        "sender": "{{smssender}}",
-                        "recipient": "recipient1",
-                        "type": "xx",
-                        "messageBody": "xx",
-                        "templateId": "xx",
-                        "entityId": "xx",
-                        "unicode": 0,
-                        "custRef1": {
-                          "CustomReference1": "",
-                          "CustomReference2": ""
-                        }
-                      }
-                    ],
                     "wa": [
                       {
                         "messaging_product": "whatsapp",
                         "recipient_type": "individual",
                         "recipient": [
-                          "{{recipient1}}",
-                          "{{recipient2}}"
+                          "{{recipient1}}"
                         ],
                         "sender": "{{wasender}}",
                         "type": "template",
                         "template": {
-                          "name": "xx",
+                          "name": "{{wa_tpl_order_update}}",
                           "language": {
-                            "code": "xx"
+                            "code": "en_US"
                           },
-                          "components": []
+                          "components": [
+                            {
+                              "type": "body",
+                              "parameters": [
+                                {
+                                  "type": "text",
+                                  "text": "Asha"
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "48213"
+                                }
+                              ]
+                            }
+                          ]
                         }
-                      }
-                    ],
-                    "rcs": [
-                      {
-                        "sender": "{{rcssender}}",
-                        "messageType": "xx",
-                        "recipient": "{{recipient1}}",
-                        "contentMessage": {
-                          "templateMessage": {
-                            "templateCode": "xx",
-                            "customParams": "{}"
-                          }
-                        },
-                        "custref1": "",
-                        "custref2": "",
-                        "custref3": "",
-                        "custref4": "",
-                        "custref5": ""
                       }
                     ],
                     "fallback": {
                       "fallback_id": "{{fallbackid}}",
                       "fallback": true,
-                      "waittime": "",
-                      "sms": {
-                        "sender": "{{smssender}}",
-                        "type": "xx",
-                        "messageBody": "xx",
-                        "unicode": 0,
-                        "templateId": "xx",
-                        "entityId": "xx",
-                        "custRef1": "",
-                        "custRef2": "",
-                        "custRef3": "",
-                        "custRef4": "",
-                        "custRef5": ""
-                      },
-                      "wa": {
-                        "sender": "{{wasender}}",
-                        "template": "xx",
-                        "languageCode": "xx",
-                        "templateComponents": [],
-                        "custref1": "",
-                        "custref2": "",
-                        "custref3": "",
-                        "custref4": "",
-                        "custref5": ""
-                      },
+                      "wait_time": 30,
                       "rcs": {
                         "sender": "{{rcssender}}",
-                        "messageType": "xx",
-                        "templateCode": "xx",
-                        "customParams": "{}",
-                        "custref1": "",
-                        "custref2": "",
-                        "custref3": "",
-                        "custref4": "",
-                        "custref5": ""
+                        "messageType": "Transactional",
+                        "templateCode": "{{rcs_tpl_order_update}}",
+                        "customParams": "{\"name\":\"Asha\"}"
+                      },
+                      "sms": {
+                        "sender": "{{smssender}}",
+                        "type": "SI",
+                        "messageBody": "Your order 48213 has shipped",
+                        "unicode": 0,
+                        "templateId": "{{dlt_template_id}}",
+                        "entityId": "{{dlt_entity_id}}"
+                      }
+                    }
+                  }
+                },
+                "rcs-then-whatsapp": {
+                  "summary": "RCS, then WhatsApp",
+                  "value": {
+                    "rcs": [
+                      {
+                        "sender": "{{rcssender}}",
+                        "recipient": "{{recipient1}}",
+                        "messageType": "Transactional",
+                        "contentMessage": {
+                          "templateMessage": {
+                            "templateCode": "{{rcs_tpl_order_update}}",
+                            "customParams": "{\"name\":\"Asha\"}"
+                          }
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "fallback_id": "{{fallbackid}}",
+                      "fallback": true,
+                      "wait_time": 30,
+                      "wa": {
+                        "sender": "{{wasender}}",
+                        "template": "{{wa_tpl_order_update}}",
+                        "languageCode": "en_US",
+                        "templateComponents": [
+                          {
+                            "type": "body",
+                            "parameters": [
+                              {
+                                "type": "text",
+                                "text": "Asha"
+                              },
+                              {
+                                "type": "text",
+                                "text": "48213"
+                              }
+                            ]
+                          }
+                        ]
                       }
                     }
                   }
@@ -395,13 +339,13 @@
         }
       }
     },
-    "/status": {
+    "/oapi/status": {
       "post": {
         "tags": [
-          "Status Check"
+          "Message status and history"
         ],
-        "summary": "Message Status",
-        "operationId": "status-check-message-status-post",
+        "summary": "Message status and history",
+        "operationId": "fallback-and-reports-message-status-and-history-post",
         "parameters": [
           {
             "name": "apikey",
@@ -432,17 +376,64 @@
                   },
                   "limit": {
                     "type": "integer"
+                  },
+                  "mobileNumber": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "from": {
+                    "type": "string"
+                  },
+                  "to": {
+                    "type": "string"
                   }
                 }
               },
               "examples": {
-                "message-status": {
-                  "summary": "Message Status",
+                "message-status-whatsapp-by-message-id": {
+                  "summary": "Message status: whatsapp, by message ID",
                   "value": {
-                    "channel": "{{channel}}",
+                    "channel": "whatsapp",
                     "messageId": [
-                      "xx"
+                      "{{messageId}}"
                     ],
+                    "pageNo": 0,
+                    "limit": 10
+                  }
+                },
+                "message-status-rcs-by-message-id": {
+                  "summary": "Message status: rcs, by message ID",
+                  "value": {
+                    "channel": "rcs",
+                    "messageId": [
+                      "{{messageId}}"
+                    ],
+                    "pageNo": 0,
+                    "limit": 10
+                  }
+                },
+                "message-status-sms-by-message-id": {
+                  "summary": "Message status: sms, by message ID",
+                  "value": {
+                    "channel": "sms",
+                    "messageId": [
+                      "{{sms_uuid}}"
+                    ],
+                    "pageNo": 0,
+                    "limit": 10
+                  }
+                },
+                "message-status-by-number": {
+                  "summary": "Message status: by number",
+                  "value": {
+                    "channel": "whatsapp",
+                    "mobileNumber": [
+                      "{{recipient1}}"
+                    ],
+                    "from": "{{from_date}}",
+                    "to": "{{to_date}}",
                     "pageNo": 0,
                     "limit": 10
                   }
@@ -458,13 +449,13 @@
         }
       }
     },
-    "/history": {
+    "/oapi/history": {
       "get": {
         "tags": [
-          "Status Check"
+          "Message status and history"
         ],
-        "summary": "Message History",
-        "operationId": "status-check-message-history-get",
+        "summary": "Message history",
+        "operationId": "fallback-and-reports-message-history-get",
         "parameters": [
           {
             "name": "apiKey",
@@ -513,22 +504,6 @@
               "type": "string"
             },
             "example": "20"
-          },
-          {
-            "name": "type",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "example": "template"
-          },
-          {
-            "name": "status",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "example": "sent,delivered,read,failed"
           }
         ],
         "responses": {

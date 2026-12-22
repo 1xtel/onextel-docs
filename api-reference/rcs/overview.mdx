@@ -49,13 +49,13 @@ https://YOUR_DOMAIN
 
 | API | Method | Endpoint |
 | --- | --- | --- |
-| [Create Template](/api-reference/rcs/templates) | POST | `/rcs/templates` |
+| [Create Template](/api-reference/rcs/templates) | POST | `/oapi/rcs/templates` |
 | [Fetch Templates](/api-reference/rcs/templates) | POST | `/oapi/templates/fetch` |
 | [Delete Template](/api-reference/rcs/templates#delete-template) | DELETE | `/oapi/warcs/delete_template` |
 | [Send Template Message](/api-reference/rcs/send-template-message) | POST | `/oapi/send_sms` |
 | [Send Non-Template Message](/api-reference/rcs/send-messages) | POST | `/oapi/send_sms` |
-| [Media Upload](/api-reference/rcs/media) | POST | `/rcs/mediaupload` |
-| [Opt-in / Opt-out](/api-reference/rcs/opt-in-opt-out) | GET/POST/DELETE | `/opt/{in,out}/rcs` |
+| [Media Upload](/api-reference/rcs/media) | POST | `/oapi/rcs/mediaupload` |
+| [Opt-in / Opt-out](/api-reference/rcs/opt-in-opt-out) | GET/POST/DELETE | `/oapi/opt/{in,out}/rcs` |
 | [Delivery Notification](/api-reference/rcs/callback-delivery-notification) | POST | Your endpoint |
 
 One send request can reach many recipients: put up to 500 numbers in `recipient` to send one
@@ -66,7 +66,7 @@ different messages (many to many). See
 Failures fall into two layers: OneXtel API validation errors are listed under
 [Send messages](/api-reference/rcs/send-messages#error-codes), and errors raised downstream by
 the recipient's operator are listed under
-[RCS operator error codes](/api-reference/rcs/error-codes).
+[RCS error codes](/api-reference/rcs/error-codes).
 
 <Note>
 The RCS Send Message API and Fetch Template API share the same endpoints as the other

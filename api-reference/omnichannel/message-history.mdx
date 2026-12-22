@@ -12,7 +12,7 @@ The Message History endpoint returns the messages your account sent to one phone
 ## Endpoint
 
 ```
-GET https://YOUR_DOMAIN/history
+GET https://YOUR_DOMAIN/oapi/history
 ```
 
 <Note>
@@ -58,7 +58,7 @@ Pass your API key as the `apiKey` query parameter. This endpoint does not take t
 
 ```bash cURL
 curl --request GET \
-  --url 'https://YOUR_DOMAIN/history?apiKey=YOUR_API_KEY&phoneNumber=919999999999&channel=whatsapp&duration=7&page=1&limit=20&type=template&status=sent,delivered,read,failed'
+  --url 'https://YOUR_DOMAIN/oapi/history?apiKey=YOUR_API_KEY&phoneNumber=919999999999&channel=whatsapp&duration=7&page=1&limit=20&type=template&status=sent,delivered,read,failed'
 ```
 
 ## Response

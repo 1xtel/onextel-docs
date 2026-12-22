@@ -48,19 +48,21 @@ curl --location 'https://YOUR_DOMAIN/...' \
 
 | API | Method | Endpoint | Purpose |
 | --- | --- | --- | --- |
-| [Create Template](/api-reference/whatsapp/templates-create) | POST | `/wa/templates` | Create WhatsApp message templates (Authentication, Utility, Marketing, and more) |
-| [Fetch Template](/api-reference/whatsapp/templates-fetch) | POST | `/templates/fetch` | Retrieve templates with filters and pagination |
+| [Create Template](/api-reference/whatsapp/templates-create) | POST | `/oapi/wa/templates` | Create WhatsApp message templates (Authentication, Utility, Marketing, and more) |
+| [Direct Send](/api-reference/whatsapp/direct-send) | POST | `/oapi/send_sms` | Send a Utility message without an approved template |
+| [Check a message sample](/api-reference/whatsapp/direct-send#check-a-message-sample) | POST | `/oapi/meta_message_sample/{waba_id}` | See which category Meta gives a message |
+| [Fetch Template](/api-reference/whatsapp/templates-fetch) | POST | `/oapi/templates/fetch` | Retrieve templates with filters and pagination |
 | [Delete Template](/api-reference/whatsapp/templates-delete) | DELETE | `/oapi/warcs/delete_template` | Delete a template by name, WABA and language |
 | [Send Template Message](/api-reference/whatsapp/send-template-message) | POST | `/oapi/send_sms` | Send an approved WhatsApp template message |
 | [Send Session Message](/api-reference/whatsapp/send-session-messages) | POST | `/oapi/send_sms` | Send non-template (session) messages: text, media, interactive |
 | [Groups](/api-reference/whatsapp/groups-overview) | GET/POST/DELETE | `/oapi/wa_groups/{phone_number}/…` | Create groups, share invites and manage participants |
 | [Media Upload](/api-reference/whatsapp/media) | POST | `/oapi/wa/mediaupload` | Upload media and obtain a media ID |
-| [Opt-in / Opt-out](/api-reference/whatsapp/opt-in-opt-out) | GET/POST/DELETE | `/opt/{in,out}/wa` | Manage recipient opt-in and opt-out lists |
+| [Opt-in / Opt-out](/api-reference/whatsapp/opt-in-opt-out) | GET/POST/DELETE | `/oapi/opt/{in,out}/wa` | Manage recipient opt-in and opt-out lists |
 | [Fetch Media URL](/api-reference/whatsapp/media#fetch-media-url) | GET | `/oapi/wa/media` | Get the URL of an uploaded file |
 | [Download Media](/api-reference/whatsapp/media#download-media) | GET | `/oapi/wa/download-media` | Download a file, such as one a customer sent |
 | [Business Verification](/api-reference/whatsapp/business-verification) | GET/POST | `/oapi/meta/plbv/…` | Submit documents for Meta business verification |
-| [Status Check](/api-reference/omnichannel/message-status) | POST | `/status` | Check delivery status of sent messages |
-| [History](/api-reference/omnichannel/message-history) | GET | `/history` | Retrieve messages sent to a phone number |
+| [Status Check](/api-reference/omnichannel/message-status) | POST | `/oapi/status` | Check delivery status of sent messages |
+| [History](/api-reference/omnichannel/message-history) | GET | `/oapi/history` | Retrieve messages sent to a phone number |
 | [Callbacks](/api-reference/whatsapp/callback-events) | — | — | Delivery, inbound, and click event webhooks |
 | [Error Codes](/api-reference/whatsapp/error-codes) | — | — | Meta Cloud API error codes, HTTP status, and retry guidance |
 

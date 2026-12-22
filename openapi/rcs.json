@@ -10,133 +10,13 @@
     }
   ],
   "paths": {
-    "/oapi/templates/fetch": {
-      "post": {
-        "tags": [
-          "Template"
-        ],
-        "summary": "Fetch Template",
-        "operationId": "rcs-fetch-template-post",
-        "parameters": [
-          {
-            "name": "apiKey",
-            "in": "header",
-            "schema": {
-              "type": "string"
-            },
-            "example": "{{apikey}}"
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "channel": {
-                    "type": "string"
-                  },
-                  "senderProfile": {
-                    "type": "string"
-                  },
-                  "messageType": {
-                    "type": "string"
-                  },
-                  "pageNo": {
-                    "type": "integer"
-                  },
-                  "limit": {
-                    "type": "integer"
-                  }
-                }
-              },
-              "examples": {
-                "fetch-template": {
-                  "summary": "Fetch Template",
-                  "value": {
-                    "channel": "RCS",
-                    "senderProfile": "{{rcssender}}",
-                    "messageType": "Promotional",
-                    "pageNo": 1,
-                    "limit": 100
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/oapi/warcs/delete_template": {
-      "delete": {
-        "tags": [
-          "Template"
-        ],
-        "summary": "Delete Template",
-        "operationId": "rcs-delete-template-delete",
-        "parameters": [
-          {
-            "name": "apikey",
-            "in": "header",
-            "schema": {
-              "type": "string"
-            },
-            "example": "{{apikey}}"
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "channel": {
-                    "type": "string"
-                  },
-                  "senderProfile": {
-                    "type": "string"
-                  },
-                  "messageType": {
-                    "type": "string"
-                  },
-                  "templateName": {
-                    "type": "string"
-                  }
-                }
-              },
-              "examples": {
-                "delete-template": {
-                  "summary": "Delete Template",
-                  "value": {
-                    "channel": "rcs",
-                    "senderProfile": "{{rcssender}}",
-                    "messageType": "Transactional",
-                    "templateName": "<template_name>"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
     "/oapi/send_sms": {
       "post": {
         "tags": [
-          "Template Message"
+          "Send: template messages"
         ],
-        "summary": "Template Message / Non Template Message",
-        "operationId": "rcs-template-message-non-template-message-post",
+        "summary": "Send: template messages / Send: text, cards and bulk",
+        "operationId": "rcs-send-template-messages-send-text-cards-and-bulk-post",
         "parameters": [
           {
             "name": "apikey",
@@ -175,6 +55,9 @@
                               "properties": {
                                 "templateCode": {
                                   "type": "string"
+                                },
+                                "customParams": {
+                                  "type": "string"
                                 }
                               }
                             },
@@ -199,6 +82,9 @@
                                         "media": {
                                           "type": "object",
                                           "properties": {
+                                            "height": {
+                                              "type": "string"
+                                            },
                                             "contentInfo": {
                                               "type": "object",
                                               "properties": {
@@ -211,6 +97,85 @@
                                               }
                                             }
                                           }
+                                        },
+                                        "suggestions": {
+                                          "type": "array",
+                                          "items": {
+                                            "type": "object",
+                                            "properties": {
+                                              "reply": {
+                                                "type": "object",
+                                                "properties": {
+                                                  "text": {
+                                                    "type": "string"
+                                                  },
+                                                  "postbackData": {
+                                                    "type": "string"
+                                                  }
+                                                }
+                                              },
+                                              "action": {
+                                                "type": "object",
+                                                "properties": {
+                                                  "text": {
+                                                    "type": "string"
+                                                  },
+                                                  "postbackData": {
+                                                    "type": "string"
+                                                  },
+                                                  "openUrlAction": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                      "url": {
+                                                        "type": "string"
+                                                      },
+                                                      "application": {
+                                                        "type": "string"
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "carouselCard": {
+                                  "type": "object",
+                                  "properties": {
+                                    "cardWidth": {
+                                      "type": "string"
+                                    },
+                                    "cardContents": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "title": {
+                                            "type": "string"
+                                          },
+                                          "media": {
+                                            "type": "object",
+                                            "properties": {
+                                              "height": {
+                                                "type": "string"
+                                              },
+                                              "contentInfo": {
+                                                "type": "object",
+                                                "properties": {
+                                                  "fileUrl": {
+                                                    "type": "string"
+                                                  },
+                                                  "forceRefresh": {
+                                                    "type": "boolean"
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
                                         }
                                       }
                                     }
@@ -219,26 +184,258 @@
                               }
                             }
                           }
+                        },
+                        "custref1": {
+                          "type": "string"
+                        },
+                        "custref2": {
+                          "type": "string"
+                        },
+                        "custref3": {
+                          "type": "string"
+                        },
+                        "custref4": {
+                          "type": "string"
+                        },
+                        "custref5": {
+                          "type": "string"
+                        },
+                        "custref6": {
+                          "type": "string"
                         }
                       }
                     }
+                  },
+                  "prefix": {
+                    "type": "string"
                   }
                 }
               },
               "examples": {
-                "send-template-message": {
-                  "summary": "Send Template Message",
+                "text": {
+                  "summary": "Text",
                   "value": {
                     "rcs": [
                       {
                         "sender": "{{rcssender}}",
                         "recipient": "{{recipient1}}",
-                        "messageType": "xx",
+                        "messageType": "Promotional",
                         "contentMessage": {
                           "templateMessage": {
-                            "templateCode": "xx"
+                            "templateCode": "{{rcs_tpl_text}}",
+                            "customParams": "{\"name\": \"Asha\"}"
                           }
-                        }
+                        },
+                        "custref1": "order-48213"
+                      }
+                    ]
+                  }
+                },
+                "text-with-reply-button": {
+                  "summary": "Text with reply button",
+                  "value": {
+                    "rcs": [
+                      {
+                        "sender": "{{rcssender}}",
+                        "recipient": "{{recipient1}}",
+                        "messageType": "Promotional",
+                        "contentMessage": {
+                          "templateMessage": {
+                            "templateCode": "{{rcs_tpl_reply}}",
+                            "customParams": "{\"name\": \"Asha\"}"
+                          }
+                        },
+                        "custref1": "order-48213"
+                      }
+                    ]
+                  }
+                },
+                "text-with-url-button": {
+                  "summary": "Text with URL button",
+                  "value": {
+                    "rcs": [
+                      {
+                        "sender": "{{rcssender}}",
+                        "recipient": "{{recipient1}}",
+                        "messageType": "Promotional",
+                        "contentMessage": {
+                          "templateMessage": {
+                            "templateCode": "{{rcs_tpl_url}}",
+                            "customParams": "{\"name\": \"Asha\"}"
+                          }
+                        },
+                        "custref1": "order-48213"
+                      }
+                    ]
+                  }
+                },
+                "text-with-dial-button": {
+                  "summary": "Text with dial button",
+                  "value": {
+                    "rcs": [
+                      {
+                        "sender": "{{rcssender}}",
+                        "recipient": "{{recipient1}}",
+                        "messageType": "Promotional",
+                        "contentMessage": {
+                          "templateMessage": {
+                            "templateCode": "{{rcs_tpl_dial}}",
+                            "customParams": "{\"name\": \"Asha\"}"
+                          }
+                        },
+                        "custref1": "order-48213"
+                      }
+                    ]
+                  }
+                },
+                "text-with-location-button": {
+                  "summary": "Text with location button",
+                  "value": {
+                    "rcs": [
+                      {
+                        "sender": "{{rcssender}}",
+                        "recipient": "{{recipient1}}",
+                        "messageType": "Promotional",
+                        "contentMessage": {
+                          "templateMessage": {
+                            "templateCode": "{{rcs_tpl_location}}",
+                            "customParams": "{\"name\": \"Asha\"}"
+                          }
+                        },
+                        "custref1": "order-48213"
+                      }
+                    ]
+                  }
+                },
+                "text-with-location-search": {
+                  "summary": "Text with location search",
+                  "value": {
+                    "rcs": [
+                      {
+                        "sender": "{{rcssender}}",
+                        "recipient": "{{recipient1}}",
+                        "messageType": "Promotional",
+                        "contentMessage": {
+                          "templateMessage": {
+                            "templateCode": "{{rcs_tpl_find}}",
+                            "customParams": "{\"name\": \"Asha\"}"
+                          }
+                        },
+                        "custref1": "order-48213"
+                      }
+                    ]
+                  }
+                },
+                "text-with-share-location": {
+                  "summary": "Text with share location",
+                  "value": {
+                    "rcs": [
+                      {
+                        "sender": "{{rcssender}}",
+                        "recipient": "{{recipient1}}",
+                        "messageType": "Promotional",
+                        "contentMessage": {
+                          "templateMessage": {
+                            "templateCode": "{{rcs_tpl_share}}",
+                            "customParams": "{\"name\": \"Asha\"}"
+                          }
+                        },
+                        "custref1": "order-48213"
+                      }
+                    ]
+                  }
+                },
+                "text-with-calendar-event": {
+                  "summary": "Text with calendar event",
+                  "value": {
+                    "rcs": [
+                      {
+                        "sender": "{{rcssender}}",
+                        "recipient": "{{recipient1}}",
+                        "messageType": "Promotional",
+                        "contentMessage": {
+                          "templateMessage": {
+                            "templateCode": "{{rcs_tpl_calendar}}",
+                            "customParams": "{\"name\": \"Asha\"}"
+                          }
+                        },
+                        "custref1": "order-48213"
+                      }
+                    ]
+                  }
+                },
+                "text-with-media": {
+                  "summary": "Text with media",
+                  "value": {
+                    "rcs": [
+                      {
+                        "sender": "{{rcssender}}",
+                        "recipient": "{{recipient1}}",
+                        "messageType": "Promotional",
+                        "contentMessage": {
+                          "templateMessage": {
+                            "templateCode": "{{rcs_tpl_media}}",
+                            "customParams": "{\"name\": \"Asha\"}"
+                          }
+                        },
+                        "custref1": "order-48213"
+                      }
+                    ]
+                  }
+                },
+                "rich-card-vertical": {
+                  "summary": "Rich card, vertical",
+                  "value": {
+                    "rcs": [
+                      {
+                        "sender": "{{rcssender}}",
+                        "recipient": "{{recipient1}}",
+                        "messageType": "Promotional",
+                        "contentMessage": {
+                          "templateMessage": {
+                            "templateCode": "{{rcs_tpl_card_v}}",
+                            "customParams": "{\"name\": \"Asha\"}"
+                          }
+                        },
+                        "custref1": "order-48213"
+                      }
+                    ]
+                  }
+                },
+                "rich-card-horizontal": {
+                  "summary": "Rich card, horizontal",
+                  "value": {
+                    "rcs": [
+                      {
+                        "sender": "{{rcssender}}",
+                        "recipient": "{{recipient1}}",
+                        "messageType": "Promotional",
+                        "contentMessage": {
+                          "templateMessage": {
+                            "templateCode": "{{rcs_tpl_card_h}}",
+                            "customParams": "{\"name\": \"Asha\"}"
+                          }
+                        },
+                        "custref1": "order-48213"
+                      }
+                    ]
+                  }
+                },
+                "carousel": {
+                  "summary": "Carousel",
+                  "value": {
+                    "rcs": [
+                      {
+                        "sender": "{{rcssender}}",
+                        "recipient": "{{recipient1}}",
+                        "messageType": "Promotional",
+                        "contentMessage": {
+                          "templateMessage": {
+                            "templateCode": "{{rcs_tpl_carousel}}",
+                            "customParams": "{\"name\": \"Asha\"}"
+                          }
+                        },
+                        "custref1": "order-48213"
                       }
                     ]
                   }
@@ -248,14 +445,21 @@
                   "value": {
                     "rcs": [
                       {
-                        "sender": "{{rcssender}}",
+                        "messageType": "Promotional",
                         "recipient": "{{recipient1}}",
-                        "messageType": "xx",
+                        "sender": "your_rcs_sender",
                         "contentMessage": {
-                          "text": "xx"
-                        }
+                          "text": "Your OTP is 482913"
+                        },
+                        "custref1": "",
+                        "custref2": "",
+                        "custref3": "",
+                        "custref4": "",
+                        "custref5": "",
+                        "custref6": ""
                       }
-                    ]
+                    ],
+                    "prefix": "+91"
                   }
                 },
                 "richcard-standalone": {
@@ -263,27 +467,52 @@
                   "value": {
                     "rcs": [
                       {
-                        "sender": "{{rcssender}}",
-                        "recipient": "{{recipient1}}",
                         "messageType": "Promotional",
+                        "recipient": "{{recipient1}}",
+                        "sender": "your_rcs_sender",
                         "contentMessage": {
                           "richCard": {
                             "standaloneCard": {
                               "cardOrientation": "VERTICAL",
                               "cardContent": {
-                                "title": "xx",
+                                "title": "Electronics Offer",
                                 "media": {
+                                  "height": "TALL",
                                   "contentInfo": {
-                                    "fileUrl": "xx",
-                                    "thumbnailUrl": ""
+                                    "fileUrl": "https://example.com/media/offer.jpg",
+                                    "thumbnailUrl": "https://example.com/media/offer_thumb.jpg"
                                   }
-                                }
+                                },
+                                "suggestions": [
+                                  {
+                                    "reply": {
+                                      "text": "Suggestion #1",
+                                      "postbackData": "suggestion_1"
+                                    }
+                                  },
+                                  {
+                                    "action": {
+                                      "text": "Shop Now",
+                                      "postbackData": "shop_now",
+                                      "openUrlAction": {
+                                        "url": "https://example.com/shop",
+                                        "application": "BROWSER"
+                                      }
+                                    }
+                                  }
+                                ]
                               }
                             }
                           }
-                        }
+                        },
+                        "custref1": "",
+                        "custref2": "",
+                        "custref3": "",
+                        "custref4": "",
+                        "custref5": ""
                       }
-                    ]
+                    ],
+                    "prefix": "+91"
                   }
                 },
                 "richcard-carousel": {
@@ -291,349 +520,90 @@
                   "value": {
                     "rcs": [
                       {
-                        "sender": "{{rcssender}}",
+                        "messageType": "Transactional",
                         "recipient": "{{recipient1}}",
-                        "messageType": "Promotional",
+                        "sender": "your_rcs_sender",
                         "contentMessage": {
                           "richCard": {
-                            "standaloneCard": {
-                              "cardOrientation": "VERTICAL",
-                              "cardContent": {
-                                "title": "xx",
-                                "media": {
-                                  "contentInfo": {
-                                    "fileUrl": "{{imageUrl}}",
-                                    "thumbnailUrl": ""
+                            "carouselCard": {
+                              "cardWidth": "MEDIUM",
+                              "cardContents": [
+                                {
+                                  "title": "New York Store",
+                                  "media": {
+                                    "height": "TALL",
+                                    "contentInfo": {
+                                      "fileUrl": "https://example.com/media/nyc.jpg",
+                                      "forceRefresh": false
+                                    }
+                                  }
+                                },
+                                {
+                                  "title": "Chicago Store",
+                                  "media": {
+                                    "height": "SHORT",
+                                    "contentInfo": {
+                                      "fileUrl": "https://example.com/media/chicago.jpg",
+                                      "forceRefresh": false
+                                    }
                                   }
                                 }
-                              }
+                              ]
                             }
                           }
+                        },
+                        "custref1": "",
+                        "custref2": "",
+                        "custref3": "",
+                        "custref4": "",
+                        "custref5": ""
+                      }
+                    ],
+                    "prefix": "+91"
+                  }
+                },
+                "one-to-many": {
+                  "summary": "One to many",
+                  "value": {
+                    "rcs": [
+                      {
+                        "messageType": "Transactional",
+                        "recipient": [
+                          "{{recipient1}}",
+                          "{{recipient2}}",
+                          "{{recipient2}}"
+                        ],
+                        "sender": "your_rcs_sender",
+                        "contentMessage": {
+                          "text": "Your order has shipped."
                         }
                       }
-                    ]
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/rcs/mediaupload": {
-      "post": {
-        "tags": [
-          "Media"
-        ],
-        "summary": "Media Upload",
-        "operationId": "rcs-media-upload-post",
-        "parameters": [
-          {
-            "name": "apikey",
-            "in": "header",
-            "schema": {
-              "type": "string"
-            },
-            "example": "{{apikey}}"
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "multipart/form-data": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "senderProfileName": {
-                    "type": "string"
-                  },
-                  "message_type": {
-                    "type": "string"
-                  },
-                  "file": {
-                    "type": "string",
-                    "format": "binary"
-                  }
-                }
-              },
-              "examples": {
-                "media-upload": {
-                  "summary": "Media Upload",
-                  "value": {
-                    "senderProfileName": "{{rcssender}}",
-                    "message_type": "xx"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/opt/out/rcs": {
-      "get": {
-        "tags": [
-          "Opt In/ Opt Out"
-        ],
-        "summary": "Get Opt Out",
-        "operationId": "rcs-get-opt-out-get",
-        "parameters": [
-          {
-            "name": "apikey",
-            "in": "header",
-            "schema": {
-              "type": "string"
-            },
-            "example": "{{apikey}}"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "Opt In/ Opt Out"
-        ],
-        "summary": "Remove Opt Out",
-        "operationId": "rcs-remove-opt-out-delete",
-        "parameters": [
-          {
-            "name": "apikey",
-            "in": "header",
-            "schema": {
-              "type": "string"
-            },
-            "example": "{{apikey}}"
-          },
-          {
-            "name": "number",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "example": "{{recipient}}"
-          },
-          {
-            "name": "sender",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "example": "{{rcssender}}"
-          },
-          {
-            "name": "message_type",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "example": "promotional"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "Opt In/ Opt Out"
-        ],
-        "summary": "Add Opt Out",
-        "operationId": "rcs-add-opt-out-post",
-        "parameters": [
-          {
-            "name": "apikey",
-            "in": "header",
-            "schema": {
-              "type": "string"
-            },
-            "example": "{{apikey}}"
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "numbers": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    }
-                  },
-                  "sender": {
-                    "type": "string"
-                  },
-                  "message_types": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    }
-                  }
-                }
-              },
-              "examples": {
-                "add-opt-out": {
-                  "summary": "Add Opt Out",
-                  "value": {
-                    "numbers": [
-                      "recipient1",
-                      "recipient2"
                     ],
-                    "sender": "{{rcssender}}",
-                    "message_types": [
-                      "promotional",
-                      "transactional"
-                    ]
+                    "prefix": "+91"
                   }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/opt/in/rcs": {
-      "get": {
-        "tags": [
-          "Opt In/ Opt Out"
-        ],
-        "summary": "Get Opt In",
-        "operationId": "rcs-get-opt-in-get",
-        "parameters": [
-          {
-            "name": "apikey",
-            "in": "header",
-            "schema": {
-              "type": "string"
-            },
-            "example": "{{apikey}}"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "Opt In/ Opt Out"
-        ],
-        "summary": "Remove Opt In",
-        "operationId": "rcs-remove-opt-in-delete",
-        "parameters": [
-          {
-            "name": "apikey",
-            "in": "header",
-            "schema": {
-              "type": "string"
-            },
-            "example": "{{apikey}}"
-          },
-          {
-            "name": "number",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "example": "{{recipient}}"
-          },
-          {
-            "name": "sender",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "example": "{{rcssender}}"
-          },
-          {
-            "name": "message_type",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "example": "promotional"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "Opt In/ Opt Out"
-        ],
-        "summary": "Add Opt In",
-        "operationId": "rcs-add-opt-in-post",
-        "parameters": [
-          {
-            "name": "apikey",
-            "in": "header",
-            "schema": {
-              "type": "string"
-            },
-            "example": "{{apikey}}"
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "numbers": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    }
-                  },
-                  "sender": {
-                    "type": "string"
-                  },
-                  "message_types": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    }
-                  }
-                }
-              },
-              "examples": {
-                "add-opt-in": {
-                  "summary": "Add Opt In",
+                },
+                "many-to-many": {
+                  "summary": "Many to many",
                   "value": {
-                    "numbers": [
-                      "{{recipient1}}",
-                      "{{recipient2}}"
+                    "rcs": [
+                      {
+                        "messageType": "Transactional",
+                        "recipient": "{{recipient1}}",
+                        "sender": "your_rcs_sender",
+                        "contentMessage": {
+                          "text": "Your order has shipped."
+                        }
+                      },
+                      {
+                        "messageType": "Transactional",
+                        "recipient": "{{recipient2}}",
+                        "sender": "your_rcs_sender",
+                        "contentMessage": {
+                          "text": "Your order is out for delivery."
+                        }
+                      }
                     ],
-                    "sender": "{{rcssender}}",
-                    "message_types": [
-                      "promotional",
-                      "transactional"
-                    ]
+                    "prefix": "+91"
                   }
                 }
               }
@@ -647,7 +617,7 @@
         }
       }
     },
-    "/rcs/templates": {
+    "/oapi/rcs/templates": {
       "post": {
         "operationId": "templates-create-template",
         "summary": "Create Template",
@@ -822,6 +792,467 @@
         "tags": [
           "Template"
         ]
+      }
+    },
+    "/oapi/templates/fetch": {
+      "post": {
+        "tags": [
+          "Fetch and delete templates"
+        ],
+        "summary": "Fetch templates",
+        "operationId": "rcs-fetch-templates-post",
+        "parameters": [
+          {
+            "name": "apikey",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{apikey}}"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "channel": {
+                    "type": "string"
+                  },
+                  "senderProfile": {
+                    "type": "string"
+                  },
+                  "messageType": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "createdDate": {
+                    "type": "string"
+                  },
+                  "templateName": {
+                    "type": "string"
+                  },
+                  "pageNo": {
+                    "type": "integer"
+                  },
+                  "limit": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "examples": {
+                "fetch-templates": {
+                  "summary": "Fetch templates",
+                  "value": {
+                    "channel": "rcs",
+                    "senderProfile": "Rcssenderprofile",
+                    "messageType": "Promotional",
+                    "status": "approved",
+                    "createdDate": "2025-06-23 12:02:28",
+                    "templateName": "store_carousel",
+                    "pageNo": 0,
+                    "limit": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/oapi/warcs/delete_template": {
+      "delete": {
+        "tags": [
+          "Fetch and delete templates"
+        ],
+        "summary": "Delete template",
+        "operationId": "rcs-delete-template-delete",
+        "parameters": [
+          {
+            "name": "apikey",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{apikey}}"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "channel": {
+                    "type": "string"
+                  },
+                  "senderProfile": {
+                    "type": "string"
+                  },
+                  "messageType": {
+                    "type": "string"
+                  },
+                  "templateName": {
+                    "type": "string"
+                  }
+                }
+              },
+              "examples": {
+                "delete-template": {
+                  "summary": "Delete template",
+                  "value": {
+                    "channel": "rcs",
+                    "senderProfile": "{{rcssender}}",
+                    "messageType": "Promotional",
+                    "templateName": "{{template_to_delete}}"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/oapi/rcs/mediaupload": {
+      "post": {
+        "tags": [
+          "Media"
+        ],
+        "summary": "Media",
+        "operationId": "rcs-media-post",
+        "parameters": [
+          {
+            "name": "apikey",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{apikey}}"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "senderProfileName": {
+                    "type": "string"
+                  },
+                  "message_type": {
+                    "type": "string"
+                  },
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "url": {
+                    "type": "string"
+                  }
+                }
+              },
+              "examples": {
+                "upload-media-file": {
+                  "summary": "Upload media: file",
+                  "value": {
+                    "senderProfileName": "{{rcssender}}",
+                    "message_type": "promotional"
+                  }
+                },
+                "upload-media-link": {
+                  "summary": "Upload media: link",
+                  "value": {
+                    "senderProfileName": "{{rcssender}}",
+                    "message_type": "promotional",
+                    "url": "{{imageUrl}}"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/oapi/opt/out/rcs": {
+      "get": {
+        "tags": [
+          "Opt-in and opt-out"
+        ],
+        "summary": "Get opt-out list",
+        "operationId": "rcs-get-opt-out-list-get",
+        "parameters": [
+          {
+            "name": "apikey",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{apikey}}"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Opt-in and opt-out"
+        ],
+        "summary": "Add opt-out",
+        "operationId": "rcs-add-opt-out-post",
+        "parameters": [
+          {
+            "name": "apikey",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{apikey}}"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "numbers": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "sender": {
+                    "type": "string"
+                  },
+                  "message_types": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "examples": {
+                "add-opt-out": {
+                  "summary": "Add opt-out",
+                  "value": {
+                    "numbers": [
+                      "{{recipient1}}"
+                    ],
+                    "sender": "{{rcssender}}",
+                    "message_types": [
+                      "promotional"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Opt-in and opt-out"
+        ],
+        "summary": "Remove opt-out",
+        "operationId": "rcs-remove-opt-out-delete",
+        "parameters": [
+          {
+            "name": "apikey",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{apikey}}"
+          },
+          {
+            "name": "number",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{recipient1}}"
+          },
+          {
+            "name": "sender",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{rcssender}}"
+          },
+          {
+            "name": "message_type",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "promotional"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/oapi/opt/in/rcs": {
+      "get": {
+        "tags": [
+          "Opt-in and opt-out"
+        ],
+        "summary": "Get opt-in list",
+        "operationId": "rcs-get-opt-in-list-get",
+        "parameters": [
+          {
+            "name": "apikey",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{apikey}}"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Opt-in and opt-out"
+        ],
+        "summary": "Add opt-in",
+        "operationId": "rcs-add-opt-in-post",
+        "parameters": [
+          {
+            "name": "apikey",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{apikey}}"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "numbers": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "sender": {
+                    "type": "string"
+                  },
+                  "message_types": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "examples": {
+                "add-opt-in": {
+                  "summary": "Add opt-in",
+                  "value": {
+                    "numbers": [
+                      "{{recipient1}}"
+                    ],
+                    "sender": "{{rcssender}}",
+                    "message_types": [
+                      "promotional"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Opt-in and opt-out"
+        ],
+        "summary": "Remove opt-in",
+        "operationId": "rcs-remove-opt-in-delete",
+        "parameters": [
+          {
+            "name": "apikey",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{apikey}}"
+          },
+          {
+            "name": "number",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{recipient1}}"
+          },
+          {
+            "name": "sender",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{rcssender}}"
+          },
+          {
+            "name": "message_type",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "promotional"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
       }
     }
   }

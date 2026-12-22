@@ -397,8 +397,8 @@ const pvRcs = (r, b, kind) => {
     const recips = Array.isArray(m.recipient) ? m.recipient : (m.recipient !== undefined ? [m.recipient] : []);
     if (!recips.length) r.err(`${p}.recipient`, "`recipient` is required.", null, d);
     recips.forEach((x, j) => pvAnyNumber(r, x, Array.isArray(m.recipient) ? `${p}.recipient[${j}]` : `${p}.recipient`, d, prefixSet));
-    if (m.ttl !== undefined && !/^\d+s$/.test(String(m.ttl))) r.err(`${p}.ttl`, "`ttl` must be digits followed by `s`, such as `\"1200s\"`.", "Jio rejects it with code 17.", d);
-    if (m.ttl !== undefined && m.expireTime !== undefined) r.err(p, "Send `ttl` or `expireTime`, not both.", "Jio rejects it with code 15.", d);
+    if (m.ttl !== undefined && !/^\d+s$/.test(String(m.ttl))) r.err(`${p}.ttl`, "`ttl` must be digits followed by `s`, such as `\"1200s\"`.", "The operator rejects it with code 17.", d);
+    if (m.ttl !== undefined && m.expireTime !== undefined) r.err(p, "Send `ttl` or `expireTime`, not both.", "The operator rejects it with code 15.", d);
     if (m.expireTime !== undefined && isNaN(Date.parse(m.expireTime))) r.err(`${p}.expireTime`, "`expireTime` must be an ISO 8601 time, such as `2026-11-02T15:01:23Z`.", null, d);
     const cm = m.contentMessage;
     if (!pvIsObj(cm)) { r.err(`${p}.contentMessage`, "`contentMessage` is required.", null, d); return; }

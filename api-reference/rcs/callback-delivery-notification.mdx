@@ -13,7 +13,7 @@ failed, or a user interaction such as a suggestion tap.
 
 ## Configure the callback
 
-Register your endpoint in the OneXtel portal under **Configuration → Add New Callback**. Set
+Register your endpoint in the OneXtel portal under **Config → Callback Configuration → + Add New Callback**. Set
 the channel to `RCS`, choose the event type you want to receive, set the HTTP method to `POST`,
 and enter your endpoint URL. The callback is bound to the API key you select, so a key without
 a registered callback sends messages but reports no status.
@@ -24,71 +24,54 @@ None of the parameters are individually mandatory, but **at least one must be co
 the callback to be valid. Select the fields you want in the callback configuration; only those
 are included in the payload.
 
-<ResponseField name="apiKey" type="string">
-  Unique authentication key used to identify and authorize the API request.
-</ResponseField>
-
 <ResponseField name="botId" type="string">
-  Identifier of the bot that handled or triggered the message or event.
-</ResponseField>
-
-<ResponseField name="messageId" type="string">
-  Unique ID assigned to the message for tracking. Use it to correlate the callback with the
-  `messageId` returned when you sent the message.
+  Your RCS sender. Inbound messages and button taps carry it as `sender`.
 </ResponseField>
 
 <ResponseField name="entityType" type="string">
-  Event type received in the callback — for example `USER_EVENT`.
-</ResponseField>
-
-<ResponseField name="message" type="string">
-  Actual message text or payload sent, or attempted to be delivered.
-</ResponseField>
-
-<ResponseField name="sendTime" type="string">
-  Timestamp when the message was originally sent.
-</ResponseField>
-
-<ResponseField name="sender" type="string">
-  Name or ID of the entity sending the message.
-</ResponseField>
-
-<ResponseField name="senderPhoneNumber" type="string">
-  Phone number from which the message was sent.
+  Kind of event: `STATUS_EVENT` for a delivery update, `USER_MESSAGE` for an inbound message or a
+  button tap.
 </ResponseField>
 
 <ResponseField name="userPhoneNumber" type="string">
-  Recipient's phone number.
+  The customer's phone number.
 </ResponseField>
 
-<ResponseField name="errCode" type="string">
-  Error code returned when message delivery fails. See
-  [RCS operator error codes](/api-reference/rcs/error-codes) for what each value means and
-  whether a retry is worthwhile.
+<ResponseField name="entity.messageId" type="string">
+  ID of the message. Match it with the `messageId` returned when you sent the message.
 </ResponseField>
 
-<ResponseField name="error" type="string">
-  Description of the error associated with `errCode`.
+<ResponseField name="entity.eventId" type="string">
+  ID of this event. Use it to ignore a callback you have already handled.
 </ResponseField>
 
-<ResponseField name="custref1" type="string">
-  Custom reference field 1, used for client-specific metadata.
+<ResponseField name="entity.eventType" type="string">
+  Delivery status, for example `FAILED`.
 </ResponseField>
 
-<ResponseField name="custref2" type="string">
-  Custom reference field 2, used for client-specific metadata.
+<ResponseField name="entity.sendTime" type="string">
+  Time of the event, in UTC.
 </ResponseField>
 
-<ResponseField name="custref3" type="string">
-  Custom reference field 3, used for client-specific metadata.
+<ResponseField name="entity.senderPhoneNumber" type="string">
+  Phone number the event came from.
 </ResponseField>
 
-<ResponseField name="custref4" type="string">
-  Custom reference field 4, used for client-specific metadata.
+<ResponseField name="entity.error.code" type="string">
+  HTTP status the operator returned.
 </ResponseField>
 
-<ResponseField name="custref5" type="string">
-  Custom reference field 5, used for client-specific metadata.
+<ResponseField name="entity.error.message" type="string">
+  What went wrong.
+</ResponseField>
+
+<ResponseField name="entity.error.errCode" type="string">
+  Error code. See [RCS error codes](/api-reference/rcs/error-codes) for what each value means and
+  whether to retry.
+</ResponseField>
+
+<ResponseField name="custref1 … custref5" type="string">
+  Your own references, returned unchanged.
 </ResponseField>
 
 <Note>
@@ -97,55 +80,33 @@ which makes them the simplest way to carry your own campaign or order identifier
 the callback. See [Send messages](/api-reference/rcs/send-messages).
 </Note>
 
-## Sample payloads
+## Sample payload
 
-<CodeGroup>
+A message that failed because RCS is off on the customer's phone:
 
-```json Incoming
+```json
 {
-  "submitTs": 1765261552576,
+  "botId": "YOUR_RCS_SENDER",
+  "custref1": "order-48213",
   "entity": {
-    "messageId": "<message id>",
-    "sendTime": "2025-12-09T06:25:51.585844Z",
-    "text": "Hey"
+    "error": {
+      "code": "404",
+      "message": "RCS disabled",
+      "errCode": "5"
+    },
+    "eventId": "EVENT_ID",
+    "eventType": "FAILED",
+    "messageId": "MESSAGE_ID",
+    "sendTime": "2026-12-17T06:25:52Z",
+    "senderPhoneNumber": "+919999999999"
   },
-  "sender": "workingp",
-  "userPhoneNumber": "<+91 user phone number>"
+  "entityType": "STATUS_EVENT",
+  "userPhoneNumber": "+919999999999"
 }
 ```
-
-```json Outgoing
-{
-  "api_key": "<apiKey>",
-  "custref1": "<custom reference>",
-  "custref2": "<custom reference>",
-  "custref3": "<custom reference>",
-  "custref4": "<custom reference>",
-  "custref5": "<custom reference>",
-  "entityType": "USER_EVENT",
-  "messageId": "<message id>",
-  "sendTime": "2025-12-09T06:25:52.857724Z",
-  "sender": "workingp",
-  "senderPhoneNumber": "<+91 sender phone number>",
-  "tuc_id": 2000,
-  "userPhoneNumber": "<+91 user phone number>"
-}
-```
-
-</CodeGroup>
-
-The **incoming** payload is what OneXtel receives from the RCS platform. The **outgoing**
-payload is what OneXtel posts to your endpoint — this is the one your handler must parse.
-
-<Warning>
-The outgoing sample sends the key as `api_key`, while the parameter table names it `apiKey`.
-The sample also carries a `tuc_id` field that is not in the parameter list. Both are reproduced
-as documented — confirm the exact field names against a live callback before you write strict
-parsing.
-</Warning>
 
 ## Related
 
 - [Send RCS messages](/api-reference/rcs/send-messages)
-- [RCS operator error codes](/api-reference/rcs/error-codes)
+- [RCS error codes](/api-reference/rcs/error-codes)
 - [RCS API overview](/api-reference/rcs/overview)

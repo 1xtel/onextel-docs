@@ -25,11 +25,11 @@ All requests are authenticated with the `apikey` header. See
 </ParamField>
 
 ```
-GET https://YOUR_DOMAIN/opt/out/rcs
+GET https://YOUR_DOMAIN/oapi/opt/out/rcs
 ```
 
 ```bash cURL
-curl --location 'https://YOUR_DOMAIN/opt/out/rcs' \
+curl --location 'https://YOUR_DOMAIN/oapi/opt/out/rcs' \
 --header 'apikey: YOUR_API_KEY'
 ```
 
@@ -85,7 +85,7 @@ curl --location 'https://YOUR_DOMAIN/opt/out/rcs' \
 </ParamField>
 
 ```
-POST https://YOUR_DOMAIN/opt/out/rcs
+POST https://YOUR_DOMAIN/oapi/opt/out/rcs
 ```
 
 <ParamField body="numbers" type="array" required>
@@ -109,7 +109,7 @@ POST https://YOUR_DOMAIN/opt/out/rcs
 ```
 
 ```bash cURL
-curl --location 'https://YOUR_DOMAIN/opt/out/rcs' \
+curl --location 'https://YOUR_DOMAIN/oapi/opt/out/rcs' \
 --header 'apikey: YOUR_API_KEY' \
 --header 'Content-Type: application/json' \
 --data '{
@@ -126,7 +126,7 @@ curl --location 'https://YOUR_DOMAIN/opt/out/rcs' \
 </ParamField>
 
 ```
-DELETE https://YOUR_DOMAIN/opt/out/rcs
+DELETE https://YOUR_DOMAIN/oapi/opt/out/rcs
 ```
 
 <ParamField query="number" type="string" required>
@@ -142,7 +142,7 @@ DELETE https://YOUR_DOMAIN/opt/out/rcs
 </ParamField>
 
 ```bash cURL
-curl --location --request DELETE 'https://YOUR_DOMAIN/opt/out/rcs?number=919999999999&sender=your_rcs_sender&message_type=promotional' \
+curl --location --request DELETE 'https://YOUR_DOMAIN/oapi/opt/out/rcs?number=919999999999&sender=your_rcs_sender&message_type=promotional' \
 --header 'apikey: YOUR_API_KEY'
 ```
 
@@ -155,11 +155,11 @@ curl --location --request DELETE 'https://YOUR_DOMAIN/opt/out/rcs?number=9199999
 </ParamField>
 
 ```
-GET https://YOUR_DOMAIN/opt/in/rcs
+GET https://YOUR_DOMAIN/oapi/opt/in/rcs
 ```
 
 ```bash cURL
-curl --location 'https://YOUR_DOMAIN/opt/in/rcs' \
+curl --location 'https://YOUR_DOMAIN/oapi/opt/in/rcs' \
 --header 'apikey: YOUR_API_KEY'
 ```
 
@@ -215,7 +215,7 @@ curl --location 'https://YOUR_DOMAIN/opt/in/rcs' \
 </ParamField>
 
 ```
-POST https://YOUR_DOMAIN/opt/in/rcs
+POST https://YOUR_DOMAIN/oapi/opt/in/rcs
 ```
 
 <ParamField body="numbers" type="array" required>
@@ -239,7 +239,7 @@ POST https://YOUR_DOMAIN/opt/in/rcs
 ```
 
 ```bash cURL
-curl --location 'https://YOUR_DOMAIN/opt/in/rcs' \
+curl --location 'https://YOUR_DOMAIN/oapi/opt/in/rcs' \
 --header 'apikey: YOUR_API_KEY' \
 --header 'Content-Type: application/json' \
 --data '{
@@ -256,7 +256,7 @@ curl --location 'https://YOUR_DOMAIN/opt/in/rcs' \
 </ParamField>
 
 ```
-DELETE https://YOUR_DOMAIN/opt/in/rcs
+DELETE https://YOUR_DOMAIN/oapi/opt/in/rcs
 ```
 
 <ParamField query="number" type="string" required>
@@ -272,6 +272,6 @@ DELETE https://YOUR_DOMAIN/opt/in/rcs
 </ParamField>
 
 ```bash cURL
-curl --location --request DELETE 'https://YOUR_DOMAIN/opt/in/rcs?number=919999999999&sender=your_rcs_sender&message_type=promotional' \
+curl --location --request DELETE 'https://YOUR_DOMAIN/oapi/opt/in/rcs?number=919999999999&sender=your_rcs_sender&message_type=promotional' \
 --header 'apikey: YOUR_API_KEY'
 ```

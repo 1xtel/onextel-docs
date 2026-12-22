@@ -47,6 +47,11 @@ so a WhatsApp message sent to it is not delivered.
 <ParamField body="wa[].recipient" type="string | array" required>
   Recipient phone number, without country prefix (prefix supplied separately via the
   root-level `prefix` field), or an array of up to 500 numbers. For a group, the group ID.
+  Leave it out when you send `recipient_bsuid`.
+</ParamField>
+<ParamField body="wa[].recipient_bsuid" type="string">
+  The customer's business-scoped user ID, for example `IN.0000000000000000`. Use it in place of
+  `recipient` when you don't have the phone number. See [Send to a BSUID](#send-to-a-bsuid).
 </ParamField>
 <ParamField body="wa[].sender" type="string" required>
   Sender's registered WhatsApp number. To send through a
@@ -100,6 +105,31 @@ so a WhatsApp message sent to it is not delivered.
     </ParamField>
   </Expandable>
 </ParamField>
+
+## Send to a BSUID
+
+A customer who hides their phone number reaches you with a business-scoped user ID (BSUID). Pass
+it in `recipient_bsuid` in place of `recipient`:
+
+```json
+{
+  "wa": [
+    {
+      "messaging_product": "whatsapp",
+      "recipient_type": "individual",
+      "recipient_bsuid": "IN.0000000000000000",
+      "sender": "919888888888",
+      "type": "template",
+      "template": { "name": "order_update", "language": { "code": "en_US" } }
+    }
+  ]
+}
+```
+
+- If a request has both a phone number and a BSUID, OneXtel uses the phone number.
+- A send to a BSUID can't fall back to another channel.
+
+See [Usernames and BSUID](/guides/whatsapp/usernames-and-bsuid).
 
 ## Send to many recipients
 
@@ -542,7 +572,7 @@ button, and a URL button.
             "parameters": [
               {
                 "type": "image",
-                "image": { "url": "https://example.com/offer-image.jpg" }
+                "image": { "link": "https://example.com/offer-image.jpg" }
               }
             ]
           },
@@ -558,7 +588,7 @@ button, and a URL button.
               {
                 "type": "limited_time_offer",
                 "limited_time_offer": {
-                  "expiration_time_ms": 1767225600000
+                  "expiration_time_ms": 1830277800000
                 }
               }
             ]
