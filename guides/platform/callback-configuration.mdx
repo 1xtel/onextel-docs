@@ -40,7 +40,8 @@ callback is the first thing to check.
     | <Icon icon="comment-dots" /> RCS | Incoming, Delivery Notification, URL Click, Button Click |
     | <Icon icon="comment-sms" /> SMS | Delivery Notification, URL Click |
 
-    One callback covers one type — see [One callback per event type](#one-callback-per-event-type).
+    One callback covers one type. See
+    [How many callbacks you need](#how-many-callbacks-you-need).
   </Step>
   <Step title="Set the request configuration">
     | Field | Description |
@@ -114,11 +115,14 @@ Never put credentials in the Callback URL itself. URLs are logged along the requ
 headers are the correct place for anything sensitive.
 </Warning>
 
-## One callback per event type
+## How many callbacks you need
 
 A callback covers a single event type, so an integration that needs delivery reports *and*
-inbound messages *and* button clicks needs a separate configuration for each — same channel,
+inbound messages *and* button clicks needs a separate configuration for each: same channel,
 same API key, different type and URL.
+
+An SMS API key can also have several callbacks for the same event, each with its own URL and its own
+fields. Use this to send the same delivery report to two systems.
 
 This is why plugin setup often involves creating two or three callbacks in a row. See the
 [MoEngage](/plugins/moengage) or [WebEngage](/plugins/webengage) setup steps for a worked
