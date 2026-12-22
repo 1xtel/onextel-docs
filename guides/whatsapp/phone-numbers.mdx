@@ -85,11 +85,13 @@ For what you can and can't do on the number, see [WhatsApp Coexistence](/guides/
 | --- | --- |
 | Phone Number, Phone Number ID | The business number and its Meta ID |
 | Display Name | The name customers see in WhatsApp |
-| Data Region | Where message data is stored |
+| Data Region | Where message data is stored. See [Data region](#data-region) |
 | Tier | Meta's messaging limit: how many different customers the number can message outside a customer service window in 24 hours. It grows as you send good-quality messages |
 | Quality | `GREEN` is good. `YELLOW` means take care. `RED` means customers are blocking or reporting you — cut back marketing |
 | Blue Tick | Whether the number has the verified business badge |
 | Status | `CONNECTED` means the number is ready to send |
+
+A **Coexistence** tag marks numbers that also run on the WhatsApp Business app.
 
 Click **Sync** to refresh tier, quality and status from Meta. **Filter** and **Download** sit above
 the list. Meta explains tiers in
@@ -100,6 +102,12 @@ A `RED` quality rating is the early warning before Meta restricts the number. Se
 marketing messages, check that the content is what customers signed up for, and honour every
 opt-out.
 </Warning>
+
+## Data region
+
+Meta can store a number's message data in one country. The **Data Region** column shows it. The
+available regions are Australia, Bahrain, Brazil, Canada, Germany, India, Indonesia, Japan, Singapore,
+South Africa, South Korea, Switzerland, the United Arab Emirates and the United Kingdom.
 
 ## Number pools
 
@@ -136,12 +144,15 @@ account.
 </Steps>
 
 Use the pool by ticking **Use number pool** in a [campaign](/guides/campaigns/create-a-campaign), or
-by sending the Pool ID as the sender in the API. You can also submit one template to every WABA
+by sending the Pool ID as `sender` in the
+[API](/api-reference/whatsapp/send-template-message). It also works as the WhatsApp sender in
+[fallback](/guides/omnichannel/fallback-overview). An API send fails with `900223` if the Pool ID is wrong
+or Number Pooling is switched off for your account. You can also submit one template to every WABA
 in a pool — see [Create WhatsApp templates](/guides/whatsapp/templates).
 
 The pool list shows **Pool Name**, **Pool ID**, **Description**, **Recurring Type**, **Total
 Numbers** and **Created Date**. A pool can't be edited: delete it from the **⋮** menu and create
-a new one. Two pools can't contain exactly the same numbers.
+a new one. You can't delete a pool that's in use. Two pools can't contain exactly the same numbers.
 
 ## Related
 

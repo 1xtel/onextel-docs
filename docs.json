@@ -101,6 +101,7 @@
                   "guides/whatsapp/usernames-and-bsuid",
                   "guides/whatsapp/templates",
                   "guides/whatsapp/bulk-template-upload",
+                  "guides/whatsapp/template-pools",
                   {
                     "group": "Template categories",
                     "pages": [
@@ -156,6 +157,7 @@
                 "pages": [
                   "guides/rcs-platform/sender-profiles",
                   "guides/rcs-platform/templates",
+                  "guides/rcs-platform/bulk-template-upload",
                   "guides/rcs-platform/template-guidelines"
                 ]
               },
@@ -259,8 +261,17 @@
               "api-reference/whatsapp/templates-delete",
               "api-reference/whatsapp/send-template-message",
               "api-reference/whatsapp/send-session-messages",
+              {
+                "group": "Groups",
+                "pages": [
+                  "api-reference/whatsapp/groups-overview",
+                  "api-reference/whatsapp/groups-manage",
+                  "api-reference/whatsapp/groups-participants"
+                ]
+              },
               "api-reference/whatsapp/media",
               "api-reference/whatsapp/opt-in-opt-out",
+              "api-reference/whatsapp/business-verification",
               {
                 "group": "Callbacks",
                 "pages": [
@@ -268,7 +279,8 @@
                   "api-reference/whatsapp/callback-incoming-messages",
                   "api-reference/whatsapp/callback-delivery-notification",
                   "api-reference/whatsapp/callback-button-clicks",
-                  "api-reference/whatsapp/callback-url-click"
+                  "api-reference/whatsapp/callback-url-click",
+                  "api-reference/whatsapp/callback-group-events"
                 ]
               },
               "api-reference/whatsapp/error-codes"

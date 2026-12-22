@@ -4,6 +4,7 @@ description: "Send SMS, RCS, and WhatsApp messages â€” with automatic fallback â
 ---
 
 import ImportOmnichannel from '/snippets/import-omnichannel.mdx';
+import YourDomain from '/snippets/your-domain.mdx';
 import { PostmanButton } from '/snippets/download-button.jsx';
 
 <PostmanButton href="/collections/onextel-omnichannel.json" file="onextel-omnichannel.postman_collection.json" />
@@ -19,8 +20,10 @@ request payload.
 ## Base URL
 
 ```
-https://api.onexaura.com
+https://YOUR_DOMAIN
 ```
+
+<YourDomain />
 
 ## Authentication
 
@@ -34,7 +37,7 @@ your OneXtel account.
 ## The send endpoint
 
 ```
-POST https://api.onexaura.com/oapi/send_sms
+POST https://YOUR_DOMAIN/oapi/send_sms
 ```
 
 Despite the `send_sms` path, this single endpoint accepts payloads for SMS, RCS, and

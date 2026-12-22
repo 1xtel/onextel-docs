@@ -246,6 +246,67 @@ The pricing object is what to reconcile billing against — `category` here is t
 actually charged at, which is not always the category you submitted the template under.
 </Note>
 
+## Group delivery statuses
+
+A message sent to a [WhatsApp group](/api-reference/whatsapp/groups-overview) reports its status once
+for each participant, so one message can bring several `delivered` and `read` callbacks.
+
+```json Payload
+{
+  "waba_id": "YOUR_WABA_ID",
+  "custref1": "order-48213",
+  "entry": [
+    {
+      "id": "YOUR_WABA_ID",
+      "changes": [
+        {
+          "field": "messages",
+          "value": {
+            "messaging_product": "whatsapp",
+            "metadata": {
+              "display_phone_number": "919888888888",
+              "phone_number_id": "YOUR_PHONE_NUMBER_ID"
+            },
+            "contacts": [
+              { "wa_id": "919999999999", "user_id": "IN.0000000000000000" }
+            ],
+            "statuses": [
+              {
+                "id": "MESSAGE_ID_IN.0000000000000000",
+                "status": "delivered",
+                "timestamp": "1795087530",
+                "recipient_type": "group",
+                "recipient_id": "YOUR_GROUP_ID",
+                "recipient_participant_id": "919999999999",
+                "recipient_user_id": "IN.0000000000000000"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
+```
+
+<ResponseField name="statuses[].id" type="string">
+  The message ID, an underscore, and the participant's BSUID. To match it to your send, take the part
+  before the first underscore.
+</ResponseField>
+<ResponseField name="statuses[].recipient_type" type="string">
+  `group` for a message sent to a group.
+</ResponseField>
+<ResponseField name="statuses[].recipient_id" type="string">
+  The group ID, in place of a phone number.
+</ResponseField>
+<ResponseField name="statuses[].recipient_participant_id" type="string">
+  The participant's phone number. It's missing when Meta doesn't share the number, for example for a
+  customer who uses a WhatsApp username.
+</ResponseField>
+<ResponseField name="statuses[].recipient_user_id" type="string">
+  The participant's [BSUID](/guides/whatsapp/usernames-and-bsuid). Use it to tell participants apart.
+</ResponseField>
+
 ## Related
 
 - [Callback events overview](/api-reference/whatsapp/callback-events)

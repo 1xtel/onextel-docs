@@ -21,7 +21,7 @@ from urllib.parse import parse_qsl, urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "openapi"
-DEFAULT_SERVER = "https://api.onexaura.com"
+DEFAULT_SERVER = "https://YOUR_DOMAIN"
 
 COLLECTION = ROOT / "collections" / "onextel-omnichannel.json"
 
@@ -376,6 +376,8 @@ def collection_paths(folders):
         url = req["url"]
         raw = url if isinstance(url, str) else url["raw"]
         path = re.sub(r"^(\{\{domain\}\}|https?://[^/]+)", "", raw).split("?")[0]
+        # Groups paths carry IDs: Postman variables become OpenAPI path parameters.
+        path = path.replace("{{wasender}}", "{phone_number}").replace("{{group_id}}", "{group_id}")
         grouped.setdefault((path, req["method"].lower()), []).append((trail, item))
 
     paths, used_ids = {}, set()
@@ -392,6 +394,8 @@ def collection_paths(folders):
         op["operationId"] = op_id
 
         params, seen = [], set()
+        for name in re.findall(r"\{(\w+)\}", path):
+            params.append({"name": name, "in": "path", "required": True, "schema": {"type": "string"}})
         for _, item in entries:
             req = item["request"]
             for h in req.get("header", []):

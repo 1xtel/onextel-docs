@@ -26,7 +26,7 @@ Both methods are accepted. A single request carries one `uuid` or a comma-separa
 to **500** per request.
 
 ```
-POST https://api.onexaura.com/get_status
+POST https://YOUR_DOMAIN/get_status
 ```
 
 Pass the API key and UUID as a JSON body.
@@ -42,7 +42,7 @@ Pass the API key and UUID as a JSON body.
 ### Example request
 
 ```bash cURL (POST)
-curl --location 'https://api.onexaura.com/get_status' \
+curl --location 'https://YOUR_DOMAIN/get_status' \
 --header 'Content-Type: application/json' \
 --data '{
   "key": "YOUR_API_KEY",
@@ -53,7 +53,7 @@ curl --location 'https://api.onexaura.com/get_status' \
 ## Pull status via GET
 
 ```
-GET https://api.onexaura.com/get_status
+GET https://YOUR_DOMAIN/get_status
 ```
 
 Pass the API key and UUID as query parameters.
@@ -71,11 +71,11 @@ Pass the API key and UUID as query parameters.
 <CodeGroup>
 
 ```bash cURL (GET, single)
-curl --location 'https://api.onexaura.com/get_status?key=YOUR_API_KEY&uuid=3Cnp6Hzi2FczczKA5VZ'
+curl --location 'https://YOUR_DOMAIN/get_status?key=YOUR_API_KEY&uuid=3Cnp6Hzi2FczczKA5VZ'
 ```
 
 ```bash cURL (GET, bulk)
-curl --location 'https://api.onexaura.com/get_status?key=YOUR_API_KEY&uuid=UUID_1,UUID_2,UUID_3'
+curl --location 'https://YOUR_DOMAIN/get_status?key=YOUR_API_KEY&uuid=UUID_1,UUID_2,UUID_3'
 ```
 
 </CodeGroup>

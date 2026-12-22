@@ -18,11 +18,11 @@ const PV_LABEL = {
 };
 
 const PV_SAMPLES = {
-  smsBroken: '{\n  "sms": [\n    {\n      "sender": "ONEXTL",\n      "recipient": "9823329163",\n      "type": "TRANS",\n      "messageBody": "1234 is your ONEXTEL verification code. Visit https://onextel.com/help",\n      "templateId": 1007206634501788500,\n      "entityId": "10019213851834602",\n      "unicode": 0,\n      "custRef1": { "CustomReference1": "order-1042", "CustomReference9": "x" }\n    }\n  ],\n  "campaignName": "OTP-OCT",\n  "prefix": "",\n  "validation": true,\n  "urlShortener": { "flag": 1, "urlDetails": [ { "longUrl": "https://onextel.com/help" } ] }\n}',
+  smsBroken: '{\n  "sms": [\n    {\n      "sender": "ONEXTL",\n      "recipient": "9999999999",\n      "type": "TRANS",\n      "messageBody": "1234 is your ONEXTEL verification code. Visit https://onextel.com/help",\n      "templateId": 1007206634501788500,\n      "entityId": "10019213851834602",\n      "unicode": 0,\n      "custRef1": { "CustomReference1": "order-1042", "CustomReference9": "x" }\n    }\n  ],\n  "campaignName": "OTP-OCT",\n  "prefix": "",\n  "validation": true,\n  "urlShortener": { "flag": 1, "urlDetails": [ { "longUrl": "https://onextel.com/help" } ] }\n}',
   sms: { sms: [{ sender: "ONEXTL", recipient: "919999999999", type: "SE", messageBody: "1234 is your ONEXTEL verification code.", templateId: "1007206634501788500", entityId: "1001921385183460200", unicode: 0, custRef1: { CustomReference1: "order-1042", CustomReference2: "123" } }], campaignName: "SMS2026", prefix: "", validation: true },
   intl: { key: "YOUR_API_KEY", listsms: [{ from: "OneXtel", to: "971501234567", body: "Your code is 4821.", clientsmsid: "c-1001" }] },
-  "wa-template": { wa: [{ messaging_product: "whatsapp", recipient_type: "individual", recipient: ["9999999999"], sender: "919217090193", type: "template", template: { name: "order_update", language: { code: "en_US" }, components: [{ type: "body", parameters: [{ type: "text", text: "Arjun" }, { type: "text", text: "1042" }] }] }, custref1: "order-1042" }], prefix: "+91", campaignName: "orders" },
-  "wa-session": { wa: [{ messaging_product: "whatsapp", recipient_type: "individual", recipient: "919999999999", sender: "919217090193", type: "interactive", interactive: { type: "button", body: { text: "Did your order arrive?" }, action: { buttons: [{ type: "reply", reply: { id: "yes", title: "Yes" } }, { type: "reply", reply: { id: "no", title: "No" } }] } } }] },
+  "wa-template": { wa: [{ messaging_product: "whatsapp", recipient_type: "individual", recipient: ["9999999999"], sender: "919888888888", type: "template", template: { name: "order_update", language: { code: "en_US" }, components: [{ type: "body", parameters: [{ type: "text", text: "Arjun" }, { type: "text", text: "1042" }] }] }, custref1: "order-1042" }], prefix: "+91", campaignName: "orders" },
+  "wa-session": { wa: [{ messaging_product: "whatsapp", recipient_type: "individual", recipient: "919999999999", sender: "919888888888", type: "interactive", interactive: { type: "button", body: { text: "Did your order arrive?" }, action: { buttons: [{ type: "reply", reply: { id: "yes", title: "Yes" } }, { type: "reply", reply: { id: "no", title: "No" } }] } } }] },
   "rcs-template": { rcs: [{ messageType: "Transactional", recipient: "9999999999", sender: "Acme_trans", ttl: "1200s", contentMessage: { templateMessage: { templateCode: "payment_success_onex", customParams: "{\"custom_param1\":\"Arjun\"}" } }, custref1: "pay-1042" }], prefix: "+91", campaignName: "payments" },
   "rcs-fallback": { rcs: [{ messageType: "Transactional", recipient: "9999999999", sender: "Acme_trans", ttl: "60s", contentMessage: { templateMessage: { templateCode: "payment_success_onex", customParams: "{\"custom_param1\":\"Arjun\"}" } }, custref1: "pay-1042" }], prefix: "+91", fallback: { fallback_id: "0004d861-8a30-47c3-90d4-c06eb391ec3a", fallback: true, wait_time: 90, sms: { sender: "ONEXTL", type: "SI", messageBody: "Payment of Rs 1499 received. Ref 1042.", templateId: "1007206634501788500", entityId: "1001921385183460200", unicode: 0, custRef1: { CustomReference1: "pay-1042" } } } },
   "rcs-message": { rcs: [{ messageType: "Promotional", recipient: "9999999999", sender: "Acme_promo", contentMessage: { richCard: { standaloneCard: { cardOrientation: "VERTICAL", cardContent: { title: "Festive offer", description: "Up to 40% off this week.", media: { height: "MEDIUM", contentInfo: { fileUrl: "https://example.com/banner.jpg" } }, suggestions: [{ action: { displayText: "Shop now", openUrlAction: { url: "https://example.com/sale" } } }] } } } } }], prefix: "+91" },
@@ -189,11 +189,17 @@ const pvIntlList = (r, b) => {
 
 const pvWaCommon = (r, m, p, d) => {
   if (m.messaging_product !== "whatsapp") r.err(`${p}.messaging_product`, "`messaging_product` must be `\"whatsapp\"`.", null, d);
-  if (m.recipient_type === undefined) r.err(`${p}.recipient_type`, "`recipient_type` is required: `\"individual\"`.", null, d);
-  else if (m.recipient_type !== "individual") r.err(`${p}.recipient_type`, "`recipient_type` must be `\"individual\"`.", null, d);
+  if (m.recipient_type === undefined) r.err(`${p}.recipient_type`, "`recipient_type` is required: `\"individual\"`, or `\"group\"` for a WhatsApp group.", null, d);
+  else if (!["individual", "group"].includes(m.recipient_type)) r.err(`${p}.recipient_type`, "`recipient_type` must be `\"individual\"` or `\"group\"`.", null, d);
   if (!pvRequireStr(r, m, "sender", `${p}.sender`, null, d)) return;
   const s = pvDigits(m.sender);
   if (s.length >= 16 && s === String(m.sender)) r.warn(`${p}.sender`, "This looks like a WhatsApp Business Account ID. `sender` takes the business phone number, with its country code.", "A WABA ID is rejected as `API_Invalid_Sender`.", d);
+};
+
+const pvWaGroup = (r, m, p, d) => {
+  if (Array.isArray(m.recipient)) r.err(`${p}.recipient`, "For a group, `recipient` is one group ID as a string, not an array.", null, d);
+  else if (/^\+?\d{8,15}$/.test(String(m.recipient || ""))) r.warn(`${p}.recipient`, "This looks like a phone number. With `recipient_type` set to `\"group\"`, `recipient` takes the group ID.", null, d);
+  if (m.type === "interactive") r.err(`${p}.type`, "Interactive messages can't be sent to a group. Send text, media or a template.", null, d);
 };
 
 const pvWaTemplate = (r, b) => {
@@ -208,7 +214,8 @@ const pvWaTemplate = (r, b) => {
     if (m.type !== "template") r.err(`${p}.type`, "`type` must be `\"template\"` for a template message.", null, d);
     const recips = Array.isArray(m.recipient) ? m.recipient : (m.recipient !== undefined ? [m.recipient] : []);
     if (!recips.length) r.err(`${p}.recipient`, "`recipient` is required.", null, d);
-    recips.forEach((x, j) => pvAnyNumber(r, x, Array.isArray(m.recipient) ? `${p}.recipient[${j}]` : `${p}.recipient`, d, prefixSet));
+    if (m.recipient_type === "group") pvWaGroup(r, m, p, d);
+    else recips.forEach((x, j) => pvAnyNumber(r, x, Array.isArray(m.recipient) ? `${p}.recipient[${j}]` : `${p}.recipient`, d, prefixSet));
     const t = m.template;
     if (!pvIsObj(t)) { r.err(`${p}.template`, "`template` is required: `name`, `language.code` and `components`.", null, d); return; }
     pvRequireStr(r, t, "name", `${p}.template.name`, "Rejected by Meta: template does not exist (132001).", d);
@@ -284,7 +291,7 @@ const pvWaSession = (r, b) => {
     const p = `wa[${i}]`;
     if (!pvIsObj(m)) { r.err(p, "Each entry must be an object.", null, d); return; }
     pvWaCommon(r, m, p, d);
-    if (m.recipient === undefined) r.err(`${p}.recipient`, "`recipient` is required.", null, d); else pvAnyNumber(r, m.recipient, `${p}.recipient`, d, prefixSet);
+    if (m.recipient === undefined) r.err(`${p}.recipient`, "`recipient` is required.", null, d); else if (m.recipient_type === "group") pvWaGroup(r, m, p, d); else (Array.isArray(m.recipient) ? m.recipient : [m.recipient]).forEach((x, j) => pvAnyNumber(r, x, Array.isArray(m.recipient) ? `${p}.recipient[${j}]` : `${p}.recipient`, d, prefixSet));
     const media = ["image", "video", "audio", "document", "sticker"];
     const types = ["text", ...media, "interactive", "contacts"];
     if (!types.includes(m.type)) { r.err(`${p}.type`, `\`type\` must be one of ${types.map((x) => "`" + x + "`").join(", ")}.`, null, d); return; }

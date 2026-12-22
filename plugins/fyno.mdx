@@ -14,9 +14,9 @@ channels use the same default domain; only the endpoint differs, and Fyno fills 
 
 | Channel | API key | Default domain | Endpoint |
 | --- | --- | --- | --- |
-| <Icon icon="comment-sms" /> SMS | Required | `api.onexaura.com` | `/send_sms` |
-| <Icon icon="whatsapp" /> WhatsApp | Required | `api.onexaura.com` | `/oapi/send_sms` |
-| <Icon icon="comment-dots" /> RCS | Required | `api.onexaura.com` | `/oapi/send_sms` |
+| <Icon icon="comment-sms" /> SMS | Required | Your OneXtel API domain | `/send_sms` |
+| <Icon icon="whatsapp" /> WhatsApp | Required | Your OneXtel API domain | `/oapi/send_sms` |
+| <Icon icon="comment-dots" /> RCS | Required | Your OneXtel API domain | `/oapi/send_sms` |
 
 ## Open the integration in Fyno
 
@@ -44,7 +44,7 @@ account with the payload below, so delivery reports reach Fyno. See
     | --- | --- |
     | **Integration name** | A name for this integration. |
     | **API type** | **Omnichannel (V2)**. |
-    | **Domain** | The OneXtel domain. The default is `api.onexaura.com`. |
+    | **Domain** | The OneXtel domain. Keep the default that Fyno fills in, unless OneXtel gave you a different one. |
     | **Endpoint** | Filled in as `/send_sms`. Don't change it. |
     | **Category** | **Service Implicit**, **Promotional** or **Transactional**. |
     | **API key** | Your OneXtel SMS API key. |
@@ -67,7 +67,7 @@ account with the payload below, so delivery reports reach Fyno. See
     | Field | What to enter |
     | --- | --- |
     | **Integration name** | A name for this integration. |
-    | **Domain** | The OneXtel domain. The default is `api.onexaura.com`. |
+    | **Domain** | The OneXtel domain. Keep the default that Fyno fills in, unless OneXtel gave you a different one. |
     | **API key** | Your OneXtel RCS API key. |
     | **Sender** | Your RCS sender profile. |
     | **Category** | **Transactional**, **Promotional** or **Notification**. This sets the message type in OneXtel. |
@@ -89,7 +89,7 @@ account with the payload below, so delivery reports reach Fyno. See
     | Field | What to enter |
     | --- | --- |
     | **Integration name** | A name for this integration. |
-    | **Domain** | The OneXtel domain. The default is `api.onexaura.com`. |
+    | **Domain** | The OneXtel domain. Keep the default that Fyno fills in, unless OneXtel gave you a different one. |
     | **Sender** | Your WhatsApp sender number. |
     | **API key** | Your OneXtel WhatsApp API key. |
     | **WABA ID** | Your WhatsApp Business Account ID. |

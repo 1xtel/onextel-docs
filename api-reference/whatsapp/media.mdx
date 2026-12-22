@@ -44,10 +44,10 @@ or the other, not both.
 ### Sample cURL request
 
 ```bash
-curl --location 'https://api.onexaura.com/oapi/wa/mediaupload' \
+curl --location 'https://YOUR_DOMAIN/oapi/wa/mediaupload' \
 --header 'accept: application/json' \
 --header 'apikey: YOUR_API_KEY' \
---form 'phone_number="919217160065"' \
+--form 'phone_number="919888888888"' \
 --form 'file=@"<media file name>"'
 ```
 
@@ -55,7 +55,7 @@ curl --location 'https://api.onexaura.com/oapi/wa/mediaupload' \
 
 ```json
 {
-  "phone_number": "919217160065",
+  "phone_number": "919888888888",
   "file": "binary file data"
 }
 ```
@@ -80,7 +80,7 @@ curl --location 'https://api.onexaura.com/oapi/wa/mediaupload' \
     "id": "27015499406910550",
     "status": "success",
     "http_status": 200,
-    "onextel_media_url": "https://warcssm.1xtel.co/media/media/543e3517-9efc-4e72-8c0c-5027530f1cc7/titan20.jpeg"
+    "onextel_media_url": "https://example.com/media/543e3517-9efc-4e72-8c0c-5027530f1cc7/banner.jpeg"
 }
 ```
 
@@ -127,7 +127,7 @@ Retrieves the hosted URL for a previously uploaded media item by its media ID.
 ### Sample cURL request
 
 ```bash
-curl --location 'https://api.onexaura.com/oapi/wa/media?mediaId=YOUR_MEDIA_ID&phoneNumber=919999999999' \
+curl --location 'https://YOUR_DOMAIN/oapi/wa/media?mediaId=YOUR_MEDIA_ID&phoneNumber=919999999999' \
 --header 'apiKey: YOUR_API_KEY'
 ```
 
@@ -158,6 +158,6 @@ Downloads the media file content for a given hosted media URL.
 ### Sample cURL request
 
 ```bash
-curl --location 'https://api.onexaura.com/oapi/wa/download-media?mediaUrl=YOUR_MEDIA_URL&phoneNumber=919999999999' \
+curl --location 'https://YOUR_DOMAIN/oapi/wa/download-media?mediaUrl=YOUR_MEDIA_URL&phoneNumber=919999999999' \
 --header 'apiKey: YOUR_API_KEY'
 ```

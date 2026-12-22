@@ -1,0 +1,283 @@
+---
+title: "Manage group participants"
+description: "Share or reset a WhatsApp group invite link, approve or reject join requests, and remove participants through the OneXtel API."
+---
+
+import { PostmanButton } from '/snippets/download-button.jsx';
+
+<PostmanButton href="/collections/onextel-omnichannel.json" file="onextel-omnichannel.postman_collection.json" />
+
+People join a group through its invite link. These endpoints control the link and who gets in. To send
+the link in a WhatsApp message, see
+[Send a group invite](/api-reference/whatsapp/send-template-message#send-a-group-invite).
+
+## Path parameters and headers
+
+Every request on this page takes these.
+
+<ParamField header="apikey" type="string" required>
+  API key for the TUC that owns the phone number.
+</ParamField>
+<ParamField path="phone_number" type="string" required>
+  Your WhatsApp business number with its country code and no `+`, for example `919888888888`.
+</ParamField>
+<ParamField path="group_id" type="string" required>
+  The group ID. It arrives on the
+  [group created callback](/api-reference/whatsapp/callback-group-events#group-created), and
+  [List active groups](/api-reference/whatsapp/groups-manage#list-active-groups) returns it.
+</ParamField>
+
+## Get the invite link
+
+```text
+GET /oapi/wa_groups/{phone_number}/{group_id}/get_invite_link
+```
+
+```bash cURL
+curl --location --request GET 'https://YOUR_DOMAIN/oapi/wa_groups/919888888888/YOUR_GROUP_ID/get_invite_link' \
+--header 'apikey: YOUR_API_KEY'
+```
+
+```json Response
+{
+  "messaging_product": "whatsapp",
+  "invite_link": "https://chat.whatsapp.com/LINK_ID"
+}
+```
+
+The link doesn't expire. It stops working only when you reset it or delete the group.
+
+## Reset the invite link
+
+```text
+POST /oapi/wa_groups/{phone_number}/{group_id}/reset_invite_link
+```
+
+Makes a new link. Use it when a link has reached people who shouldn't have it.
+
+<Warning>
+Every earlier link stops working at once, including links in invites you've already sent.
+</Warning>
+
+<ParamField body="messaging_product" type="string" required>
+  Always `"whatsapp"`.
+</ParamField>
+
+```bash cURL
+curl --location --request POST 'https://YOUR_DOMAIN/oapi/wa_groups/919888888888/YOUR_GROUP_ID/reset_invite_link' \
+--header 'apikey: YOUR_API_KEY' \
+--header 'Content-Type: application/json' \
+--data '{
+  "messaging_product": "whatsapp"
+}'
+```
+
+```json Response
+{
+  "messaging_product": "whatsapp",
+  "invite_link": "https://chat.whatsapp.com/NEW_LINK_ID"
+}
+```
+
+## List join requests
+
+```text
+GET /oapi/wa_groups/{phone_number}/{group_id}/get_join_requests
+```
+
+Lists people waiting to join a group created with `approval_required`. Each new request also arrives
+on your [callback](/api-reference/whatsapp/callback-group-events#join-requested-or-withdrawn), so you
+don't need to poll.
+
+<ParamField query="after" type="string">
+  The `paging.cursors.after` value from the last response, to get the next page.
+</ParamField>
+<ParamField query="before" type="string">
+  The `paging.cursors.before` value, to get the previous page.
+</ParamField>
+
+```bash cURL
+curl --location --request GET 'https://YOUR_DOMAIN/oapi/wa_groups/919888888888/YOUR_GROUP_ID/get_join_requests' \
+--header 'apikey: YOUR_API_KEY'
+```
+
+```json Response
+{
+  "data": [
+    {
+      "join_request_id": "JOIN_REQUEST_ID",
+      "wa_id": "919999999999",
+      "user_id": "IN.0000000000000000",
+      "creation_timestamp": 1793621963
+    }
+  ],
+  "paging": {
+    "cursors": {
+      "before": "BEFORE_CURSOR",
+      "after": "AFTER_CURSOR"
+    }
+  }
+}
+```
+
+## Approve join requests
+
+```text
+POST /oapi/wa_groups/{phone_number}/{group_id}/approve_join_requests
+```
+
+<ParamField body="messaging_product" type="string" required>
+  Always `"whatsapp"`.
+</ParamField>
+<ParamField body="join_requests" type="string[]" required>
+  One or more `join_request_id` values.
+</ParamField>
+
+```bash cURL
+curl --location --request POST 'https://YOUR_DOMAIN/oapi/wa_groups/919888888888/YOUR_GROUP_ID/approve_join_requests' \
+--header 'apikey: YOUR_API_KEY' \
+--header 'Content-Type: application/json' \
+--data '{
+  "messaging_product": "whatsapp",
+  "join_requests": [
+    "JOIN_REQUEST_ID"
+  ]
+}'
+```
+
+<CodeGroup>
+
+```json All approved
+{
+  "messaging_product": "whatsapp",
+  "approved_join_requests": [
+    "JOIN_REQUEST_ID"
+  ]
+}
+```
+
+```json Some failed
+{
+  "messaging_product": "whatsapp",
+  "approved_join_requests": [
+    "JOIN_REQUEST_ID_1"
+  ],
+  "failed_join_requests": [
+    {
+      "join_request_id": "JOIN_REQUEST_ID_2",
+      "errors": [
+        {
+          "code": "ERROR_CODE",
+          "title": "ERROR_TITLE",
+          "message": "ERROR_MESSAGE",
+          "error_data": {
+            "details": "ERROR_DETAILS"
+          }
+        }
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": "ERROR_CODE",
+      "title": "ERROR_TITLE",
+      "message": "ERROR_MESSAGE",
+      "error_data": {
+        "details": "ERROR_DETAILS"
+      }
+    }
+  ]
+}
+```
+
+</CodeGroup>
+
+An approved person enters the group by tapping the invite link again. You then get a
+[participant joined](/api-reference/whatsapp/callback-group-events#participant-joined) callback. If
+some requests failed, resend only the ones in `failed_join_requests`.
+
+## Reject join requests
+
+```text
+DELETE /oapi/wa_groups/{phone_number}/{group_id}/reject_join_requests
+```
+
+<ParamField body="messaging_product" type="string" required>
+  Always `"whatsapp"`.
+</ParamField>
+<ParamField body="join_requests" type="string[]" required>
+  One or more `join_request_id` values.
+</ParamField>
+
+```bash cURL
+curl --location --request DELETE 'https://YOUR_DOMAIN/oapi/wa_groups/919888888888/YOUR_GROUP_ID/reject_join_requests' \
+--header 'apikey: YOUR_API_KEY' \
+--header 'Content-Type: application/json' \
+--data '{
+  "messaging_product": "whatsapp",
+  "join_requests": [
+    "JOIN_REQUEST_ID"
+  ]
+}'
+```
+
+```json Response
+{
+  "messaging_product": "whatsapp",
+  "rejected_join_requests": [
+    "JOIN_REQUEST_ID"
+  ]
+}
+```
+
+Requests that fail are listed in `failed_join_requests`, as for approval. Rejecting someone doesn't
+block them: they can ask to join again from the same link. To stop that,
+[reset the invite link](#reset-the-invite-link).
+
+## Remove participants
+
+```text
+DELETE /oapi/wa_groups/{phone_number}/{group_id}/remove_participants
+```
+
+<Warning>
+A person you remove can't rejoin with the invite link.
+</Warning>
+
+<ParamField body="messaging_product" type="string" required>
+  Always `"whatsapp"`.
+</ParamField>
+<ParamField body="participants" type="object[]" required>
+  1 to 8 objects, each with a `user`: the phone number with its country code, for example
+  `{ "user": "919999999999" }`.
+</ParamField>
+
+```bash cURL
+curl --location --request DELETE 'https://YOUR_DOMAIN/oapi/wa_groups/919888888888/YOUR_GROUP_ID/remove_participants' \
+--header 'apikey: YOUR_API_KEY' \
+--header 'Content-Type: application/json' \
+--data '{
+  "messaging_product": "whatsapp",
+  "participants": [
+    {
+      "user": "919999999999"
+    }
+  ]
+}'
+```
+
+```json Response
+{
+  "messaging_product": "whatsapp",
+  "request_id": "YOUR_REQUEST_ID"
+}
+```
+
+The [participant left or removed](/api-reference/whatsapp/callback-group-events#participant-left-or-removed)
+callback lists who was removed and who wasn't. Your own number always stays in the group as its admin.
+
+## Related
+
+- [Manage groups](/api-reference/whatsapp/groups-manage)
+- [Group event callbacks](/api-reference/whatsapp/callback-group-events)
+- [WhatsApp Groups API](/api-reference/whatsapp/groups-overview)

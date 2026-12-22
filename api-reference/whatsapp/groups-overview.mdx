@@ -1,0 +1,136 @@
+---
+title: "WhatsApp Groups API"
+description: "Create WhatsApp groups, invite customers and message them from your business number: who can use groups, the limits and every endpoint."
+---
+
+import { PostmanButton } from '/snippets/download-button.jsx';
+
+<PostmanButton href="/collections/onextel-omnichannel.json" file="onextel-omnichannel.postman_collection.json" />
+
+The Groups API creates and runs WhatsApp groups from your business number. Use it for a small group
+around one order, booking or support case, where several people need the same updates.
+
+Groups are invite-only. You can't add anyone directly: you create the group, send its invite link,
+and each person decides whether to join.
+
+## Who can use groups
+
+| Requirement | Details |
+| --- | --- |
+| Official Business Account | Your WhatsApp number must have Meta's verified business badge |
+| Cloud API number | Numbers on the WhatsApp Business app, including [Coexistence](/guides/whatsapp/coexistence) numbers, can't use groups. Neither can numbers set up for Meta's Multi-solution Conversations |
+| Callback for group events | Results arrive on your callback URL. Ask OneXtel support to turn on [group events](/api-reference/whatsapp/callback-group-events) for it |
+
+## Limits
+
+| Limit | Value |
+| --- | --- |
+| Participants in a group, not counting your business | 8 |
+| Groups for each business number | 10,000 |
+| Businesses in a group | 1 |
+| Group name (`subject`) | 1 to 128 characters |
+| Description | Up to 2,048 characters |
+| Group picture | JPEG, square, at least 192 × 192 px, up to 5 MB |
+
+What a group can't do:
+
+- **No interactive messages.** Buttons, lists and carousels sent without a template don't work in a group.
+- **No authentication templates.** Send one-time passcodes to one person.
+- **No calls**, disappearing messages, view-once messages or commerce messages.
+- **No editing or deleting** a message after you send it.
+- **No return after removal.** A person you remove can't rejoin with the invite link.
+
+## Endpoints
+
+Paths start with `/oapi/wa_groups/{phone_number}`.
+
+| API | Method | Path after the phone number | Result |
+| --- | --- | --- | --- |
+| [Create a group](/api-reference/whatsapp/groups-manage#create-a-group) | POST | `/create_group` | Callback |
+| [List active groups](/api-reference/whatsapp/groups-manage#list-active-groups) | GET | `/get_active_groups` | Response |
+| [Get group details](/api-reference/whatsapp/groups-manage#get-group-details) | GET | `/{group_id}/get_info` | Response |
+| [Update a group](/api-reference/whatsapp/groups-manage#update-a-group) | POST | `/{group_id}/update_settings` | Callback |
+| [Delete a group](/api-reference/whatsapp/groups-manage#delete-a-group) | DELETE | `/{group_id}/delete_group` | Callback |
+| [Get the invite link](/api-reference/whatsapp/groups-participants#get-the-invite-link) | GET | `/{group_id}/get_invite_link` | Response |
+| [Reset the invite link](/api-reference/whatsapp/groups-participants#reset-the-invite-link) | POST | `/{group_id}/reset_invite_link` | Response |
+| [List join requests](/api-reference/whatsapp/groups-participants#list-join-requests) | GET | `/{group_id}/get_join_requests` | Response |
+| [Approve join requests](/api-reference/whatsapp/groups-participants#approve-join-requests) | POST | `/{group_id}/approve_join_requests` | Response |
+| [Reject join requests](/api-reference/whatsapp/groups-participants#reject-join-requests) | DELETE | `/{group_id}/reject_join_requests` | Response |
+| [Remove participants](/api-reference/whatsapp/groups-participants#remove-participants) | DELETE | `/{group_id}/remove_participants` | Callback |
+
+To message a group, use the send API, `POST /oapi/send_sms`:
+
+- [Send a group invite](/api-reference/whatsapp/send-template-message#send-a-group-invite)
+- [Send a template to a group](/api-reference/whatsapp/send-template-message#send-a-template-to-a-group)
+- [Send text or media to a group](/api-reference/whatsapp/send-session-messages#send-to-a-group)
+
+## Results that arrive later
+
+Where the table says **Callback**, the response only confirms that the request was accepted. It
+carries a `request_id`, and the callback with the same `request_id` tells you what happened. Save the
+`request_id` with your own record so you can match the two.
+
+<Warning>
+Don't resend a create, update, remove or delete request because the result hasn't arrived. Check your
+callback first: sending Create a group twice makes two groups.
+</Warning>
+
+## Set up your first group
+
+<Steps>
+  <Step title="Get the invite template approved">
+    In Meta's WhatsApp Manager, open **Template Library**, choose **Group invite link**, pick a
+    template, name it and submit it. Leave the text as it is so the template stays in the Utility
+    category.
+  </Step>
+  <Step title="Create the group">
+    Call [Create a group](/api-reference/whatsapp/groups-manage#create-a-group) and save the
+    `request_id`.
+  </Step>
+  <Step title="Save the group ID">
+    The [group created callback](/api-reference/whatsapp/callback-group-events#group-created) brings
+    the `group_id` and the invite link.
+  </Step>
+  <Step title="Invite people">
+    [Send a group invite](/api-reference/whatsapp/send-template-message#send-a-group-invite) to each
+    person.
+  </Step>
+  <Step title="Approve requests, if you chose approval">
+    With `join_approval_mode` set to `approval_required`,
+    [approve each join request](/api-reference/whatsapp/groups-participants#approve-join-requests).
+  </Step>
+  <Step title="Message the group">
+    [Send text or media](/api-reference/whatsapp/send-session-messages#send-to-a-group), or
+    [a template](/api-reference/whatsapp/send-template-message#send-a-template-to-a-group), to the
+    group ID. Replies carry the `group_id` on your
+    [incoming message callback](/api-reference/whatsapp/callback-incoming-messages#messages-from-a-group).
+  </Step>
+</Steps>
+
+## Errors
+
+Errors use the same shape in responses and callbacks:
+
+```json Error
+{
+  "code": 131201,
+  "title": "ERROR_TITLE",
+  "message": "ERROR_MESSAGE",
+  "error_data": {
+    "details": "ERROR_DETAILS"
+  }
+}
+```
+
+| What you see | Likely cause | What to do |
+| --- | --- | --- |
+| Every group request is refused for a number | The number isn't an Official Business Account, or runs on the WhatsApp Business app | Check it against [Who can use groups](#who-can-use-groups) |
+| You have a `request_id` but no group | The group wasn't created, or group events aren't on for your callback | Look for a `group_create` event with `errors`, then ask OneXtel support to check your callback |
+| The invite template fails | The template isn't approved, or the `group_id` parameter is missing | Check the template's status, and that the body carries a `group_id` parameter |
+| Only part of an update was applied | One item failed, such as a picture that isn't square | Read `update_successful` for each item in the [settings callback](/api-reference/whatsapp/callback-group-events#group-settings-updated) |
+| Error `131201` | A request for several people worked for only some of them | Resend only the ones listed as failed |
+| An old invite link stopped working | The link was reset | Send a new invite |
+| A person can't join | The group already has 8 participants, or you removed that person earlier | Remove someone, or create another group |
+| `suspended` is `true` | WhatsApp suspended the group | Wait for the [`group_suspend_cleared`](/api-reference/whatsapp/callback-group-events#group-suspended) event |
+
+Retry network errors and HTTP `5xx` responses with a growing delay.

@@ -1040,12 +1040,9 @@
                   }
                 ],
                 "url": {
-                  "raw": "https://api.onexaura.com/oapi/meta/templates/fetch?limit=500",
-                  "protocol": "https",
+                  "raw": "{{domain}}/oapi/meta/templates/fetch?limit=500",
                   "host": [
-                    "api",
-                    "onexaura",
-                    "com"
+                    "{{domain}}"
                   ],
                   "path": [
                     "oapi",
@@ -1190,6 +1187,70 @@
                   ]
                 }
               }
+            },
+            {
+              "name": "Group Invite Link",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{domain}}/oapi/send_sms",
+                  "host": [
+                    "{{domain}}"
+                  ],
+                  "path": [
+                    "oapi",
+                    "send_sms"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"wa\": [\n        {\n            \"messaging_product\": \"whatsapp\",\n            \"recipient_type\": \"individual\",\n            \"recipient\": [\n                \"{{recipient1}}\"\n            ],\n            \"sender\": \"{{wasender}}\",\n            \"type\": \"template\",\n            \"template\": {\n                \"name\": \"YOUR_INVITE_TEMPLATE\",\n                \"language\": {\n                    \"code\": \"en_US\"\n                },\n                \"components\": [\n                    {\n                        \"type\": \"body\",\n                        \"parameters\": [\n                            {\n                                \"type\": \"group_id\",\n                                \"group_id\": \"{{group_id}}\"\n                            }\n                        ]\n                    }\n                ]\n            },\n            \"custref1\": \"order-48213\"\n        }\n    ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Template to Group",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{domain}}/oapi/send_sms",
+                  "host": [
+                    "{{domain}}"
+                  ],
+                  "path": [
+                    "oapi",
+                    "send_sms"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"wa\": [\n        {\n            \"messaging_product\": \"whatsapp\",\n            \"recipient_type\": \"group\",\n            \"recipient\": \"{{group_id}}\",\n            \"sender\": \"{{wasender}}\",\n            \"type\": \"template\",\n            \"template\": {\n                \"name\": \"delivery_update\",\n                \"language\": {\n                    \"code\": \"en_US\"\n                },\n                \"components\": [\n                    {\n                        \"type\": \"header\",\n                        \"parameters\": [\n                            {\n                                \"type\": \"image\",\n                                \"image\": {\n                                    \"link\": \"https://example.com/van.jpg\"\n                                }\n                            }\n                        ]\n                    },\n                    {\n                        \"type\": \"body\",\n                        \"parameters\": [\n                            {\n                                \"type\": \"text\",\n                                \"text\": \"48213\"\n                            }\n                        ]\n                    }\n                ]\n            },\n            \"custref1\": \"order-48213\"\n        }\n    ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
             }
           ]
         },
@@ -1212,7 +1273,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n    \"wa\": [\n        {\n            \"messaging_product\": \"whatsapp\",\n            \"recipient_type\": \"individual\",\n            \"recipient\": \"{{recipient1}}\",\n            \"sender\": \"{{wasender}}\",\n            \"type\": \"interactive\",\n            \"interactive\": {\n                \"type\": \"address_message\",\n                \"body\": {\n                    \"text\": \"xx\"\n                },\n                \"action\": {\n                    \"name\": \"address_message\",\n                    \"parameters\": {\n                        \"country\": \"IN\" /* ,\n                        \"saved_addresses\": [\n                            {\n                                \"id\": \"xx\",\n                                \"value\": {\n                                    \"name\": \"xx\",\n                                    \"phone_number\": \"xx\",\n                                    \"in_pin_code\": \"xx\",\n                                    \"house_number\": \"xx\",\n                                    \"floor_number\": \"xx\",\n                                    \"tower_number\": \"xx\",\n                                    \"building_name\": \"xx\",\n                                    \"address\": \"xx\",\n                                    \"landmark_area\": \"xx\",\n                                    \"city\": \"xx\",\n                                    \"state\": \"xx\"\n                                }\n                            }\n                        ] // Businesses can pass in saved addresses previously associated with the user. All the fields are optional.\n                        \"values\": {\n                            \"name\": \"xx\",\n                            \"phone_number\": \"xx\",\n                            \"in_pin_code\": \"xx\",\n                            \"house_number\": \"xx\",\n                            \"floor_number\": \"xx\",\n                            \"tower_number\": \"xx\",\n                            \"building_name\": \"xx\",\n                            \"address\": \"xx\",\n                            \"landmark_area\": \"xx\",\n                            \"city\": \"xx\",\n                            \"state\": \"xx\"\n                        }, //Businesses prefill this for address fields (eg. prefilling the city address field with “India”). All the fields are optional.\n                        \"validation_errors\": {\n                            \"name\": \"xx\",\n                            \"phone_number\": \"xx\",\n                            \"in_pin_code\": \"xx\",\n                            \"house_number\": \"xx\",\n                            \"floor_number\": \"xx\",\n                            \"tower_number\": \"xx\",\n                            \"building_name\": \"xx\",\n                            \"address\": \"xx\",\n                            \"landmark_area\": \"xx\",\n                            \"city\": \"xx\",\n                            \"state\": \"xx\"\n                        } // Businesses can throw errors in the address fields and WhatsApp will prevent the user from submitting the address until the issue(s) are/is resolved. All the fields are optional\n                    } */\n                    }\n                }\n            }\n        }\n    ]\n    //  \"prefix\": \"+91\"\n}",
+                  "raw": "{\n    \"wa\": [\n        {\n            \"messaging_product\": \"whatsapp\",\n            \"recipient_type\": \"individual\",\n            \"recipient\": \"{{recipient1}}\",\n            \"sender\": \"{{wasender}}\",\n            \"type\": \"interactive\",\n            \"interactive\": {\n                \"type\": \"address_message\",\n                \"body\": {\n                    \"text\": \"Please share the delivery address for order 1042.\"\n                },\n                \"action\": {\n                    \"name\": \"address_message\",\n                    \"parameters\": {\n                        \"country\": \"IN\",\n                        \"values\": {\n                            \"name\": \"Arjun Rao\",\n                            \"phone_number\": \"+{{recipient1}}\"\n                        }\n                    }\n                }\n            }\n        }\n    ]\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1247,7 +1308,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n    \"wa\": [\n        {\n            \"messaging_product\": \"whatsapp\",\n            \"recipient_type\": \"individual\",\n            \"recipient\": \"{{recipient1}}\",\n            \"sender\": \"{{wasender}}\",\n            \"type\": \"contacts\",\n            \"contacts\": [\n                {\n                    \"addresses\": [\n                        {\n                            \"street\": \"xx\",\n                            \"city\": \"xx\",\n                            \"state\": \"xx\",\n                            \"zip\": \"xx\",\n                            \"country\": \"xx\",\n                            \"country_code\": \"xx\",\n                            \"type\": \"xx\"\n                        } // Additional addresses objects go here, \n                    ],\n                    \"birthday\": \"xx\",\n                    \"emails\": [\n                        {\n                            \"email\": \"xx\",\n                            \"type\": \"xx\"\n                        } // Additional emails objects go here,\n                    ],\n                    \"name\": {\n                        \"formatted_name\": \"xx\",\n                        \"first_name\": \"xx\",\n                        \"last_name\": \"xx\",\n                        \"middle_name\": \"xx\",\n                        \"suffix\": \"xx\",\n                        \"prefix\": \"xx\"\n                    },\n                    \"org\": {\n                        \"company\": \"xx\",\n                        \"department\": \"xx\",\n                        \"title\": \"xx\"\n                    },\n                    \"phones\": [\n                        {\n                            \"phone\": \"xx\",\n                            \"type\": \"xx\",\n                            \"wa_id\": \"xx\"\n                        } // Additional phones objects go here\n                    ],\n                    \"urls\": [\n                        {\n                            \"url\": \"xx\",\n                            \"type\": \"xx\"\n                        } // Additional URLs go here\n                    ]\n                } // All fields are optional.\n            ]\n        }\n    ]\n    // \"prefix\": \"+91\"//optional\n}",
+                  "raw": "{\n    \"wa\": [\n        {\n            \"messaging_product\": \"whatsapp\",\n            \"recipient_type\": \"individual\",\n            \"recipient\": \"{{recipient1}}\",\n            \"sender\": \"{{wasender}}\",\n            \"type\": \"contacts\",\n            \"contacts\": [\n                {\n                    \"name\": {\n                        \"formatted_name\": \"Priya Shah\",\n                        \"first_name\": \"Priya\",\n                        \"last_name\": \"Shah\"\n                    },\n                    \"org\": {\n                        \"company\": \"Example Stores\",\n                        \"department\": \"Support\",\n                        \"title\": \"Support lead\"\n                    },\n                    \"phones\": [\n                        {\n                            \"phone\": \"+919999999998\",\n                            \"type\": \"WORK\",\n                            \"wa_id\": \"919999999998\"\n                        }\n                    ],\n                    \"emails\": [\n                        {\n                            \"email\": \"priya@example.com\",\n                            \"type\": \"WORK\"\n                        }\n                    ],\n                    \"urls\": [\n                        {\n                            \"url\": \"https://example.com\",\n                            \"type\": \"WORK\"\n                        }\n                    ],\n                    \"addresses\": [\n                        {\n                            \"street\": \"12 MG Road\",\n                            \"city\": \"Bengaluru\",\n                            \"state\": \"Karnataka\",\n                            \"zip\": \"560001\",\n                            \"country\": \"India\",\n                            \"country_code\": \"IN\",\n                            \"type\": \"WORK\"\n                        }\n                    ]\n                }\n            ]\n        }\n    ]\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1282,7 +1343,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n    \"wa\": [\n        {\n            \"messaging_product\": \"whatsapp\",\n            \"recipient_type\": \"individual\",\n            \"recipient\": \"{{recipient1}}\",\n            \"sender\": \"{{wasender}}\",\n            \"type\": \"document\", // can be image, video, document, audio, sticker. Pass the media under the same object name.\n            \"document\": {\n                \"link\": \"xx\", // id can also be used\n                \"caption\": \"xx\" // optional. Can be used only in case of image, video,document.\n                // \"filename\": \"xx\", // optional. Can be used only in case of document.\n                // \"voice\": true // optional. Can be used only in case of audio if sending as voice message.\n            }\n        }\n    ]\n    // \"prefix\": \"+91\"//optional\n}",
+                  "raw": "{\n    \"wa\": [\n        {\n            \"messaging_product\": \"whatsapp\",\n            \"recipient_type\": \"individual\",\n            \"recipient\": \"{{recipient1}}\",\n            \"sender\": \"{{wasender}}\",\n            \"type\": \"document\",\n            \"document\": {\n                \"link\": \"https://example.com/invoice-1042.pdf\",\n                \"caption\": \"Your invoice for order 1042\",\n                \"filename\": \"invoice-1042.pdf\"\n            }\n        }\n    ]\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1352,7 +1413,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n    \"wa\": [\n        {\n            \"messaging_product\": \"whatsapp\",\n            \"recipient_type\": \"individual\",\n            \"recipient\": \"{{recipient1}}\",\n            \"sender\": \"{{wasender}}\",\n            \"type\": \"interactive\",\n            \"interactive\": {\n                \"type\": \"cta_url\",\n                \"header\": {\n                    \"type\": \"image\", // can be image, video, document. Pass the media under the same object name.\n                    \"image\": {\n                        \"link\": \"xx\"\n                    } // for type as text, pass text parameter with string value\n                }\n            },\n            \"body\": {\n                \"text\": \"xx\"\n            },\n            \"footer\": {\n                \"text\": \"xx\"\n            },\n            \"action\": {\n                \"name\": \"cta_url\",\n                \"parameters\": {\n                    \"display_text\": \"xx\",\n                    \"url\": \"xx\"\n                }\n            }\n        }\n    ]\n    //  \"prefix\": \"+91\"\n}",
+                  "raw": "{\n    \"wa\": [\n        {\n            \"messaging_product\": \"whatsapp\",\n            \"recipient_type\": \"individual\",\n            \"recipient\": \"{{recipient1}}\",\n            \"sender\": \"{{wasender}}\",\n            \"type\": \"interactive\",\n            \"interactive\": {\n                \"type\": \"cta_url\",\n                \"header\": {\n                    \"type\": \"image\",\n                    \"image\": {\n                        \"link\": \"https://example.com/banner.jpg\"\n                    }\n                },\n                \"body\": {\n                    \"text\": \"Your order 1042 is out for delivery.\"\n                },\n                \"footer\": {\n                    \"text\": \"Example Stores\"\n                },\n                \"action\": {\n                    \"name\": \"cta_url\",\n                    \"parameters\": {\n                        \"display_text\": \"Track order\",\n                        \"url\": \"https://example.com/track/1042\"\n                    }\n                }\n            }\n        }\n    ]\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1387,7 +1448,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n    \"wa\": [\n        {\n            \"messaging_product\": \"whatsapp\",\n            \"recipient_type\": \"individual\",\n            \"recipient\": \"{{recipient1}}\",\n            \"sender\": \"{{wasender}}\",\n            \"type\": \"interactive\",\n            \"interactive\": {\n                \"type\": \"list\",\n                \"header\": {\n                    \"type\": \"text\",\n                    \"text\": \"xx\"\n                },\n                \"body\": {\n                    \"text\": \"xx\"\n                },\n                \"footer\": {\n                    \"text\": \"xx\"\n                },\n                \"action\": {\n                    \"button\": \"xx\",\n                    \"sections\": [\n                        {\n                            \"title\": \"xx\",\n                            \"rows\": [\n                                {\n                                    \"id\": \"xx\",\n                                    \"title\": \"xx\",\n                                    \"description\": \"xx\"\n                                } // Additional rows would go here\n                            ]\n                        }\n                        // Additional sections would go here\n                    ]\n                }\n            }\n        }\n    ]\n    //  \"prefix\": \"+91\"\n}",
+                  "raw": "{\n    \"wa\": [\n        {\n            \"messaging_product\": \"whatsapp\",\n            \"recipient_type\": \"individual\",\n            \"recipient\": \"{{recipient1}}\",\n            \"sender\": \"{{wasender}}\",\n            \"type\": \"interactive\",\n            \"interactive\": {\n                \"type\": \"list\",\n                \"header\": {\n                    \"type\": \"text\",\n                    \"text\": \"Choose a delivery slot\"\n                },\n                \"body\": {\n                    \"text\": \"When should we deliver order 1042?\"\n                },\n                \"footer\": {\n                    \"text\": \"Tap the button to see the slots\"\n                },\n                \"action\": {\n                    \"button\": \"See slots\",\n                    \"sections\": [\n                        {\n                            \"title\": \"Tomorrow\",\n                            \"rows\": [\n                                {\n                                    \"id\": \"tomorrow_am\",\n                                    \"title\": \"Morning\",\n                                    \"description\": \"9 am to 12 noon\"\n                                },\n                                {\n                                    \"id\": \"tomorrow_pm\",\n                                    \"title\": \"Afternoon\",\n                                    \"description\": \"12 noon to 4 pm\"\n                                }\n                            ]\n                        },\n                        {\n                            \"title\": \"Day after\",\n                            \"rows\": [\n                                {\n                                    \"id\": \"dayafter_am\",\n                                    \"title\": \"Morning\",\n                                    \"description\": \"9 am to 12 noon\"\n                                }\n                            ]\n                        }\n                    ]\n                }\n            }\n        }\n    ]\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1422,7 +1483,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n    \"wa\": [\n        {\n            \"messaging_product\": \"whatsapp\",\n            \"recipient_type\": \"individual\",\n            \"recipient\": \"{{recipient1}}\",\n            \"sender\": \"{{wasender}}\",\n            \"type\": \"interactive\",\n            \"interactive\": {\n                \"type\": \"carousel\",\n                \"body\": {\n                    \"text\": \"xx\"\n                },\n                \"action\": {\n                    // first card object\n                    \"cards\": [ // Messages must include between 2 and 10 cards.\n                        {\n                            \"card_index\": \"\", // starts from zero\n                            \"type\": \"cta_url\",\n                            \"header\": {\n                                \"type\": \"xx\", // Cards must include either an image or video header. Other header types are not supported. Pass the media under the same object name.\n                                \"image\": {\n                                    \"link\": \"xx\"\n                                }\n                            },\n                            \"body\": {\n                                \"text\": \"xx\"\n                            },\n                            \"action\": { // Cards must include either one URL button, or one or more quick-reply buttons. Button types and numbers must match across all cards (for example, if you define a card with 2 quick-reply buttons, all cards must define exactly 2 quick-reply buttons). \n                                \"name\": \"cta_url\", // only if using a URL button\n                                \"parameters\": {\n                                    \"display_text\": \"xx\",\n                                    \"url\": \"xx\"\n                                }, // only if using one or more quick-reply buttons -->\n                                \"buttons\": [\n                                    {\n                                        \"type\": \"quick_reply\",\n                                        \"quick_reply\": {\n                                            \"id\": \"xx\",\n                                            \"title\": \"xx\"\n                                        }\n                                    }\n                                ] // Additional quick-reply buttons would follow\n                            }\n                        } // Additional card objects would follow -->\n                    ]\n                }\n            }\n        }\n    ]\n    //  \"prefix\": \"+91\"\n}",
+                  "raw": "{\n    \"wa\": [\n        {\n            \"messaging_product\": \"whatsapp\",\n            \"recipient_type\": \"individual\",\n            \"recipient\": \"{{recipient1}}\",\n            \"sender\": \"{{wasender}}\",\n            \"type\": \"interactive\",\n            \"interactive\": {\n                \"type\": \"carousel\",\n                \"body\": {\n                    \"text\": \"Two picks for you this week.\"\n                },\n                \"action\": {\n                    \"cards\": [\n                        {\n                            \"card_index\": \"0\",\n                            \"type\": \"cta_url\",\n                            \"header\": {\n                                \"type\": \"image\",\n                                \"image\": {\n                                    \"link\": \"https://example.com/backpack.jpg\"\n                                }\n                            },\n                            \"body\": {\n                                \"text\": \"Backpack, now in stock\"\n                            },\n                            \"action\": {\n                                \"name\": \"cta_url\",\n                                \"parameters\": {\n                                    \"display_text\": \"View\",\n                                    \"url\": \"https://example.com/backpack\"\n                                }\n                            }\n                        },\n                        {\n                            \"card_index\": \"1\",\n                            \"type\": \"cta_url\",\n                            \"header\": {\n                                \"type\": \"image\",\n                                \"image\": {\n                                    \"link\": \"https://example.com/bottle.jpg\"\n                                }\n                            },\n                            \"body\": {\n                                \"text\": \"Bottle, now in stock\"\n                            },\n                            \"action\": {\n                                \"name\": \"cta_url\",\n                                \"parameters\": {\n                                    \"display_text\": \"View\",\n                                    \"url\": \"https://example.com/bottle\"\n                                }\n                            }\n                        }\n                    ]\n                }\n            }\n        }\n    ]\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1457,7 +1518,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n    \"wa\": [\n        {\n            \"messaging_product\": \"whatsapp\",\n            \"recipient_type\": \"individual\",\n            \"recipient\": \"{{recipient1}}\",\n            \"sender\": \"{{wasender}}\",\n            \"type\": \"interactive\",\n            \"interactive\": {\n                \"type\": \"button\",\n                \"header\": {\n                    \"type\": \"image\", // can be text, image, video, document. Pass the media under the same object name.\n                    \"image\": {\n                        \"link\": \"xx\" // id can also be used.\n                    } // for type as text, pass text parameter with string value.\n                },\n                \"body\": {\n                    \"text\": \"xx\"\n                },\n                \"footer\": {\n                    \"text\": \"xx\"\n                },\n                \"action\": {\n                    \"buttons\": [\n                        {\n                            \"type\": \"reply\",\n                            \"reply\": {\n                                \"id\": \"xx\",\n                                \"title\": \"xx\"\n                            }\n                        } // Additional buttons would go here (maximum 3)\n                    ]\n                }\n            }\n        }\n    ]\n    //  \"prefix\": \"+91\"\n}",
+                  "raw": "{\n    \"wa\": [\n        {\n            \"messaging_product\": \"whatsapp\",\n            \"recipient_type\": \"individual\",\n            \"recipient\": \"{{recipient1}}\",\n            \"sender\": \"{{wasender}}\",\n            \"type\": \"interactive\",\n            \"interactive\": {\n                \"type\": \"button\",\n                \"header\": {\n                    \"type\": \"image\",\n                    \"image\": {\n                        \"link\": \"https://example.com/banner.jpg\"\n                    }\n                },\n                \"body\": {\n                    \"text\": \"Did order 1042 arrive?\"\n                },\n                \"footer\": {\n                    \"text\": \"Example Stores\"\n                },\n                \"action\": {\n                    \"buttons\": [\n                        {\n                            \"type\": \"reply\",\n                            \"reply\": {\n                                \"id\": \"arrived_yes\",\n                                \"title\": \"Yes\"\n                            }\n                        },\n                        {\n                            \"type\": \"reply\",\n                            \"reply\": {\n                                \"id\": \"arrived_no\",\n                                \"title\": \"No\"\n                            }\n                        }\n                    ]\n                }\n            }\n        }\n    ]\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1473,6 +1534,505 @@
                     "oapi",
                     "send_sms"
                   ]
+                }
+              }
+            },
+            {
+              "name": "Voice Message",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{domain}}/oapi/send_sms",
+                  "host": [
+                    "{{domain}}"
+                  ],
+                  "path": [
+                    "oapi",
+                    "send_sms"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"wa\": [\n        {\n            \"messaging_product\": \"whatsapp\",\n            \"recipient_type\": \"individual\",\n            \"recipient\": \"{{recipient1}}\",\n            \"sender\": \"{{wasender}}\",\n            \"type\": \"audio\",\n            \"audio\": {\n                \"link\": \"https://example.com/message.ogg\",\n                \"voice\": true\n            }\n        }\n    ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Group Text",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{domain}}/oapi/send_sms",
+                  "host": [
+                    "{{domain}}"
+                  ],
+                  "path": [
+                    "oapi",
+                    "send_sms"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"wa\": [\n        {\n            \"messaging_product\": \"whatsapp\",\n            \"recipient_type\": \"group\",\n            \"recipient\": \"{{group_id}}\",\n            \"sender\": \"{{wasender}}\",\n            \"type\": \"text\",\n            \"text\": {\n                \"preview_url\": true,\n                \"body\": \"Your order 48213 ships today. Track it at https://example.com/track/48213\"\n            },\n            \"custref1\": \"order-1042\"\n        }\n    ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Group Media",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{domain}}/oapi/send_sms",
+                  "host": [
+                    "{{domain}}"
+                  ],
+                  "path": [
+                    "oapi",
+                    "send_sms"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"wa\": [\n        {\n            \"messaging_product\": \"whatsapp\",\n            \"recipient_type\": \"group\",\n            \"recipient\": \"{{group_id}}\",\n            \"sender\": \"{{wasender}}\",\n            \"type\": \"image\",\n            \"image\": {\n                \"link\": \"https://example.com/delivery-plan.jpg\",\n                \"caption\": \"Delivery plan for today\"\n            },\n            \"custref1\": \"order-1042\"\n        }\n    ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Groups",
+          "item": [
+            {
+              "name": "Create Group",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{domain}}/oapi/wa_groups/{{wasender}}/create_group",
+                  "host": [
+                    "{{domain}}"
+                  ],
+                  "path": [
+                    "oapi",
+                    "wa_groups",
+                    "{{wasender}}",
+                    "create_group"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"subject\": \"Order 48213 - Support\",\n    \"description\": \"Support group for order 48213\",\n    \"join_approval_mode\": \"auto_approve\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "List Active Groups",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{domain}}/oapi/wa_groups/{{wasender}}/get_active_groups?limit=25",
+                  "host": [
+                    "{{domain}}"
+                  ],
+                  "path": [
+                    "oapi",
+                    "wa_groups",
+                    "{{wasender}}",
+                    "get_active_groups"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "25"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Group Info",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{domain}}/oapi/wa_groups/{{wasender}}/{{group_id}}/get_info?fields=subject,description,participants,join_approval_mode,suspended,creation_timestamp,total_participant_count",
+                  "host": [
+                    "{{domain}}"
+                  ],
+                  "path": [
+                    "oapi",
+                    "wa_groups",
+                    "{{wasender}}",
+                    "{{group_id}}",
+                    "get_info"
+                  ],
+                  "query": [
+                    {
+                      "key": "fields",
+                      "value": "subject,description,participants,join_approval_mode,suspended,creation_timestamp,total_participant_count"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Update Group Settings",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{domain}}/oapi/wa_groups/{{wasender}}/{{group_id}}/update_settings?messaging_product=whatsapp",
+                  "host": [
+                    "{{domain}}"
+                  ],
+                  "path": [
+                    "oapi",
+                    "wa_groups",
+                    "{{wasender}}",
+                    "{{group_id}}",
+                    "update_settings"
+                  ],
+                  "query": [
+                    {
+                      "key": "messaging_product",
+                      "value": "whatsapp"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"messaging_product\": \"whatsapp\",\n    \"subject\": \"Order 48213 - Delivery\",\n    \"description\": \"Delivery updates for order 48213\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Update Group Picture",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{domain}}/oapi/wa_groups/{{wasender}}/{{group_id}}/update_settings?messaging_product=whatsapp",
+                  "host": [
+                    "{{domain}}"
+                  ],
+                  "path": [
+                    "oapi",
+                    "wa_groups",
+                    "{{wasender}}",
+                    "{{group_id}}",
+                    "update_settings"
+                  ],
+                  "query": [
+                    {
+                      "key": "messaging_product",
+                      "value": "whatsapp"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "profile_picture_file",
+                      "type": "file",
+                      "src": []
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Delete Group",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{domain}}/oapi/wa_groups/{{wasender}}/{{group_id}}/delete_group",
+                  "host": [
+                    "{{domain}}"
+                  ],
+                  "path": [
+                    "oapi",
+                    "wa_groups",
+                    "{{wasender}}",
+                    "{{group_id}}",
+                    "delete_group"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Invite Link",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{domain}}/oapi/wa_groups/{{wasender}}/{{group_id}}/get_invite_link",
+                  "host": [
+                    "{{domain}}"
+                  ],
+                  "path": [
+                    "oapi",
+                    "wa_groups",
+                    "{{wasender}}",
+                    "{{group_id}}",
+                    "get_invite_link"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Reset Invite Link",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{domain}}/oapi/wa_groups/{{wasender}}/{{group_id}}/reset_invite_link",
+                  "host": [
+                    "{{domain}}"
+                  ],
+                  "path": [
+                    "oapi",
+                    "wa_groups",
+                    "{{wasender}}",
+                    "{{group_id}}",
+                    "reset_invite_link"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"messaging_product\": \"whatsapp\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "List Join Requests",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{domain}}/oapi/wa_groups/{{wasender}}/{{group_id}}/get_join_requests",
+                  "host": [
+                    "{{domain}}"
+                  ],
+                  "path": [
+                    "oapi",
+                    "wa_groups",
+                    "{{wasender}}",
+                    "{{group_id}}",
+                    "get_join_requests"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Approve Join Requests",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{domain}}/oapi/wa_groups/{{wasender}}/{{group_id}}/approve_join_requests",
+                  "host": [
+                    "{{domain}}"
+                  ],
+                  "path": [
+                    "oapi",
+                    "wa_groups",
+                    "{{wasender}}",
+                    "{{group_id}}",
+                    "approve_join_requests"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"messaging_product\": \"whatsapp\",\n    \"join_requests\": [\n        \"{{join_request_id}}\"\n    ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Reject Join Requests",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{domain}}/oapi/wa_groups/{{wasender}}/{{group_id}}/reject_join_requests",
+                  "host": [
+                    "{{domain}}"
+                  ],
+                  "path": [
+                    "oapi",
+                    "wa_groups",
+                    "{{wasender}}",
+                    "{{group_id}}",
+                    "reject_join_requests"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"messaging_product\": \"whatsapp\",\n    \"join_requests\": [\n        \"{{join_request_id}}\"\n    ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Remove Participants",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{domain}}/oapi/wa_groups/{{wasender}}/{{group_id}}/remove_participants",
+                  "host": [
+                    "{{domain}}"
+                  ],
+                  "path": [
+                    "oapi",
+                    "wa_groups",
+                    "{{wasender}}",
+                    "{{group_id}}",
+                    "remove_participants"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n    \"messaging_product\": \"whatsapp\",\n    \"participants\": [\n        {\n            \"user\": \"{{recipient1}}\"\n        }\n    ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
                 }
               }
             }
@@ -1806,6 +2366,118 @@
               }
             }
           ]
+        },
+        {
+          "name": "Business Verification",
+          "item": [
+            {
+              "name": "Get Guidelines",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{domain}}/oapi/meta/plbv/guidelines?country_code=IN",
+                  "host": [
+                    "{{domain}}"
+                  ],
+                  "path": [
+                    "oapi",
+                    "meta",
+                    "plbv",
+                    "guidelines"
+                  ],
+                  "query": [
+                    {
+                      "key": "country_code",
+                      "value": "IN"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Submit Documents",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{domain}}/oapi/meta/plbv/submit",
+                  "host": [
+                    "{{domain}}"
+                  ],
+                  "path": [
+                    "oapi",
+                    "meta",
+                    "plbv",
+                    "submit"
+                  ]
+                },
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "customer_business_portfolio_id",
+                      "value": "{{business_portfolio_id}}",
+                      "type": "text"
+                    },
+                    {
+                      "key": "documents",
+                      "type": "file",
+                      "src": []
+                    },
+                    {
+                      "key": "customer_note",
+                      "value": "",
+                      "type": "text"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Status",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{domain}}/oapi/meta/plbv/status?customer_business_portfolio_id={{business_portfolio_id}}",
+                  "host": [
+                    "{{domain}}"
+                  ],
+                  "path": [
+                    "oapi",
+                    "meta",
+                    "plbv",
+                    "status"
+                  ],
+                  "query": [
+                    {
+                      "key": "customer_business_portfolio_id",
+                      "value": "{{business_portfolio_id}}"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
         }
       ]
     },
@@ -1871,12 +2543,9 @@
               }
             },
             "url": {
-              "raw": "https://api.onexaura.com/status",
-              "protocol": "https",
+              "raw": "{{domain}}/status",
               "host": [
-                "api",
-                "onexaura",
-                "com"
+                "{{domain}}"
               ],
               "path": [
                 "status"
@@ -1893,12 +2562,9 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "https://api.onexaura.com/history?apiKey={{apikey}}&phoneNumber={{recipient1}}&channel=whatsapp&duration=7&page=1&limit=20&type=template&status=sent,delivered,read,failed",
-              "protocol": "https",
+              "raw": "{{domain}}/history?apiKey={{apikey}}&phoneNumber={{recipient1}}&channel=whatsapp&duration=7&page=1&limit=20&type=template&status=sent,delivered,read,failed",
               "host": [
-                "api",
-                "onexaura",
-                "com"
+                "{{domain}}"
               ],
               "path": [
                 "history"
@@ -1946,7 +2612,7 @@
   "variable": [
     {
       "key": "domain",
-      "value": "https://api.onexaura.com"
+      "value": "https://YOUR_DOMAIN"
     },
     {
       "key": "apikey",
@@ -1986,6 +2652,18 @@
     },
     {
       "key": "audiourl",
+      "value": ""
+    },
+    {
+      "key": "group_id",
+      "value": ""
+    },
+    {
+      "key": "join_request_id",
+      "value": ""
+    },
+    {
+      "key": "business_portfolio_id",
       "value": ""
     }
   ]

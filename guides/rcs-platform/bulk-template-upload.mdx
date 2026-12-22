@@ -1,0 +1,138 @@
+---
+title: "Bulk RCS template upload"
+description: "Create many RCS templates from one CSV or Excel file: every column, its rules, and how to read the result."
+---
+
+Bulk upload creates many RCS templates from one file, in place of filling in the form for each one.
+Every valid template is created and sent to the operator for approval, the same as a template you
+make in the portal. Rows with a mistake are rejected with a reason and don't stop the others.
+
+## Upload a file
+
+<Steps>
+  <Step title="Open the upload window">
+    Go to **Channels > RCS > Asset Management > Templates** and click **Bulk Upload**.
+  </Step>
+  <Step title="Download the sample">
+    Click **Download Sample File**. It has every column, with example rows for each template type.
+  </Step>
+  <Step title="Fill it in">
+    Use one row for each text or stand-alone card template, and one row for each card of a carousel.
+  </Step>
+  <Step title="Upload it">
+    Upload the file as CSV or XLSX. Processing runs in the background.
+  </Step>
+  <Step title="Check the result">
+    Open the upload in the list and download its result file. See [Read the result](#read-the-result).
+  </Step>
+</Steps>
+
+Column order doesn't matter, and extra columns are ignored. Keep the column names from the sample.
+
+## Template columns
+
+| Column | Required | What to enter |
+| --- | --- | --- |
+| `approval_scope` | Yes | The same choice as in the portal, for example `Individual` |
+| `sender_profile` | Yes | The exact profile name. It must be active and assigned to you |
+| `message_type` | Yes | `PROMOTIONAL`, `TRANSACTIONAL` or `OTP`, and one the profile is approved for |
+| `template_name` | Yes | Up to 20 letters, digits and underscores. Not already used on the profile |
+| `template_type` | Yes | `TEXT_MESSAGE`, `RICH_CARD_STANDALONE` or `RICH_CARD_CAROUSEL` |
+| `text_formatting` | No | `TRUE` allows bold, italic and strikethrough. Default `FALSE` |
+| `ttl` | No | A number and a unit, for example `45m`, `2h` or `30d`. A number alone means seconds |
+| `message_content` | Text messages | Up to 2,500 characters |
+| `message_content_example` | With variables | Sample values |
+
+## Card columns
+
+Fill these in for stand-alone cards and carousels.
+
+| Column | Required | What to enter |
+| --- | --- | --- |
+| `card_number` | Yes | `1` for a stand-alone card. For a carousel, `1` to `10` with no gaps |
+| `card_orientation` | Stand-alone | `VERTICAL` or `HORIZONTAL` |
+| `card_width` | Carousel | `SMALL` or `MEDIUM`, on the row for card 1 |
+| `media_height` | Vertical cards and carousels | `SHORT` or `MEDIUM` |
+| `media_source` | Yes | `URL` for a fixed file, or `VARIABLE` for a file you give when you send |
+| `media_type` | Yes | `IMAGE`, `VIDEO` or `PDF` |
+| `media_url` | With `URL` | A public `https://` link of up to 2,048 characters |
+| `media_variable` | With `VARIABLE` | A variable name, for example `[offer_image]` |
+| `card_title` | No | Up to 200 characters |
+| `card_title_example` | With variables | Sample values |
+| `card_description` | No | Up to 2,000 characters |
+| `card_description_example` | With variables | Sample values |
+
+Media sizes and image ratios are the same as [in the portal](/guides/rcs-platform/templates#media). You
+can't upload the media files themselves: put each one on a public link first.
+
+**Carousels.** Give every card of one carousel the same `sender_profile` and `template_name`. A
+carousel needs 2 to 10 cards.
+
+## Button columns
+
+Each button has its own set of columns ending in a number: `suggestion_type_1`, `suggestion_type_2`
+and so on. Don't leave gaps between the numbers.
+
+| Column | Required | What to enter |
+| --- | --- | --- |
+| `suggestion_type_n` | Yes | One of the types below |
+| `suggestion_text_n` | Yes | Button label, up to 25 characters |
+| `suggestion_postback_n` | Yes | Text sent back to you when the customer taps, up to 120 characters |
+| `suggestion_example_n` | With variables | Sample values |
+
+| Button type | Other columns |
+| --- | --- |
+| `REPLY` | None |
+| `SHARE_LOCATION` | None |
+| `DIALER_ACTION` | `suggestion_value_n`: phone number with `+` and country code |
+| `URL_ACTION` | `suggestion_value_n`: an `https://` link of up to 2,048 characters. `suggestion_application_n` (optional): `BROWSER` (default), `WEBVIEW_FULL`, `WEBVIEW_HALF` or `WEBVIEW_TALL` |
+| `DYNAMIC_LINK_TRACKING` | `suggestion_domain_n`: one of your account's tracking domains. `suggestion_tracking_variable_n` (optional): default `custom_param`. `suggestion_application_n` (optional) |
+| `VIEW_LOCATION_QUERY` | `suggestion_value_n`: the place to search for, up to 1,024 characters |
+| `VIEW_LOCATION_LATLONG` | `suggestion_latitude_n` and `suggestion_longitude_n`. `suggestion_location_label_n` (optional) |
+| `CALENDAR_EVENT` | `suggestion_start_time_n` and `suggestion_end_time_n` as `yyyy-MM-dd HH:mm:ss`, and `suggestion_event_title_n`. Optional: `suggestion_event_description_n`, and `suggestion_timezone_n`, for example `Asia/Kolkata` |
+
+## Variables
+
+Write a variable in square brackets, using letters, digits and underscores: `[first_name]`. Put sample
+values in the matching `_example` column, separated by commas, in the order the variables first
+appear. Samples are only for the preview and the operator's review; customers never see them.
+
+You fill in the real values when you send, in [variable mapping](/guides/campaigns/variable-mapping) or
+in the [API](/api-reference/rcs/send-template-message). With `media_source` set to `VARIABLE`, give a
+media link for every recipient, or that message fails.
+
+## Read the result
+
+| Upload status | What it means |
+| --- | --- |
+| Processing | Still working |
+| Completed | Every template was created |
+| Partially Completed | Some were created and some rejected |
+| Failed | None were created |
+
+The result file is your file with three more columns: `status`, `template_id` and `reason`.
+
+| Row status | What it means |
+| --- | --- |
+| `CREATED_SUBMITTED` | Created and sent to the operator for approval |
+| `REJECTED` | Not created. `reason` names the column to fix |
+| `WARNING` | Created, but a column that doesn't apply was ignored |
+
+If one card of a carousel has a mistake, the whole carousel is rejected. Fix the rejected rows and
+upload only those: a name that's already been created is rejected as a duplicate.
+
+Created templates appear in the [template list](/guides/rcs-platform/templates) as **Pending** until the
+operator decides.
+
+## Limitations
+
+- Bulk upload creates templates. It can't change existing ones.
+- It works in the portal only. To create templates from your own system, use the
+  [Create Template API](/api-reference/rcs/templates).
+- An animated GIF over the size limit is rejected, because bulk upload doesn't convert it.
+
+## Related
+
+- [RCS templates](/guides/rcs-platform/templates)
+- [Template guidelines](/guides/rcs-platform/template-guidelines)
+- [Sender profiles](/guides/rcs-platform/sender-profiles)

@@ -19,13 +19,16 @@ used. The details below are a map, not a substitute for the API reference.
 
 | API | Host | Authentication | Start at |
 | --- | --- | --- | --- |
-| WhatsApp | `https://api.onexaura.com` | `apikey` header | /api-reference/whatsapp/overview |
-| RCS | `https://api.onexaura.com` | `apikey` header | /api-reference/rcs/overview |
-| Omnichannel (fallback across channels) | `https://api.onexaura.com` | `apikey` header | /api-reference/omnichannel/overview |
-| SMS, India | `https://api.onexaura.com` (`POST /send_sms`) | `apikey` header | /api-reference/sms/overview |
+| WhatsApp | `https://YOUR_DOMAIN` | `apikey` header | /api-reference/whatsapp/overview |
+| RCS | `https://YOUR_DOMAIN` | `apikey` header | /api-reference/rcs/overview |
+| Omnichannel (fallback across channels) | `https://YOUR_DOMAIN` | `apikey` header | /api-reference/omnichannel/overview |
+| SMS, India | `https://YOUR_DOMAIN` (`POST /send_sms`) | `apikey` header | /api-reference/sms/overview |
 | SMS, international | `https://api.int.onexglobal.io` (`POST /api/jsmslist`) | `key` field in the JSON body, not a header | /api-reference/sms-international/overview |
-| Verify (one-time PINs) | `https://api.onexaura.com` | `Authorization: Bearer <key>` | /api-reference/verify/overview |
+| Verify (one-time PINs) | `https://YOUR_DOMAIN` | `Authorization: Bearer <key>` | /api-reference/verify/overview |
 | Truecaller (beta, selected customers only) | `https://truecaller.onexaura.com` | `x-api-key` header | /api-reference/truecaller/overview |
+
+`YOUR_DOMAIN` is a placeholder for the customer's OneXtel API domain. Never guess it: ask the user for
+it, or tell them to ask their OneXtel account manager.
 
 API keys are created in the OneXtel portal. See /guides/platform/api-keys.
 

@@ -27,7 +27,7 @@ GET /opt/out/wa
 ### Sample cURL request
 
 ```bash
-curl --location 'https://api.onexaura.com/opt/out/wa' \
+curl --location 'https://YOUR_DOMAIN/opt/out/wa' \
 --header 'apikey: YOUR_API_KEY'
 ```
 
@@ -44,7 +44,7 @@ GET /opt/in/wa
 ### Sample cURL request
 
 ```bash
-curl --location 'https://api.onexaura.com/opt/in/wa' \
+curl --location 'https://YOUR_DOMAIN/opt/in/wa' \
 --header 'apikey: YOUR_API_KEY'
 ```
 
@@ -81,7 +81,7 @@ POST /opt/out/wa
 ### Sample cURL request
 
 ```bash
-curl --location 'https://api.onexaura.com/opt/out/wa' \
+curl --location 'https://YOUR_DOMAIN/opt/out/wa' \
 --header 'apikey: YOUR_API_KEY' \
 --header 'Content-Type: application/json' \
 --data '{
@@ -124,7 +124,7 @@ POST /opt/in/wa
 ### Sample cURL request
 
 ```bash
-curl --location 'https://api.onexaura.com/opt/in/wa' \
+curl --location 'https://YOUR_DOMAIN/opt/in/wa' \
 --header 'apikey: YOUR_API_KEY' \
 --header 'Content-Type: application/json' \
 --data '{
@@ -159,7 +159,7 @@ DELETE /opt/out/wa
 ### Sample cURL request
 
 ```bash
-curl --location --request DELETE 'https://api.onexaura.com/opt/out/wa?number=919999999991&sender=919888888888&message_type=marketing' \
+curl --location --request DELETE 'https://YOUR_DOMAIN/opt/out/wa?number=919999999991&sender=919888888888&message_type=marketing' \
 --header 'apikey: YOUR_API_KEY'
 ```
 
@@ -188,6 +188,6 @@ DELETE /opt/in/wa
 ### Sample cURL request
 
 ```bash
-curl --location --request DELETE 'https://api.onexaura.com/opt/in/wa?number=919999999991&sender=919888888888&message_type=marketing' \
+curl --location --request DELETE 'https://YOUR_DOMAIN/opt/in/wa?number=919999999991&sender=919888888888&message_type=marketing' \
 --header 'apikey: YOUR_API_KEY'
 ```

@@ -1,0 +1,168 @@
+---
+title: "Business verification API"
+description: "Submit documents for Meta business verification, check the guidelines for a country, and follow the result through the OneXtel API."
+---
+
+import { PostmanButton } from '/snippets/download-button.jsx';
+
+<PostmanButton href="/collections/onextel-omnichannel.json" file="onextel-omnichannel.postman_collection.json" />
+
+These endpoints do from your own system what the portal's
+[Business verification](/guides/whatsapp/business-verification) page does: submit your documents, have
+your tenant administrator check them, and follow Meta's decision.
+
+<Note>
+Your tenant administrator has to switch on Partner Led Business Verification for your account first.
+</Note>
+
+## How a request moves
+
+A request goes to your tenant administrator, who sends it on to Meta or returns it to you with a reason.
+
+| Status | What it means | What you do |
+| --- | --- | --- |
+| `PENDING_TA_APPROVAL` | Waiting for your tenant administrator | Wait. You can't submit another request for the same portfolio |
+| `REJECTED_BY_TA` | Your administrator returned it with a reason | Fix the documents and submit again. It doesn't use a Meta attempt |
+| `APPROVED_BY_TA` | Your administrator approved it | Wait |
+| `SUBMITTED_TO_META` | Meta is reviewing it | Wait |
+| `APPROVED` | Meta verified the business | Nothing |
+| `REJECTED` | Meta rejected it | Read the reason, fix the documents and submit again, if you have attempts left |
+| `FAILED` | The request couldn't reach Meta | Your administrator retries it. It doesn't use a Meta attempt |
+
+<Warning>
+Meta allows three attempts for each business portfolio. After the third rejection, this route is
+closed, and you verify the business in Meta Business Suite instead.
+</Warning>
+
+## Get the guidelines
+
+```text
+GET /oapi/meta/plbv/guidelines
+```
+
+Returns the documents Meta accepts for a country, and what to check before you submit.
+
+<ParamField header="apikey" type="string" required>
+  API key for your TUC.
+</ParamField>
+<ParamField query="country_code" type="string" required>
+  Country the business is registered in, for example `IN`.
+</ParamField>
+
+```bash cURL
+curl --location --request GET 'https://YOUR_DOMAIN/oapi/meta/plbv/guidelines?country_code=IN' \
+--header 'apikey: YOUR_API_KEY'
+```
+
+| Response field | What it has |
+| --- | --- |
+| `country_code` | The country you asked for |
+| `accepted_documents` | List of accepted document types |
+| `guardrails` | List of rules the documents must meet |
+| `guidelines` | List of tips for a request that passes |
+| `meta_documentation_url` | Link to Meta's own page |
+
+## Submit documents
+
+```text
+POST /oapi/meta/plbv/submit
+```
+
+Send the request as `multipart/form-data`.
+
+<ParamField header="apikey" type="string" required>
+  API key for your TUC.
+</ParamField>
+<ParamField body="customer_business_portfolio_id" type="string" required>
+  Your Meta business portfolio ID.
+</ParamField>
+<ParamField body="documents" type="file" required>
+  1 to 3 files: PDF, JPG, JPEG or PNG, up to 5 MB each. Repeat the field for each file.
+</ParamField>
+<ParamField body="customer_note" type="string">
+  A note for the administrator who checks the request.
+</ParamField>
+
+```bash cURL
+curl --location --request POST 'https://YOUR_DOMAIN/oapi/meta/plbv/submit' \
+--header 'apikey: YOUR_API_KEY' \
+--form 'customer_business_portfolio_id="YOUR_BUSINESS_PORTFOLIO_ID"' \
+--form 'documents=@"certificate-of-incorporation.pdf"' \
+--form 'documents=@"gst-certificate.pdf"' \
+--form 'customer_note="Registered name matches the GST certificate"'
+```
+
+The request starts as `PENDING_TA_APPROVAL`.
+
+## Check the status
+
+```text
+GET /oapi/meta/plbv/status
+```
+
+<ParamField header="apikey" type="string" required>
+  API key for your TUC.
+</ParamField>
+<ParamField query="customer_business_portfolio_id" type="string" required>
+  Your Meta business portfolio ID.
+</ParamField>
+
+```bash cURL
+curl --location --request GET 'https://YOUR_DOMAIN/oapi/meta/plbv/status?customer_business_portfolio_id=YOUR_BUSINESS_PORTFOLIO_ID' \
+--header 'apikey: YOUR_API_KEY'
+```
+
+## Get the result on a callback
+
+Register a callback of type **Account Update** under
+[Callback configuration](/guides/platform/callback-configuration). You get one when your administrator
+approves or rejects the request, and when Meta decides. All of them use Meta's `account_update` format.
+
+```json Payload
+{
+  "entry": [
+    {
+      "id": "YOUR_WABA_ID",
+      "time": "2026-12-22T11:20:00+05:30",
+      "changes": [
+        {
+          "field": "account_update",
+          "value": {
+            "event": "PARTNER_CLIENT_CERTIFICATION_STATUS_UPDATE",
+            "partner_client_certification_info": {
+              "client_business_id": "YOUR_BUSINESS_PORTFOLIO_ID",
+              "status": "STATUS",
+              "rejection_reasons": [
+                "REJECTION_REASON"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "object": "whatsapp_business_account",
+  "onextel_received_ts": 1797918600123,
+  "trac_Id": "TRACE_ID",
+  "tuc_id": 1234,
+  "callback_url_type": "account_update"
+}
+```
+
+<ResponseField name="entry[].id" type="string">
+  Your WhatsApp Business Account ID, or `"NA"` when no account is linked to the portfolio yet.
+</ResponseField>
+<ResponseField name="partner_client_certification_info.client_business_id" type="string">
+  The business portfolio the request is for.
+</ResponseField>
+<ResponseField name="partner_client_certification_info.status" type="string">
+  The new status of the request.
+</ResponseField>
+<ResponseField name="partner_client_certification_info.rejection_reasons" type="array">
+  Why the request was rejected.
+</ResponseField>
+
+## Related
+
+- [Business verification in the portal](/guides/whatsapp/business-verification)
+- [Callback configuration](/guides/platform/callback-configuration)

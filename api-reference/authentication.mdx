@@ -3,21 +3,25 @@ title: "Authentication"
 description: "Where each OneXtel API expects your API key, and where to create the key."
 ---
 
+import YourDomain from '/snippets/your-domain.mdx';
+
 Every OneXtel API authenticates with an API key, but the APIs don't all read it from the same
 place. Send the key where the API expects it, or the request is rejected before anything is sent.
 
 ## Where each API reads the key
 
+<YourDomain />
+
 | API | Host | Send the key as | Where to create the key |
 | --- | --- | --- | --- |
-| <Icon icon="arrows-split-up-and-left" /> Omnichannel send and fallback | `api.onexaura.com` | `apikey` header | Portal, **API** ([API keys](/guides/platform/api-keys)) |
-| <Icon icon="whatsapp" /> WhatsApp | `api.onexaura.com` | `apikey` header | Portal, **API** |
-| <Icon icon="comment-dots" /> RCS | `api.onexaura.com` | `apikey` header | Portal, **API** |
-| <Icon icon="comment-sms" /> SMS, India: send | `api.onexaura.com` | `apikey` header | Portal, **API** |
-| <Icon icon="comment-sms" /> SMS, India: get status | `api.onexaura.com` | `key` field in the JSON body (`POST`) or `key` query parameter (`GET`) | Portal, **API** |
-| <Icon icon="link" /> URL shortener | `api.onexaura.com` | `apikey` query parameter | Portal, **API** |
+| <Icon icon="arrows-split-up-and-left" /> Omnichannel send and fallback | `YOUR_DOMAIN` | `apikey` header | Portal, **API** ([API keys](/guides/platform/api-keys)) |
+| <Icon icon="whatsapp" /> WhatsApp | `YOUR_DOMAIN` | `apikey` header | Portal, **API** |
+| <Icon icon="comment-dots" /> RCS | `YOUR_DOMAIN` | `apikey` header | Portal, **API** |
+| <Icon icon="comment-sms" /> SMS, India: send | `YOUR_DOMAIN` | `apikey` header | Portal, **API** |
+| <Icon icon="comment-sms" /> SMS, India: get status | `YOUR_DOMAIN` | `key` field in the JSON body (`POST`) or `key` query parameter (`GET`) | Portal, **API** |
+| <Icon icon="link" /> URL shortener | `YOUR_DOMAIN` | `apikey` query parameter | Portal, **API** |
 | <Icon icon="comment-sms" /> SMS, international | `api.int.onexglobal.io` | `key` field in the JSON body | Portal, **API** ([API keys](/guides/sms-international/api-keys)) |
-| <Icon icon="shield-check" /> Verify | `api.onexaura.com` | `Authorization: Bearer` header | Portal, **Developers → API Keys** |
+| <Icon icon="shield-check" /> Verify | `YOUR_DOMAIN` | `Authorization: Bearer` header | Portal, **Developers → API Keys** |
 | <Icon icon="address-card" /> Truecaller | `truecaller.onexaura.com` | `x-api-key` header | Truecaller campaigns portal, **Developers → API keys** |
 
 A key from the portal's **API** page carries one account type: WhatsApp, RCS or one of the SMS
@@ -28,14 +32,14 @@ types. Use a key whose type matches the channel you send on.
 <CodeGroup>
 
 ```bash apikey header
-curl --location 'https://api.onexaura.com/oapi/send_sms' \
+curl --location 'https://YOUR_DOMAIN/oapi/send_sms' \
 --header 'Content-Type: application/json' \
 --header 'apikey: YOUR_API_KEY' \
 --data '{ ... }'
 ```
 
 ```bash Key in the body
-curl --location 'https://api.onexaura.com/get_status' \
+curl --location 'https://YOUR_DOMAIN/get_status' \
 --header 'Content-Type: application/json' \
 --data '{
   "key": "YOUR_API_KEY",
@@ -45,7 +49,7 @@ curl --location 'https://api.onexaura.com/get_status' \
 
 ```bash Bearer token
 curl --request POST \
-  --url https://api.onexaura.com/v1/pins \
+  --url https://YOUR_DOMAIN/v1/pins \
   --header 'Authorization: Bearer YOUR_API_KEY' \
   --header 'Content-Type: application/json' \
   --data '{ ... }'

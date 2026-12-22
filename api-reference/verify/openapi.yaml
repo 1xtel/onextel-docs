@@ -16,7 +16,7 @@ info:
     ```
 
 servers:
-  - url: https://api.onexaura.com
+  - url: https://YOUR_DOMAIN
     description: Production
 
 security:

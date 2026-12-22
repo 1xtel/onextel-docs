@@ -1,0 +1,127 @@
+---
+title: "WhatsApp template pools"
+description: "Group WhatsApp templates so a campaign switches to a backup when Meta pauses, disables or recategorises the main one."
+---
+
+A template pool holds one primary template and up to four backups. When Meta pauses or disables the
+primary, or moves it to another category, a campaign that uses the pool sends the next template
+instead of failing.
+
+<Note>
+**Template Pools** appears only after your tenant administrator switches on **Enable Template Pool**
+for your account.
+</Note>
+
+## What you can pool
+
+| Rule | Details |
+| --- | --- |
+| Number of templates | 2 to 5: one primary and 1 to 4 backups, in priority order |
+| Status | Every template is approved when you create the pool |
+| Category | Marketing or Utility. Authentication templates can't be pooled |
+| Must match the primary | WhatsApp Business Account (WABA), category, language and header media type |
+
+Template pools work in WhatsApp campaigns only. You can't use one in an API send or in fallback, and
+RCS has no template pools.
+
+## Create a pool
+
+<Steps>
+  <Step title="Open Template Pools">
+    Go to **Channels → WhatsApp → Template Management → Template Pools** and start a new pool.
+  </Step>
+  <Step title="Pick the primary template">
+    This is the template the campaign sends while nothing is wrong with it. It sets the category,
+    language and header type for the whole pool.
+  </Step>
+  <Step title="Add backups in order">
+    Add 1 to 4 templates. The pool tries them from the top.
+  </Step>
+  <Step title="Map the variables">
+    For each backup, match its header, body, dynamic URL and copy-code variables to the primary's
+    variables, or give a fixed value. The header media is taken from the primary.
+  </Step>
+  <Step title="Choose when to switch">
+    Turn on failure-based routing, category-based routing, or both. See
+    [When the pool switches](#when-the-pool-switches).
+  </Step>
+  <Step title="Save">
+    Two pools can't hold the same templates. If one already does, the portal shows
+    `Pool already exists with same templates`.
+  </Step>
+</Steps>
+
+<Warning>
+A variable you leave unmapped goes out blank. The portal warns you with
+`x variable(s) of <template> are not mapped and will be sent blank`. Map every variable before you
+save, or customers can get a message with gaps in it.
+</Warning>
+
+## When the pool switches
+
+A pool needs at least one kind of routing. With both on, the category is checked first.
+
+<Tabs>
+  <Tab title="Failure-based">
+    When a message fails because of the template, OneXtel sends the next template to that customer.
+
+    | Error | What happened |
+    | --- | --- |
+    | `132001` | The template doesn't exist in that language, or isn't approved |
+    | `132007` | The template's content breaks Meta's policy |
+    | `132015` | Meta paused the template for low quality |
+    | `132016` | Meta disabled the template |
+
+    Failures that aren't about the template don't switch: a number that isn't on WhatsApp (`131026`),
+    a message Meta held back (`131049`) or a customer who opted out. If every template fails, the
+    message fails with `900123`.
+  </Tab>
+  <Tab title="Category-based">
+    Before sending, OneXtel checks each template's current category. A template that Meta has moved,
+    for example from Utility to Marketing, is skipped and the next one in the original category is
+    used.
+
+    Choose what happens when no template is left in the original category:
+
+    | Choice | Result |
+    | --- | --- |
+    | Fail the message (default) | It fails with `900124`, and you pay nothing |
+    | Send anyway | The highest-priority moved template is sent, and Meta charges its new category's rate |
+
+    With category-based routing alone, a message that fails isn't sent again with another template.
+  </Tab>
+</Tabs>
+
+## Use a pool in a campaign
+
+In **Sender Details**, pick the pool in place of a single template. Map the primary template's
+variables as usual, and the backups take their values from your pool mapping. A template pool works
+with one sender number or with a [number pool](/guides/whatsapp/phone-numbers#number-pools) from the
+same WABA.
+
+## Manage pools
+
+| Status | What it means |
+| --- | --- |
+| Active | Ready to use |
+| Disabled (update primary) | The primary can't be sent any more. Edit the pool and choose another primary |
+| Mapping needs review | A template in the pool changed. Check its variable mapping |
+
+You can view, edit and delete a pool. While a scheduled or running campaign uses it, you can't delete
+it or change its primary.
+
+To hear about a problem early, switch on **Template Updates** under
+[Alerts](/guides/whatsapp/settings#alerts). OneXtel emails you when a template is paused, disabled or
+moved to another category.
+
+## Read the reports
+
+Reports show the template that was sent, not the pool's name. To see one campaign, group the
+[Summary Report](/guides/whatsapp/reports) by **Campaign** and **Template**. While a campaign is
+sending, received and submitted counts can move from one template to another as messages switch.
+
+## Related
+
+- [Create WhatsApp templates](/guides/whatsapp/templates)
+- [Create a campaign](/guides/campaigns/create-a-campaign)
+- [WhatsApp error codes](/api-reference/whatsapp/error-codes)

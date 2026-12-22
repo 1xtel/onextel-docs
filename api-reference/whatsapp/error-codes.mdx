@@ -128,6 +128,7 @@ Raised after the message is accepted, when Meta cannot deliver it to the recipie
 | 131051 | Unsupported Message Type | The message type is not supported. | NO |
 | 131052 | Media Download Error | Unable to download the media sent by the user. | ONCE |
 | 131053 | Media Upload Error | Unable to upload the media used in the message. | ONCE |
+| 131201 | Not All Participants Processed | Not all participant-level operations in a [group](/api-reference/whatsapp/groups-overview) request succeeded. Resend only the ones that failed. | NO |
 | 131057 | Account In Maintenance Mode | The account is temporarily in maintenance mode. | YES |
 
 <Note>
@@ -191,6 +192,9 @@ charged.
 | 900120 | Monthly Frequency Limit Reached | The account's monthly send limit was reached. | NO |
 | 900121 | Daily Frequency Limit Reached | The account's daily send limit was reached. | YES |
 | 900122 | Blacklisted | The recipient is on the account blacklist. | NO |
+| 900123 | All Templates In Pool Failed | Every template in the [template pool](/guides/whatsapp/template-pools) was tried and failed. | NO |
+| 900124 | No Template Available In Pool Category | Meta moved every template in the template pool out of the category the pool was created with. | NO |
+| 900223 | Invalid Number Pool | The Pool ID sent as `sender` isn't valid, or [number pooling](/guides/whatsapp/phone-numbers#number-pools) is switched off for the account. | NO |
 | 900256 | Third-Party Message Failed | A message submitted through a third-party integration failed on the platform. | ONCE |
 
 <Warning>

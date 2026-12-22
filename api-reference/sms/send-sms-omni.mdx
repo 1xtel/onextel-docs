@@ -18,7 +18,7 @@ different authentication scheme. See [how the two compare](/api-reference/sms/ov
 ## Endpoint
 
 ```
-POST https://api.onexaura.com/send_sms
+POST https://YOUR_DOMAIN/send_sms
 ```
 
 <Warning>
@@ -42,7 +42,7 @@ appear to send nothing while reporting no error.
 <CodeGroup>
 
 ```bash cURL
-curl --location 'https://api.onexaura.com/send_sms' \
+curl --location 'https://YOUR_DOMAIN/send_sms' \
 --header 'apikey: YOUR_API_KEY' \
 --header 'Content-Type: application/json' \
 --data '{
@@ -80,7 +80,7 @@ curl --location 'https://api.onexaura.com/send_sms' \
 ```
 
 ```javascript Node.js
-const url = "https://api.onexaura.com/send_sms";
+const url = "https://YOUR_DOMAIN/send_sms";
 const options = {
   method: "POST",
   headers: {
@@ -130,7 +130,7 @@ fetch(url, options)
 ```python Python
 import requests
 
-url = "https://api.onexaura.com/send_sms"
+url = "https://YOUR_DOMAIN/send_sms"
 headers = {
     "apikey": "YOUR_API_KEY",
     "Content-Type": "application/json"
@@ -213,7 +213,7 @@ JSON;
 $curl = curl_init();
 
 curl_setopt_array($curl, [
-    CURLOPT_URL => 'https://api.onexaura.com/send_sms',
+    CURLOPT_URL => 'https://YOUR_DOMAIN/send_sms',
     CURLOPT_CUSTOMREQUEST => 'POST',
     CURLOPT_FOLLOWLOCATION => true,
     CURLOPT_RETURNTRANSFER => true,
@@ -276,7 +276,7 @@ public class Main {
             .build();
 
         HttpRequest request = HttpRequest.newBuilder()
-            .uri(URI.create("https://api.onexaura.com/send_sms"))
+            .uri(URI.create("https://YOUR_DOMAIN/send_sms"))
             .header("apikey", "YOUR_API_KEY")
             .header("Content-Type", "application/json")
             .method("POST", HttpRequest.BodyPublishers.ofString(body))
@@ -554,7 +554,7 @@ instead of a JSON body. It carries one message per request — for several messa
 use `POST`.
 
 ```
-GET https://api.onexaura.com/send_sms
+GET https://YOUR_DOMAIN/send_sms
 ```
 
 <ParamField query="apikey" type="string" required>
@@ -601,7 +601,7 @@ GET https://api.onexaura.com/send_sms
 ### Example request
 
 ```bash cURL
-curl --location 'https://api.onexaura.com/send_sms?apikey=YOUR_API_KEY&sender=ONEXTL&recipient=919999999999&messageBody=Your%20code%20is%20123456&campaignName=SMS2026&urlflag=0'
+curl --location 'https://YOUR_DOMAIN/send_sms?apikey=YOUR_API_KEY&sender=ONEXTL&recipient=919999999999&messageBody=Your%20code%20is%20123456&campaignName=SMS2026&urlflag=0'
 ```
 
 ### Response

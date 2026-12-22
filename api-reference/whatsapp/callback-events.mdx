@@ -22,12 +22,13 @@ Contact OneXtel support to configure your callback endpoint.
 | [Delivery Notification](/api-reference/whatsapp/callback-delivery-notification) | Callback payload structure for message delivery status updates, conversation details, pricing, and recipient status information. |
 | [Button Clicks](/api-reference/whatsapp/callback-button-clicks) | Callback payload structure for inbound button interactions submitted under incoming message events. |
 | [URL Click](/api-reference/whatsapp/callback-url-click) | Callback payload structure for URL click tracking events, including browser, device, campaign, link, and recipient metadata. |
+| [Group Events](/api-reference/whatsapp/callback-group-events) | A WhatsApp group was created, changed, suspended or deleted, or someone joined, left or asked to join. |
 
 ## Custom reference passthrough
 
-All four event payloads include the `custref1`–`custref5` custom reference fields.
+Message events include the `custref1`–`custref5` custom reference fields.
 
-Every callback payload carries five custom reference fields:
+The callback carries five custom reference fields:
 
 ```json
 {

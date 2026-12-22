@@ -2112,6 +2112,26 @@ export const ERROR_ROWS = [
   "channel": "WhatsApp",
   "page": "/api-reference/whatsapp/error-codes",
   "section": "Message delivery",
+  "code": "131201",
+  "fields": [
+   [
+    "Error Type",
+    "Not All Participants Processed"
+   ],
+   [
+    "Details",
+    "Not all participant-level operations in a group request succeeded. Resend only the ones that failed."
+   ],
+   [
+    "Retry Allowed",
+    "NO"
+   ]
+  ]
+ },
+ {
+  "channel": "WhatsApp",
+  "page": "/api-reference/whatsapp/error-codes",
+  "section": "Message delivery",
   "code": "131057",
   "fields": [
    [
@@ -2761,6 +2781,66 @@ export const ERROR_ROWS = [
    [
     "Details",
     "The recipient is on the account blacklist."
+   ],
+   [
+    "Retry Allowed",
+    "NO"
+   ]
+  ]
+ },
+ {
+  "channel": "WhatsApp",
+  "page": "/api-reference/whatsapp/error-codes",
+  "section": "OneXtel platform errors",
+  "code": "900123",
+  "fields": [
+   [
+    "Error Type",
+    "All Templates In Pool Failed"
+   ],
+   [
+    "Details",
+    "Every template in the template pool was tried and failed."
+   ],
+   [
+    "Retry Allowed",
+    "NO"
+   ]
+  ]
+ },
+ {
+  "channel": "WhatsApp",
+  "page": "/api-reference/whatsapp/error-codes",
+  "section": "OneXtel platform errors",
+  "code": "900124",
+  "fields": [
+   [
+    "Error Type",
+    "No Template Available In Pool Category"
+   ],
+   [
+    "Details",
+    "Meta moved every template in the template pool out of the category the pool was created with."
+   ],
+   [
+    "Retry Allowed",
+    "NO"
+   ]
+  ]
+ },
+ {
+  "channel": "WhatsApp",
+  "page": "/api-reference/whatsapp/error-codes",
+  "section": "OneXtel platform errors",
+  "code": "900223",
+  "fields": [
+   [
+    "Error Type",
+    "Invalid Number Pool"
+   ],
+   [
+    "Details",
+    "The Pool ID sent as sender isn't valid, or number pooling is switched off for the account."
    ],
    [
     "Retry Allowed",

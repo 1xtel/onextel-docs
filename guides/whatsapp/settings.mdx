@@ -47,7 +47,8 @@ Emails the addresses you list when Meta sends an update.
 | Template Updates | A template's quality, status or category changes |
 | Phone Number Updates | A number's capability or quality changes |
 
-Separate several addresses with commas. The subject reads `Alert : WABA ID : <update name>`.
+Separate several addresses with commas. A template alert names the account it's for:
+the subject reads `[TUC Name] WhatsApp template <event>: <template name>`.
 
 ### Opt-In / Opt-Out
 
@@ -89,13 +90,14 @@ Shows the daily and monthly limits your tenant administrator has set for your ac
 
 | Setting | What it does for you |
 | --- | --- |
-| Category Blocking | Blocks whole categories from sending (`900118`, `Platform_Template_Category_Blocked`), and stops a template whose category Meta has changed, for example Utility to Marketing (`900119`, `Platform_Template_Category_Changed`). Blocked templates don't appear when you pick a template for a campaign |
+| Category Blocking | Blocks whole categories from sending (`900118`, `Platform_Template_Category_Blocked`), and stops a template whose category Meta has changed, for example Utility to Marketing (`900119`, `Platform_Template_Category_Changed`). This can cover every category change, or only the ones your administrator picks. Blocked templates don't appear when you pick a template for a campaign |
 | Message Limits | Daily and monthly caps on your volume, overall and per region, and which regions you can send to. When a cap is reached, messages fail with `900121` (daily) or `900120` (monthly). Counters reset each calendar day and month |
 | Billing | Shows **Configurations → Billing** with your rates, and adds a billing column to your reports |
 | Number Pooling | Shows [Number Pools](/guides/whatsapp/phone-numbers#number-pools) |
+| Template Pool | Shows [Template Pools](/guides/whatsapp/template-pools), which switch a campaign to a backup template when the main one is paused, disabled or moved to another category |
 | Marketing Message API | Sends marketing templates from the selected WABAs through Meta's [Marketing Messages API](https://developers.facebook.com/documentation/business-messaging/whatsapp/marketing-messages/send-marketing-messages) in place of the standard Cloud API. On by default |
 | Direct Send API | Lets the selected WABAs send utility messages without a template, and shows the **Message Sample** tab — see [Meta Direct Send](/guides/whatsapp/direct-send) |
-| Partner Led Business Verification | Shows the **Business Portfolio** tab, where you submit documents for Meta verification — see [Business verification](/guides/whatsapp/business-verification) |
+| Partner Led Business Verification | Shows the **Business Portfolio** tab, where you submit documents for Meta verification. Your administrator checks each request before it goes to Meta — see [Business verification](/guides/whatsapp/business-verification) |
 
 ## Related
 
