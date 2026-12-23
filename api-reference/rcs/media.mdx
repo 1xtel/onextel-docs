@@ -14,7 +14,7 @@ the file yourself.
 ## Endpoint
 
 ```
-POST https://api.onexaura.com/rcs/mediaupload
+POST https://api.onexaura.com/oapi/rcs/mediaupload
 ```
 
 <ParamField header="apikey" type="string" required>
@@ -59,7 +59,7 @@ This is a `multipart/form-data` request, not JSON.
 <CodeGroup>
 
 ```bash Upload a file
-curl --location 'https://api.onexaura.com/rcs/mediaupload' \
+curl --location 'https://api.onexaura.com/oapi/rcs/mediaupload' \
 --header 'apikey: YOUR_API_KEY' \
 --form 'senderProfileName="your_rcs_sender"' \
 --form 'message_type="transactional"' \
@@ -67,7 +67,7 @@ curl --location 'https://api.onexaura.com/rcs/mediaupload' \
 ```
 
 ```bash Fetch from a URL
-curl --location 'https://api.onexaura.com/rcs/mediaupload' \
+curl --location 'https://api.onexaura.com/oapi/rcs/mediaupload' \
 --header 'apikey: YOUR_API_KEY' \
 --form 'senderProfileName="your_rcs_sender"' \
 --form 'message_type="transactional"' \
@@ -83,7 +83,7 @@ curl --location 'https://api.onexaura.com/rcs/mediaupload' \
   "id": "DL6+bVHuwLm7N3kstC270cfrehEzZOn3pa84pyewspE=",
   "status": "success",
   "http_status": 200,
-  "onextel_media_url": "https://warcssm.1xtel.co/media/media/6dc9571d-3805-4ac2-9e92-0eb1c35b1b6e/e04a2aac-83f5-45a8-9429-58669e8dd207.jpeg"
+  "onextel_media_url": "https://example.com/media/6dc9571d-3805-4ac2-9e92-0eb1c35b1b6e/e04a2aac-83f5-45a8-9429-58669e8dd207.jpeg"
 }
 ```
 

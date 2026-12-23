@@ -1,23 +1,22 @@
 ---
-title: "RCS Operator Error Codes"
-description: "Error codes returned by the Jio and Vi RCS platforms, with HTTP status and retry guidance."
+title: "RCS error codes"
+description: "Every error code an RCS message can return, with what it means and whether to retry."
 ---
 
 import { PostmanButton } from '/snippets/download-button.jsx';
 
 <PostmanButton href="/collections/onextel-omnichannel.json" file="onextel-omnichannel.postman_collection.json" />
 
-A failed RCS message returns a code from one of three places, and knowing which one tells you
-who can fix it.
+A failed RCS message returns a code in one of three ranges. The range tells you who can fix it.
 
 | Range | Returned by | Who fixes it |
 | --- | --- | --- |
-| `2`–`30` | **Jio** RCS platform | Usually the request, the agent, or the recipient's RCS status |
-| `4xx-A` … `5xx-M01` | **Vi** RCS platform | Same, with Vi's own numbering |
+| `2`–`30` | The operator | Usually the request, the agent, or the recipient's RCS status |
+| `400-A`–`504-A` | The operator | Same. These codes start with the HTTP status |
 | `4xxx`, `900xxx` | **OneXtel platform** — the message never left OneXtel | You, in your account or payload |
 
-Operator codes are **operator-specific**: the same numeric value means different things on Jio
-and Vi, and OneXtel surfaces them back to you unchanged. A `4xxx` or `900xxx` code means the
+Operators number their errors in two ways, and OneXtel passes the code to you unchanged. The
+shape of the code tells you which table to read. A `4xxx` or `900xxx` code means the
 message was stopped before any operator saw it, so it was never charged.
 
 These are distinct from the OneXtel API validation errors (`API_Invalid_Auth_Key`,
@@ -26,11 +25,9 @@ These are distinct from the OneXtel API validation errors (`API_Invalid_Auth_Key
 validation can still fail downstream with one of the codes below.
 
 <Note>
-**Every operator's codes arrive in the same place.** Jio, Vi and Airtel each use their own error
-schema upstream, but OneXtel normalises them into a single
-[delivery notification callback](/api-reference/rcs/callback-delivery-notification): the code
-arrives as `errCode`, with `error` carrying its description. You do not need per-operator
-parsing — only the meaning of the code differs, which is what the tables below are for.
+**Every code arrives in the same place.** Read it from `entity.error` in the
+[delivery notification callback](/api-reference/rcs/callback-delivery-notification). The format
+is the same for every operator, so one parser is enough.
 </Note>
 
 ## Retry guidance
@@ -43,9 +40,9 @@ Every code below is marked with whether re-sending the same message is worthwhil
 | **NO** | Permanent for this message or account. Retrying will fail again — fix the request, the account, or the recipient's status first. |
 | **ONCE** | The operator does not define this case. Retry at most once, after a long delay. |
 
-## Jio
+## Codes 2 to 30
 
-Errors returned by the Jio RCS platform.
+Returned by the operator as a plain number.
 
 | Error Code | Error Type | Description / Resolution | Retry Allowed |
 | --- | --- | --- | --- |
@@ -73,21 +70,20 @@ Errors returned by the Jio RCS platform.
 | 30 | Internal Server Error | Assistant initialization failed. Please re-create assistant and try again. | NO |
 
 <Note>
-"Assistant" is the Jio term for the RCS agent (sender profile). Codes 4, 25, and 30 all point
+"Assistant" means your RCS agent (sender profile). Codes 4, 25, and 30 all point
 at agent provisioning rather than the message itself — check the agent's launch status in the
 [RCS platform](/guides/rcs-platform/sender-profiles) before retrying.
 </Note>
 
 <Note>
-Jio does not use codes 8, 10, 18, 19, 22, 26, 27 or 29. Handle any code outside this table as a
+Codes 8, 10, 18, 19, 22, 26, 27 and 29 are not used. Handle any code outside this table as a
 failure you cannot act on, and check the delivery report for the reason.
 </Note>
 
-## Vi (Vodafone Idea)
+## Codes 400-A to 504-A
 
-Errors returned by the Vi RCS platform. Codes combine the HTTP status with a suffix letter.
-The `-M01` suffix indicates the error was passed through from Google's RCS platform (MaaP)
-rather than raised by Vi.
+Returned by the operator as the HTTP status with a suffix. The `-M01` suffix means the error came
+from Google's RCS platform (MaaP) rather than from the operator.
 
 | Error Code | Error Message | HTTP Status Code | Retry Allowed |
 | --- | --- | --- | --- |
@@ -112,7 +108,7 @@ rather than raised by Vi.
 | 404-A | RCS disabled | 404 | NO |
 | 409-M01 | 409 error reason from Google Platform | 409 | ONCE |
 | 429-A | Too many requests | 429 | YES |
-| 429-B | Test template limit exceeded | 429 | YES |
+| 429-B | Monthly message limit exceeded | 429 | NO |
 | 429-M01 | Too many requests error from Google platforms/MaaPs | 429 | YES |
 | 500-A | Internal server error | 500 | YES |
 | 502-A | Bad gateway | 502 | YES |
@@ -126,13 +122,10 @@ will not help — whitelist the IP first, then retry.
 </Note>
 
 <Warning>
-Two pairs of Vi codes carry the same meaning: "Test template limit exceeded" arrives as either
-`400-C` or `429-B`, and "Curfew hours" as either `403-D` or `503-A`. Handle both codes in each
-pair.
+"Curfew hours" arrives as either `403-D` or `503-A`. Handle both.
 
-`403-D` is being retired in favour of `503-A`, but a message can still return it. Keep handling
-it, and confirm with support before removing it from
-your own handling.
+`403-D` is being retired in favour of `503-A`, but a message can still return it. Confirm with
+support before you remove it from your own handling.
 </Warning>
 
 ## OneXtel platform

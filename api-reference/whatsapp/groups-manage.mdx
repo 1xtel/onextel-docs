@@ -1,0 +1,240 @@
+---
+title: "Manage WhatsApp groups"
+description: "Create, list, read, update and delete WhatsApp groups through the OneXtel API."
+---
+
+import { PostmanButton } from '/snippets/download-button.jsx';
+
+<PostmanButton href="/collections/onextel-omnichannel.json" file="onextel-omnichannel.postman_collection.json" />
+
+These endpoints cover the group itself. For invite links, join requests and participants, see
+[Manage group participants](/api-reference/whatsapp/groups-participants). Check
+[who can use groups](/api-reference/whatsapp/groups-overview#who-can-use-groups) first.
+
+## Path parameters and headers
+
+Every request on this page takes these.
+
+<ParamField header="apikey" type="string" required>
+  API key for the TUC that owns the phone number.
+</ParamField>
+<ParamField path="phone_number" type="string" required>
+  Your WhatsApp business number with its country code and no `+`, for example `919888888888`.
+</ParamField>
+<ParamField path="group_id" type="string" required>
+  The group ID, on every request except create and list. It arrives on the
+  [group created callback](/api-reference/whatsapp/callback-group-events#group-created), and
+  [List active groups](/api-reference/whatsapp/groups-manage#list-active-groups) returns it.
+</ParamField>
+
+## Create a group
+
+```text
+POST /oapi/wa_groups/{phone_number}/create_group
+```
+
+<ParamField body="subject" type="string" required>
+  Group name, up to 128 characters.
+</ParamField>
+<ParamField body="description" type="string">
+  Group description, up to 2,048 characters.
+</ParamField>
+<ParamField body="join_approval_mode" type="string">
+  `auto_approve` (default) lets anyone with the link join. `approval_required` holds each person as a
+  join request until you approve it.
+</ParamField>
+
+```bash cURL
+curl --location --request POST 'https://api.onexaura.com/oapi/wa_groups/919888888888/create_group' \
+--header 'apikey: YOUR_API_KEY' \
+--header 'Content-Type: application/json' \
+--data '{
+  "subject": "Order 48213 - Support",
+  "description": "Support group for order 48213",
+  "join_approval_mode": "approval_required"
+}'
+```
+
+```json Response
+{
+  "messaging_product": "whatsapp",
+  "request_id": "YOUR_REQUEST_ID"
+}
+```
+
+The group ID and the invite link arrive on the
+[group created callback](/api-reference/whatsapp/callback-group-events#group-created), not in this
+response.
+
+## List active groups
+
+```text
+GET /oapi/wa_groups/{phone_number}/get_active_groups
+```
+
+Returns the groups your number owns, newest first.
+
+<ParamField query="limit" type="integer">
+  Groups on each page, 1 to 1,024. Default 25.
+</ParamField>
+<ParamField query="after" type="string">
+  The `paging.cursors.after` value from the last response, to get the next page.
+</ParamField>
+<ParamField query="before" type="string">
+  The `paging.cursors.before` value, to get the previous page.
+</ParamField>
+
+```bash cURL
+curl --location --request GET 'https://api.onexaura.com/oapi/wa_groups/919888888888/get_active_groups?limit=25' \
+--header 'apikey: YOUR_API_KEY'
+```
+
+```json Response
+{
+  "data": [
+    {
+      "id": "YOUR_GROUP_ID",
+      "subject": "Order 48213 - Support",
+      "creation_timestamp": 1793613387
+    }
+  ],
+  "paging": {
+    "cursors": {
+      "before": "BEFORE_CURSOR",
+      "after": "AFTER_CURSOR"
+    }
+  }
+}
+```
+
+Two groups can have the same name, so identify a group by its `id`.
+
+## Get group details
+
+```text
+GET /oapi/wa_groups/{phone_number}/{group_id}/get_info
+```
+
+<ParamField query="fields" type="string">
+  The fields you want, separated by commas: `subject`, `description`, `participants`,
+  `join_approval_mode`, `suspended`, `creation_timestamp`, `total_participant_count`. Without it, you
+  get only the group ID.
+</ParamField>
+
+```bash cURL
+curl --location --request GET 'https://api.onexaura.com/oapi/wa_groups/919888888888/YOUR_GROUP_ID/get_info?fields=subject,description,participants,join_approval_mode,suspended,creation_timestamp,total_participant_count' \
+--header 'apikey: YOUR_API_KEY'
+```
+
+```json Response
+{
+  "messaging_product": "whatsapp",
+  "id": "YOUR_GROUP_ID",
+  "subject": "Order 48213 - Support",
+  "description": "Support group for order 48213",
+  "creation_timestamp": 1793613387,
+  "suspended": false,
+  "total_participant_count": 1,
+  "participants": [
+    {
+      "wa_id": "919999999999",
+      "user_id": "IN.0000000000000000"
+    }
+  ],
+  "join_approval_mode": "approval_required"
+}
+```
+
+| Field | What it means |
+| --- | --- |
+| `creation_timestamp` | When the group was created, as Unix time in seconds |
+| `suspended` | `true` if WhatsApp has suspended the group |
+| `total_participant_count` | Participants, not counting your business |
+| `participants[].wa_id` | The participant's phone number |
+| `participants[].user_id` | The participant's [BSUID](/guides/whatsapp/usernames-and-bsuid) |
+
+## Update a group
+
+```text
+POST /oapi/wa_groups/{phone_number}/{group_id}/update_settings
+```
+
+Changes the name, the description or the picture. Send only what you want to change.
+
+<ParamField body="messaging_product" type="string" required>
+  Always `"whatsapp"`.
+</ParamField>
+<ParamField body="subject" type="string">
+  New name, up to 128 characters. It can't be empty.
+</ParamField>
+<ParamField body="description" type="string">
+  New description, up to 2,048 characters.
+</ParamField>
+<ParamField body="profile_picture_file" type="file">
+  New picture: JPEG, square, at least 192 × 192 px, up to 5 MB.
+</ParamField>
+
+To change text only, send JSON. To change the picture, send the file as form data and put
+`messaging_product` and any text changes in the query string.
+
+<CodeGroup>
+
+```bash Text only
+curl --location --request POST 'https://api.onexaura.com/oapi/wa_groups/919888888888/YOUR_GROUP_ID/update_settings?messaging_product=whatsapp' \
+--header 'apikey: YOUR_API_KEY' \
+--header 'Content-Type: application/json' \
+--data '{
+  "messaging_product": "whatsapp",
+  "subject": "Order 48213 - Delivery",
+  "description": "Delivery updates for order 48213"
+}'
+```
+
+```bash Picture
+curl --location --request POST 'https://api.onexaura.com/oapi/wa_groups/919888888888/YOUR_GROUP_ID/update_settings?messaging_product=whatsapp&subject=Order%2048213' \
+--header 'apikey: YOUR_API_KEY' \
+--form 'profile_picture_file=@"group-picture.jpg";type=image/jpeg'
+```
+
+</CodeGroup>
+
+```json Response
+{
+  "messaging_product": "whatsapp",
+  "request_id": "YOUR_REQUEST_ID"
+}
+```
+
+The [settings callback](/api-reference/whatsapp/callback-group-events#group-settings-updated) reports
+each change on its own, so the picture can fail while the name succeeds.
+
+## Delete a group
+
+```text
+DELETE /oapi/wa_groups/{phone_number}/{group_id}/delete_group
+```
+
+<Warning>
+You can't undo this. Everyone, including your business, leaves the group, and the invite link stops
+working.
+</Warning>
+
+```bash cURL
+curl --location --request DELETE 'https://api.onexaura.com/oapi/wa_groups/919888888888/YOUR_GROUP_ID/delete_group' \
+--header 'apikey: YOUR_API_KEY'
+```
+
+```json Response
+{
+  "messaging_product": "whatsapp",
+  "request_id": "YOUR_REQUEST_ID"
+}
+```
+
+The [group deleted callback](/api-reference/whatsapp/callback-group-events#group-deleted) confirms it.
+
+## Related
+
+- [Manage group participants](/api-reference/whatsapp/groups-participants)
+- [Group event callbacks](/api-reference/whatsapp/callback-group-events)
+- [Send to a group](/api-reference/whatsapp/send-session-messages#send-to-a-group)

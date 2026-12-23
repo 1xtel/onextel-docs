@@ -1,6 +1,6 @@
 ---
 title: "Send WhatsApp Template Message"
-description: "Send an approved WhatsApp template message — media/variable/button payloads, Authentication OTP, Limited Time Offer, and Media Card Carousel sends."
+description: "Send an approved WhatsApp template message — media/variable/button payloads, authentication, limited-time offer, carousel, group invites and group sends."
 ---
 
 import { PostmanButton } from '/snippets/download-button.jsx';
@@ -41,14 +41,21 @@ so a WhatsApp message sent to it is not delivered.
   Always `"whatsapp"`.
 </ParamField>
 <ParamField body="wa[].recipient_type" type="string" required>
-  Always `"individual"`.
+  `"individual"` for a person, or `"group"` to
+  [send to a WhatsApp group](#send-a-template-to-a-group).
 </ParamField>
 <ParamField body="wa[].recipient" type="string | array" required>
   Recipient phone number, without country prefix (prefix supplied separately via the
-  root-level `prefix` field), or an array of up to 500 numbers.
+  root-level `prefix` field), or an array of up to 500 numbers. For a group, the group ID.
+  Leave it out when you send `recipient_bsuid`.
+</ParamField>
+<ParamField body="wa[].recipient_bsuid" type="string">
+  The customer's business-scoped user ID, for example `IN.0000000000000000`. Use it in place of
+  `recipient` when you don't have the phone number. See [Send to a BSUID](#send-to-a-bsuid).
 </ParamField>
 <ParamField body="wa[].sender" type="string" required>
-  Sender's registered WhatsApp number. A pool ID can also be passed here.
+  Sender's registered WhatsApp number. To send through a
+  [number pool](/guides/whatsapp/phone-numbers#number-pools), pass the Pool ID.
 </ParamField>
 <ParamField body="wa[].type" type="string" required>
   Always `"template"`.
@@ -98,6 +105,31 @@ so a WhatsApp message sent to it is not delivered.
     </ParamField>
   </Expandable>
 </ParamField>
+
+## Send to a BSUID
+
+A customer who hides their phone number reaches you with a business-scoped user ID (BSUID). Pass
+it in `recipient_bsuid` in place of `recipient`:
+
+```json
+{
+  "wa": [
+    {
+      "messaging_product": "whatsapp",
+      "recipient_type": "individual",
+      "recipient_bsuid": "IN.0000000000000000",
+      "sender": "919888888888",
+      "type": "template",
+      "template": { "name": "order_update", "language": { "code": "en_US" } }
+    }
+  ]
+}
+```
+
+- If a request has both a phone number and a BSUID, OneXtel uses the phone number.
+- A send to a BSUID can't fall back to another channel.
+
+See [Usernames and BSUID](/guides/whatsapp/usernames-and-bsuid).
 
 ## Send to many recipients
 
@@ -540,7 +572,7 @@ button, and a URL button.
             "parameters": [
               {
                 "type": "image",
-                "image": { "url": "https://example.com/offer-image.jpg" }
+                "image": { "link": "https://example.com/offer-image.jpg" }
               }
             ]
           },
@@ -556,7 +588,7 @@ button, and a URL button.
               {
                 "type": "limited_time_offer",
                 "limited_time_offer": {
-                  "expiration_time_ms": 1767225600000
+                  "expiration_time_ms": 1830277800000
                 }
               }
             ]
@@ -636,7 +668,7 @@ its own header, body, and button parameters.
                     "parameters": [
                       {
                         "type": "image",
-                        "image": { "url": "https://example.com/card1.jpg" }
+                        "image": { "link": "https://example.com/card1.jpg" }
                       }
                     ]
                   },
@@ -1004,6 +1036,202 @@ Don't send `catalog_id` in the MPM button. The products come from the catalog li
 </Tab>
 
 </Tabs>
+
+## Send a group invite
+
+People join a [WhatsApp group](/api-reference/whatsapp/groups-overview) through its invite link. To
+send it, use a template made from **Group invite link** in the Template Library of Meta's WhatsApp
+Manager, and pass the group ID as a body parameter of type `group_id`. WhatsApp puts the group's
+current link in its place.
+
+<CodeGroup>
+
+```json Request
+{
+  "wa": [
+    {
+      "messaging_product": "whatsapp",
+      "recipient_type": "individual",
+      "recipient": [
+        "919999999999"
+      ],
+      "sender": "919888888888",
+      "type": "template",
+      "template": {
+        "name": "YOUR_INVITE_TEMPLATE",
+        "language": {
+          "code": "en_US"
+        },
+        "components": [
+          {
+            "type": "body",
+            "parameters": [
+              {
+                "type": "group_id",
+                "group_id": "YOUR_GROUP_ID"
+              }
+            ]
+          }
+        ]
+      },
+      "custref1": "order-48213"
+    }
+  ]
+}
+```
+
+```bash cURL
+curl --location 'https://api.onexaura.com/oapi/send_sms' \
+--header 'apikey: YOUR_API_KEY' \
+--header 'Content-Type: application/json' \
+--data '{
+  "wa": [
+    {
+      "messaging_product": "whatsapp",
+      "recipient_type": "individual",
+      "recipient": [
+        "919999999999"
+      ],
+      "sender": "919888888888",
+      "type": "template",
+      "template": {
+        "name": "YOUR_INVITE_TEMPLATE",
+        "language": {
+          "code": "en_US"
+        },
+        "components": [
+          {
+            "type": "body",
+            "parameters": [
+              {
+                "type": "group_id",
+                "group_id": "YOUR_GROUP_ID"
+              }
+            ]
+          }
+        ]
+      },
+      "custref1": "order-48213"
+    }
+  ]
+}'
+```
+
+</CodeGroup>
+
+- **Send it to people, not to the group.** `recipient_type` is `"individual"`.
+- **`sender` is the number that owns the group.**
+- **Keep the parameters in the template's order.** `group_id` fills the placeholder the link belongs
+  in. Any other placeholder takes a normal `text` parameter.
+- **No call-to-action buttons.** A group invite template can't carry them.
+
+If the group has `join_approval_mode` set to `approval_required`, the person's tap creates a
+[join request](/api-reference/whatsapp/groups-participants#list-join-requests) for you to approve.
+
+## Send a template to a group
+
+Set `recipient_type` to `"group"` and put the group ID in `recipient`, as a single string. Text and
+media templates work, in the Marketing and Utility categories. Authentication templates don't.
+
+<CodeGroup>
+
+```json Request
+{
+  "wa": [
+    {
+      "messaging_product": "whatsapp",
+      "recipient_type": "group",
+      "recipient": "YOUR_GROUP_ID",
+      "sender": "919888888888",
+      "type": "template",
+      "template": {
+        "name": "delivery_update",
+        "language": {
+          "code": "en_US"
+        },
+        "components": [
+          {
+            "type": "header",
+            "parameters": [
+              {
+                "type": "image",
+                "image": {
+                  "link": "https://example.com/van.jpg"
+                }
+              }
+            ]
+          },
+          {
+            "type": "body",
+            "parameters": [
+              {
+                "type": "text",
+                "text": "48213"
+              }
+            ]
+          }
+        ]
+      },
+      "custref1": "order-48213"
+    }
+  ]
+}
+```
+
+```bash cURL
+curl --location 'https://api.onexaura.com/oapi/send_sms' \
+--header 'apikey: YOUR_API_KEY' \
+--header 'Content-Type: application/json' \
+--data '{
+  "wa": [
+    {
+      "messaging_product": "whatsapp",
+      "recipient_type": "group",
+      "recipient": "YOUR_GROUP_ID",
+      "sender": "919888888888",
+      "type": "template",
+      "template": {
+        "name": "delivery_update",
+        "language": {
+          "code": "en_US"
+        },
+        "components": [
+          {
+            "type": "header",
+            "parameters": [
+              {
+                "type": "image",
+                "image": {
+                  "link": "https://example.com/van.jpg"
+                }
+              }
+            ]
+          },
+          {
+            "type": "body",
+            "parameters": [
+              {
+                "type": "text",
+                "text": "48213"
+              }
+            ]
+          }
+        ]
+      },
+      "custref1": "order-48213"
+    }
+  ]
+}'
+```
+
+</CodeGroup>
+
+<Warning>
+Meta charges a marketing template sent to a group once for each participant it's delivered to.
+</Warning>
+
+See [Group delivery statuses](/api-reference/whatsapp/callback-delivery-notification#group-delivery-statuses)
+for how delivery is reported.
 
 ## Error codes
 

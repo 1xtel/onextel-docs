@@ -10,293 +10,13 @@
     }
   ],
   "paths": {
-    "/wa/templates": {
-      "post": {
-        "tags": [
-          "Template"
-        ],
-        "summary": "Template",
-        "operationId": "whatsapp-template-post",
-        "parameters": [
-          {
-            "name": "apiKey",
-            "in": "header",
-            "schema": {
-              "type": "string"
-            },
-            "example": "{{apikey}}"
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "multipart/form-data": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "data": {
-                    "type": "string"
-                  },
-                  "waba_id": {
-                    "type": "string"
-                  }
-                }
-              },
-              "examples": {
-                "authentication": {
-                  "summary": "Authentication",
-                  "value": {
-                    "data": "{\n    \"name\": \"xx\",\n    \"language\": \"en_US\",\n    \"category\": \"authentication\",\n    \"components\": [\n        {\n            \"type\": \"BUTTONS\",\n            \"buttons\": [\n                {\n                    \"type\": \"otp\",\n                    \"otp_type\": \"copy_code\",\n                    \"text\": \"xx\"\n                }\n            ]\n        }\n    ]\n}",
-                    "waba_id": "{{wabaId}}"
-                  }
-                },
-                "utility": {
-                  "summary": "Utility",
-                  "value": {
-                    "data": "{\n    \"name\": \"xx\",\n    \"language\": \"xx\",\n    \"category\": \"utility\",\n    \"parameter_format\": \"POSITIONAL\",\n    \"components\": [\n        {\n            \"type\": \"HEADER\",\n            \"format\": \"VIDEO\",\n            \"example\": {\n                \"url\": \"xx\"\n            }\n        },\n        {\n            \"type\": \"BODY\",\n            \"text\": \"xx\"\n        },\n        {\n            \"type\": \"FOOTER\",\n            \"text\": \"xx\"\n        },\n        {\n            \"type\": \"BUTTONS\",\n            \"buttons\": [\n                {\n                    \"type\": \"PHONE_NUMBER\",\n                    \"text\": \"xx\",\n                    \"phone_number\": \"xx\"\n                }\n            ]\n        }\n    ]\n}",
-                    "waba_id": "{{wabaId}}"
-                  }
-                },
-                "marketing": {
-                  "summary": "Marketing",
-                  "value": {
-                    "data": "{\n    \"name\": \"xx\",\n    \"language\": \"xx\",\n    \"category\": \"marketing\",\n    \"parameter_format\": \"POSITIONAL\",\n    \"components\": [\n        {\n            \"type\": \"header\",\n            \"format\": \"xx\",\n            \"example\": {\n                \"url\": \"xx\"\n            }\n        },\n        {\n            \"type\": \"body\",\n            \"text\": \"<BODY_TEXT>\",\n            \"example\": {\n                \"body_text\": [\n                    \"xx\"\n                ]\n            }\n        },\n        {\n            \"type\": \"buttons\",\n            \"buttons\": [\n                {\n                    \"type\": \"copy_code\",\n                    \"example\": \"xx\"\n                },\n                {\n                    \"type\": \"url\",\n                    \"text\": \"xx\",\n                    \"url\": \"xx\",\n                    \"example\": [\n                        \"xx\"\n                    ]\n                }\n            ]\n        }\n    ]\n}",
-                    "waba_id": "{{wabaId}}"
-                  }
-                },
-                "limited-time-offer": {
-                  "summary": "Limited Time Offer",
-                  "value": {
-                    "data": "{\n    \"name\": \"xx\",\n    \"language\": \"xx\",\n    \"category\": \"marketing\",\n    \"parameter_format\": \"POSITIONAL\",\n    \"components\": [\n        {\n            \"type\": \"header\",\n            \"format\": \"xx\", //\n            \"example\": {\n                \"url\": \"xx\"\n            }\n        },\n        {\n            \"type\": \"limited_time_offer\",\n            \"limited_time_offer\": {\n                \"text\": \"xx\",\n                \"has_expiration\": true\n            }\n        },\n        {\n            \"type\": \"body\",\n            \"text\": \"<BODY_TEXT>\",\n            \"example\": {\n                \"body_text\": [\n                    \"xx\"\n                ]\n            }\n        },\n        {\n            \"type\": \"buttons\",\n            \"buttons\": [\n                {\n                    \"type\": \"copy_code\",\n                    \"example\": \"xx\"\n                },\n                {\n                    \"type\": \"url\",\n                    \"text\": \"xx\",\n                    \"url\": \"xx\",\n                    \"example\": [\n                        \"xx\"\n                    ]\n                }\n            ]\n        }\n    ]\n}",
-                    "waba_id": "{{wabaId}}"
-                  }
-                },
-                "media-card-carousel": {
-                  "summary": "Media Card Carousel",
-                  "value": {
-                    "data": "{\n    \"name\": \"xx\",\n    \"language\": \"xx\",\n    \"category\": \"marketing\",\n    \"parameter_format\": \"POSITIONAL\",\n    \"components\": [\n        {\n            \"type\": \"body\",\n            \"text\": \"xx\",\n            \"example\": {\n                \"body_text\": [\n                    [\n                        \"xx\"\n                    ]\n                ]\n            }\n        },\n        {\n            \"type\": \"carousel\",\n            \"cards\": [\n                {\n                    \"components\": [\n                        {\n                            \"type\": \"header\",\n                            \"format\": \"xx\",\n                            \"example\": {\n                                \"url\": \"xx\"\n                            }\n                        },\n                        {\n                            \"type\": \"buttons\",\n                            \"buttons\": [\n                                {\n                                    \"type\": \"quick_reply\",\n                                    \"text\": \"xx\"\n                                },\n                                {\n                                    \"type\": \"url\",\n                                    \"text\": \"xx\",\n                                    \"url\": \"xx\",\n                                    \"example\": [\n                                        \"xx\"\n                                    ]\n                                }\n                            ]\n                        }\n                    ]\n                }\n            ]\n        }\n    ]\n}",
-                    "waba_id": "{{wabaId}}"
-                  }
-                },
-                "single-product-message": {
-                  "summary": "Single Product Message",
-                  "value": {
-                    "data": "{\n    \"name\": \"xx\",\n    \"category\": \"marketing\",\n    \"language\": \"xx\",\n    \"parameter_format\": \"POSITIONAL\",\n    \"components\": [\n        {\n            \"type\": \"HEADER\",\n            \"format\": \"PRODUCT\"\n        },\n        {\n            \"type\": \"BODY\",\n            \"text\": \"xx\",\n            \"example\": {\n                \"body_text\": [\n                    [\n                        \"xx\"\n                    ]\n                ]\n            }\n        },\n        {\n            \"type\": \"BUTTONS\",\n            \"buttons\": [\n                {\n                    \"type\": \"SPM\",\n                    \"text\": \"xx\"\n                }\n            ]\n        }\n    ]\n}",
-                    "waba_id": "{{wabaId}}"
-                  }
-                },
-                "multi-product-message": {
-                  "summary": "Multi Product Message",
-                  "value": {
-                    "data": "{\n    \"name\": \"mpm_marketing_02\",\n    \"category\": \"MARKETING\",\n    \"language\": \"en_US\",\n    \"components\": [\n        {\n            \"text\": \"your catlog\",\n            \"type\": \"HEADER\",\n            \"format\": \"TEXT\"\n        },\n        {\n            \"text\": \"Hi {{1}}, explore our exclusive collection of {{2}} just for you! Browse through our handpicked items and find the perfect choice today.\",\n            \"type\": \"BODY\",\n            \"example\": {\n                \"body_text\": [\n                    [\n                        \"customer\",\n                        \"product\"\n                    ]\n                ]\n            }\n        },\n        {\n            \"text\": \"Tap below to view our full collection\",\n            \"type\": \"FOOTER\"\n        },\n        {\n            \"type\": \"BUTTONS\",\n            \"buttons\": [\n                {\n                    \"text\": \"View items\",\n                    \"type\": \"MPM\"\n                }\n            ]\n        }\n    ],\n    \"parameter_format\": \"POSITIONAL\"\n}",
-                    "waba_id": "{{wabaId}}"
-                  }
-                },
-                "flows-utility": {
-                  "summary": "Flows-utility",
-                  "value": {
-                    "data": "{\n    \"name\": \"flows_template_utility_02\",\n    \"category\": \"UTILITY\",\n    \"language\": \"en_US\",\n    \"components\": [\n        {\n            \"text\": \"Hi {{1}}, your registration is pending. Please complete it\",\n            \"type\": \"BODY\",\n            \"example\": {\n                \"body_text\": [\n                    [\n                        \"customer\"\n                    ]\n                ]\n            }\n        },\n        {\n            \"text\": \"We will share the details of the application soon.\",\n            \"type\": \"FOOTER\"\n        },\n        {\n            \"type\": \"BUTTONS\",\n            \"buttons\": [\n                {\n                    \"text\": \"View Flow\",\n                    \"type\": \"FLOW\",\n                    \"flow_id\": \"805389128575872\",\n                    \"flow_action\": \"NAVIGATE\",\n                    \"navigate_screen\": \"JOIN_NOW\"\n                }\n            ]\n        }\n    ],\n    \"parameter_format\": \"POSITIONAL\"\n}",
-                    "waba_id": "{{wabaId}}"
-                  }
-                },
-                "complete-flow": {
-                  "summary": "Complete Flow",
-                  "value": {
-                    "data": "{\n    \"name\": \"flows_template_marketing\",\n    \"category\": \"MARKETING\",\n    \"language\": \"en_US\",\n    \"components\": [\n        {\n            \"text\": \"Hi {{1}}, complete your registration in just a few steps!\",\n            \"type\": \"BODY\",\n            \"example\": {\n                \"body_text\": [\n                    [\n                        \"customer\"\n                    ]\n                ]\n            }\n        },\n        {\n            \"text\": \"Join now and get exclusive benefits.\",\n            \"type\": \"FOOTER\"\n        },\n        {\n            \"type\": \"BUTTONS\",\n            \"buttons\": [\n                {\n                    \"text\": \"View Flow\",\n                    \"type\": \"FLOW\",\n                    \"flow_id\": \"805389128575872\",\n                    \"flow_action\": \"NAVIGATE\",\n                    \"navigate_screen\": \"RECOMMEND\"\n                }\n            ]\n        }\n    ],\n    \"parameter_format\": \"POSITIONAL\"\n}\n",
-                    "waba_id": "{{wabaId}}"
-                  }
-                },
-                "order-status": {
-                  "summary": "Order Status",
-                  "value": {
-                    "data": "{\n    \"name\": \"order_status_test1\",\n    \"category\": \"UTILITY\",\n    \"language\": \"en_US\",\n    \"components\": [\n        {\n            \"text\": \"Hello {{1}}, your order #{{2}} is currently {{3}}. We will notify you once it is updated.\",\n            \"type\": \"BODY\",\n            \"example\": {\n                \"body_text\": [\n                    [\n                        \"firdous\",\n                        \"1234\",\n                        \"booked\"\n                    ]\n                ]\n            }\n        },\n        {\n            \"text\": \"thank you for shopping with us\",\n            \"type\": \"FOOTER\"\n        }\n    ],\n    \"sub_category\": \"ORDER_STATUS\",\n    \"parameter_format\": \"POSITIONAL\"\n}",
-                    "waba_id": "{{wabaId}}"
-                  }
-                },
-                "order-details": {
-                  "summary": "Order Details",
-                  "value": {
-                    "data": "{\n  \"name\": \"order_details_test\",\n  \"category\": \"UTILITY\",\n  \"language\": \"en\",\n  \"components\": [\n    {\n      \"text\": \"Hello {{1}}, thank you for your purchase! Here are the details of your order #{{2}}: Product: {{3}} Quantity: {{4}} Total Price: {{5}} We will notify you once your order is ready for shipping.\",\n      \"type\": \"BODY\",\n      \"example\": {\n        \"body_text\": [\n          [\n            \"customer_name\",\n            \"order_id\",\n            \"product\",\n            \"quantity\",\n            \"price\"\n          ]\n        ]\n      }\n    },\n    {\n      \"text\": \"thank you\",\n      \"type\": \"FOOTER\"\n    },\n    {\n      \"type\": \"BUTTONS\",\n      \"buttons\": [\n        {\n          \"text\": \"Review and Pay\",\n          \"type\": \"ORDER_DETAILS\"\n        }\n      ]\n    }\n  ],\n  \"sub_category\": \"ORDER_DETAILS\",\n  \"parameter_format\": \"POSITIONAL\"\n}",
-                    "waba_id": "{{wabaId}}"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/templates/fetch": {
-      "post": {
-        "tags": [
-          "Template"
-        ],
-        "summary": "Fetch Templates",
-        "operationId": "whatsapp-fetch-templates-post",
-        "parameters": [
-          {
-            "name": "apiKey",
-            "in": "header",
-            "schema": {
-              "type": "string"
-            },
-            "example": "{{apikey}}"
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "channel": {
-                    "type": "string"
-                  },
-                  "wabaId": {
-                    "type": "string"
-                  },
-                  "pageNo": {
-                    "type": "integer"
-                  },
-                  "limit": {
-                    "type": "integer"
-                  }
-                }
-              },
-              "examples": {
-                "fetch-templates": {
-                  "summary": "Fetch Templates",
-                  "value": {
-                    "channel": "WhatsApp",
-                    "wabaId": "{{wabaId}}",
-                    "pageNo": 1,
-                    "limit": 10
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/oapi/warcs/delete_template": {
-      "delete": {
-        "tags": [
-          "Template"
-        ],
-        "summary": "Delete Template",
-        "operationId": "whatsapp-delete-template-delete",
-        "parameters": [
-          {
-            "name": "apikey",
-            "in": "header",
-            "schema": {
-              "type": "string"
-            },
-            "example": "{{apikey}}"
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "channel": {
-                    "type": "string"
-                  },
-                  "wabaId": {
-                    "type": "string"
-                  },
-                  "category": {
-                    "type": "string"
-                  },
-                  "templateName": {
-                    "type": "string"
-                  },
-                  "language": {
-                    "type": "string"
-                  }
-                }
-              },
-              "examples": {
-                "delete-template": {
-                  "summary": "Delete Template",
-                  "value": {
-                    "channel": "wa",
-                    "wabaId": "<waba_id>",
-                    "category": "marketing",
-                    "templateName": "<template_name>",
-                    "language": "en_US"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
-    "/oapi/meta/templates/fetch": {
-      "get": {
-        "tags": [
-          "Template"
-        ],
-        "summary": "Clevertap Fetch Templates",
-        "operationId": "whatsapp-clevertap-fetch-templates-get",
-        "parameters": [
-          {
-            "name": "apikey",
-            "in": "header",
-            "schema": {
-              "type": "string"
-            },
-            "example": "{{apikey}}"
-          },
-          {
-            "name": "wabaid",
-            "in": "header",
-            "schema": {
-              "type": "string"
-            },
-            "example": "{{wabaid}}"
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "example": "500"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
-      }
-    },
     "/oapi/send_sms": {
       "post": {
         "tags": [
-          "Template Message"
+          "Send: template messages"
         ],
-        "summary": "Template Message / Non Template Message",
-        "operationId": "whatsapp-template-message-non-template-message-post",
+        "summary": "Send: template messages / Send: non-template messages / Send: groups / Direct Send",
+        "operationId": "whatsapp-send-template-messages-send-non-template-messages-send-groups-direct-send-post",
         "parameters": [
           {
             "name": "apikey",
@@ -366,6 +86,12 @@
                                         "type": {
                                           "type": "string"
                                         },
+                                        "text": {
+                                          "type": "string"
+                                        },
+                                        "parameter_name": {
+                                          "type": "string"
+                                        },
                                         "image": {
                                           "type": "object",
                                           "properties": {
@@ -374,19 +100,47 @@
                                             }
                                           }
                                         },
-                                        "text": {
-                                          "type": "string"
+                                        "video": {
+                                          "type": "object",
+                                          "properties": {
+                                            "link": {
+                                              "type": "string"
+                                            }
+                                          }
+                                        },
+                                        "document": {
+                                          "type": "object",
+                                          "properties": {
+                                            "link": {
+                                              "type": "string"
+                                            },
+                                            "filename": {
+                                              "type": "string"
+                                            }
+                                          }
+                                        },
+                                        "location": {
+                                          "type": "object",
+                                          "properties": {
+                                            "latitude": {
+                                              "type": "string"
+                                            },
+                                            "longitude": {
+                                              "type": "string"
+                                            },
+                                            "name": {
+                                              "type": "string"
+                                            },
+                                            "address": {
+                                              "type": "string"
+                                            }
+                                          }
                                         },
                                         "payload": {
                                           "type": "string"
                                         },
-                                        "xx": {
-                                          "type": "object",
-                                          "properties": {
-                                            "url": {
-                                              "type": "string"
-                                            }
-                                          }
+                                        "coupon_code": {
+                                          "type": "string"
                                         },
                                         "limited_time_offer": {
                                           "type": "object",
@@ -396,7 +150,131 @@
                                             }
                                           }
                                         },
-                                        "coupon_code": {
+                                        "action": {
+                                          "type": "object",
+                                          "properties": {
+                                            "thumbnail_product_retailer_id": {
+                                              "type": "string"
+                                            },
+                                            "sections": {
+                                              "type": "array",
+                                              "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                  "title": {
+                                                    "type": "string"
+                                                  },
+                                                  "product_items": {
+                                                    "type": "array",
+                                                    "items": {
+                                                      "type": "object",
+                                                      "properties": {
+                                                        "product_retailer_id": {
+                                                          "type": "string"
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            },
+                                            "flow_token": {
+                                              "type": "string"
+                                            },
+                                            "flow_action_data": {
+                                              "type": "object",
+                                              "properties": {
+                                                "customer_name": {
+                                                  "type": "string"
+                                                }
+                                              }
+                                            },
+                                            "order_details": {
+                                              "type": "object",
+                                              "properties": {
+                                                "reference_id": {
+                                                  "type": "string"
+                                                },
+                                                "type": {
+                                                  "type": "string"
+                                                },
+                                                "currency": {
+                                                  "type": "string"
+                                                },
+                                                "total_amount": {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "value": {
+                                                      "type": "integer"
+                                                    },
+                                                    "offset": {
+                                                      "type": "integer"
+                                                    }
+                                                  }
+                                                },
+                                                "order": {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "status": {
+                                                      "type": "string"
+                                                    },
+                                                    "items": {
+                                                      "type": "array",
+                                                      "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                          "retailer_id": {
+                                                            "type": "string"
+                                                          },
+                                                          "name": {
+                                                            "type": "string"
+                                                          },
+                                                          "amount": {
+                                                            "type": "object",
+                                                            "properties": {
+                                                              "value": {
+                                                                "type": "integer"
+                                                              },
+                                                              "offset": {
+                                                                "type": "integer"
+                                                              }
+                                                            }
+                                                          },
+                                                          "quantity": {
+                                                            "type": "integer"
+                                                          }
+                                                        }
+                                                      }
+                                                    },
+                                                    "subtotal": {
+                                                      "type": "object",
+                                                      "properties": {
+                                                        "value": {
+                                                          "type": "integer"
+                                                        },
+                                                        "offset": {
+                                                          "type": "integer"
+                                                        }
+                                                      }
+                                                    },
+                                                    "tax": {
+                                                      "type": "object",
+                                                      "properties": {
+                                                        "value": {
+                                                          "type": "integer"
+                                                        },
+                                                        "offset": {
+                                                          "type": "integer"
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "group_id": {
                                           "type": "string"
                                         }
                                       }
@@ -406,7 +284,7 @@
                                     "type": "string"
                                   },
                                   "index": {
-                                    "type": "integer"
+                                    "type": "string"
                                   },
                                   "cards": {
                                     "type": "array",
@@ -432,19 +310,30 @@
                                                     "type": {
                                                       "type": "string"
                                                     },
-                                                    "xx": {
+                                                    "image": {
                                                       "type": "object",
                                                       "properties": {
-                                                        "url": {
+                                                        "link": {
                                                           "type": "string"
                                                         }
                                                       }
                                                     },
+                                                    "payload": {
+                                                      "type": "string"
+                                                    },
                                                     "text": {
                                                       "type": "string"
                                                     },
-                                                    "payload": {
-                                                      "type": "string"
+                                                    "product": {
+                                                      "type": "object",
+                                                      "properties": {
+                                                        "product_retailer_id": {
+                                                          "type": "string"
+                                                        },
+                                                        "catalog_id": {
+                                                          "type": "string"
+                                                        }
+                                                      }
                                                     }
                                                   }
                                                 }
@@ -453,7 +342,7 @@
                                                 "type": "string"
                                               },
                                               "index": {
-                                                "type": "integer"
+                                                "type": "string"
                                               }
                                             }
                                           }
@@ -463,6 +352,78 @@
                                   }
                                 }
                               }
+                            }
+                          }
+                        },
+                        "custref1": {
+                          "type": "string"
+                        },
+                        "recipient_bsuid": {
+                          "type": "string"
+                        },
+                        "text": {
+                          "type": "object",
+                          "properties": {
+                            "body": {
+                              "type": "string"
+                            },
+                            "preview_url": {
+                              "type": "boolean"
+                            }
+                          }
+                        },
+                        "image": {
+                          "type": "object",
+                          "properties": {
+                            "link": {
+                              "type": "string"
+                            },
+                            "caption": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "video": {
+                          "type": "object",
+                          "properties": {
+                            "link": {
+                              "type": "string"
+                            },
+                            "caption": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "document": {
+                          "type": "object",
+                          "properties": {
+                            "link": {
+                              "type": "string"
+                            },
+                            "caption": {
+                              "type": "string"
+                            },
+                            "filename": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "audio": {
+                          "type": "object",
+                          "properties": {
+                            "link": {
+                              "type": "string"
+                            },
+                            "voice": {
+                              "type": "boolean"
+                            }
+                          }
+                        },
+                        "sticker": {
+                          "type": "object",
+                          "properties": {
+                            "link": {
+                              "type": "string"
                             }
                           }
                         },
@@ -490,6 +451,23 @@
                                   "type": "object",
                                   "properties": {
                                     "country": {
+                                      "type": "string"
+                                    },
+                                    "values": {
+                                      "type": "object",
+                                      "properties": {
+                                        "name": {
+                                          "type": "string"
+                                        },
+                                        "phone_number": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    },
+                                    "display_text": {
+                                      "type": "string"
+                                    },
+                                    "url": {
                                       "type": "string"
                                     }
                                   }
@@ -573,28 +551,6 @@
                                                 "type": "string"
                                               }
                                             }
-                                          },
-                                          "buttons": {
-                                            "type": "array",
-                                            "items": {
-                                              "type": "object",
-                                              "properties": {
-                                                "type": {
-                                                  "type": "string"
-                                                },
-                                                "quick_reply": {
-                                                  "type": "object",
-                                                  "properties": {
-                                                    "id": {
-                                                      "type": "string"
-                                                    },
-                                                    "title": {
-                                                      "type": "string"
-                                                    }
-                                                  }
-                                                }
-                                              }
-                                            }
                                           }
                                         }
                                       }
@@ -659,52 +615,6 @@
                           "items": {
                             "type": "object",
                             "properties": {
-                              "addresses": {
-                                "type": "array",
-                                "items": {
-                                  "type": "object",
-                                  "properties": {
-                                    "street": {
-                                      "type": "string"
-                                    },
-                                    "city": {
-                                      "type": "string"
-                                    },
-                                    "state": {
-                                      "type": "string"
-                                    },
-                                    "zip": {
-                                      "type": "string"
-                                    },
-                                    "country": {
-                                      "type": "string"
-                                    },
-                                    "country_code": {
-                                      "type": "string"
-                                    },
-                                    "type": {
-                                      "type": "string"
-                                    }
-                                  }
-                                }
-                              },
-                              "birthday": {
-                                "type": "string"
-                              },
-                              "emails": {
-                                "type": "array",
-                                "items": {
-                                  "type": "object",
-                                  "properties": {
-                                    "email": {
-                                      "type": "string"
-                                    },
-                                    "type": {
-                                      "type": "string"
-                                    }
-                                  }
-                                }
-                              },
                               "name": {
                                 "type": "object",
                                 "properties": {
@@ -715,15 +625,6 @@
                                     "type": "string"
                                   },
                                   "last_name": {
-                                    "type": "string"
-                                  },
-                                  "middle_name": {
-                                    "type": "string"
-                                  },
-                                  "suffix": {
-                                    "type": "string"
-                                  },
-                                  "prefix": {
                                     "type": "string"
                                   }
                                 }
@@ -759,6 +660,20 @@
                                   }
                                 }
                               },
+                              "emails": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "email": {
+                                      "type": "string"
+                                    },
+                                    "type": {
+                                      "type": "string"
+                                    }
+                                  }
+                                }
+                              },
                               "urls": {
                                 "type": "array",
                                 "items": {
@@ -772,90 +687,205 @@
                                     }
                                   }
                                 }
-                              }
-                            }
-                          }
-                        },
-                        "document": {
-                          "type": "object",
-                          "properties": {
-                            "link": {
-                              "type": "string"
-                            },
-                            "caption": {
-                              "type": "string"
-                            }
-                          }
-                        },
-                        "text": {
-                          "type": "object",
-                          "properties": {
-                            "body": {
-                              "type": "string"
-                            },
-                            "preview_url": {
-                              "type": "boolean"
-                            }
-                          }
-                        },
-                        "body": {
-                          "type": "object",
-                          "properties": {
-                            "text": {
-                              "type": "string"
-                            }
-                          }
-                        },
-                        "footer": {
-                          "type": "object",
-                          "properties": {
-                            "text": {
-                              "type": "string"
-                            }
-                          }
-                        },
-                        "action": {
-                          "type": "object",
-                          "properties": {
-                            "name": {
-                              "type": "string"
-                            },
-                            "parameters": {
-                              "type": "object",
-                              "properties": {
-                                "display_text": {
-                                  "type": "string"
-                                },
-                                "url": {
-                                  "type": "string"
+                              },
+                              "addresses": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "street": {
+                                      "type": "string"
+                                    },
+                                    "city": {
+                                      "type": "string"
+                                    },
+                                    "state": {
+                                      "type": "string"
+                                    },
+                                    "zip": {
+                                      "type": "string"
+                                    },
+                                    "country": {
+                                      "type": "string"
+                                    },
+                                    "country_code": {
+                                      "type": "string"
+                                    },
+                                    "type": {
+                                      "type": "string"
+                                    }
+                                  }
                                 }
                               }
                             }
                           }
+                        },
+                        "location": {
+                          "type": "object",
+                          "properties": {
+                            "latitude": {
+                              "type": "string"
+                            },
+                            "longitude": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "address": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "category": {
+                          "type": "string"
                         }
                       }
                     }
+                  },
+                  "prefix": {
+                    "type": "string"
                   }
                 }
               },
               "examples": {
-                "media-variable-button-payload": {
-                  "summary": "Media, Variable, Button Payload",
+                "text-only": {
+                  "summary": "Text only",
                   "value": {
                     "wa": [
                       {
                         "messaging_product": "whatsapp",
                         "recipient_type": "individual",
                         "recipient": [
-                          "{{recipient1}}",
-                          "{{recipient2}}"
+                          "{{recipient1}}"
                         ],
                         "sender": "{{wasender}}",
                         "type": "template",
                         "template": {
-                          "name": "xx",
+                          "name": "{{wa_tpl_order_update}}",
                           "language": {
-                            "code": "xx"
+                            "code": "en_US"
+                          },
+                          "components": [
+                            {
+                              "type": "body",
+                              "parameters": [
+                                {
+                                  "type": "text",
+                                  "text": "Asha"
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "48213"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        "custref1": "order-48213"
+                      }
+                    ]
+                  }
+                },
+                "named-variables": {
+                  "summary": "Named variables",
+                  "value": {
+                    "wa": [
+                      {
+                        "messaging_product": "whatsapp",
+                        "recipient_type": "individual",
+                        "recipient": [
+                          "{{recipient1}}"
+                        ],
+                        "sender": "{{wasender}}",
+                        "type": "template",
+                        "template": {
+                          "name": "{{wa_tpl_order_update_named}}",
+                          "language": {
+                            "code": "en_US"
+                          },
+                          "components": [
+                            {
+                              "type": "body",
+                              "parameters": [
+                                {
+                                  "type": "text",
+                                  "parameter_name": "customer_name",
+                                  "text": "Asha"
+                                },
+                                {
+                                  "type": "text",
+                                  "parameter_name": "order_id",
+                                  "text": "48213"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        "custref1": "order-48213"
+                      }
+                    ]
+                  }
+                },
+                "text-header": {
+                  "summary": "Text header",
+                  "value": {
+                    "wa": [
+                      {
+                        "messaging_product": "whatsapp",
+                        "recipient_type": "individual",
+                        "recipient": [
+                          "{{recipient1}}"
+                        ],
+                        "sender": "{{wasender}}",
+                        "type": "template",
+                        "template": {
+                          "name": "{{wa_tpl_sale_text_header}}",
+                          "language": {
+                            "code": "en_US"
+                          },
+                          "components": [
+                            {
+                              "type": "header",
+                              "parameters": [
+                                {
+                                  "type": "text",
+                                  "text": "Asha"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "body",
+                              "parameters": [
+                                {
+                                  "type": "text",
+                                  "text": "Friday"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        "custref1": "order-48213"
+                      }
+                    ]
+                  }
+                },
+                "image-header": {
+                  "summary": "Image header",
+                  "value": {
+                    "wa": [
+                      {
+                        "messaging_product": "whatsapp",
+                        "recipient_type": "individual",
+                        "recipient": [
+                          "{{recipient1}}"
+                        ],
+                        "sender": "{{wasender}}",
+                        "type": "template",
+                        "template": {
+                          "name": "{{wa_tpl_offer_image}}",
+                          "language": {
+                            "code": "en_US"
                           },
                           "components": [
                             {
@@ -864,7 +894,7 @@
                                 {
                                   "type": "image",
                                   "image": {
-                                    "link": "xx"
+                                    "link": "{{imageUrl}}"
                                   }
                                 }
                               ]
@@ -874,109 +904,46 @@
                               "parameters": [
                                 {
                                   "type": "text",
-                                  "text": "xx"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "button",
-                              "sub_type": "quick_reply",
-                              "index": 0,
-                              "parameters": [
-                                {
-                                  "type": "payload",
-                                  "payload": "xx"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "button",
-                              "sub_type": "url",
-                              "index": 1,
-                              "parameters": [
+                                  "text": "Asha"
+                                },
                                 {
                                   "type": "text",
-                                  "text": "xx"
+                                  "text": "20%"
                                 }
                               ]
                             }
                           ]
-                        }
+                        },
+                        "custref1": "order-48213"
                       }
                     ]
                   }
                 },
-                "authentication": {
-                  "summary": "Authentication",
+                "video-header": {
+                  "summary": "Video header",
                   "value": {
                     "wa": [
                       {
                         "messaging_product": "whatsapp",
                         "recipient_type": "individual",
                         "recipient": [
-                          "{{recipient1}}",
-                          "{{recipient2}}"
+                          "{{recipient1}}"
                         ],
                         "sender": "{{wasender}}",
                         "type": "template",
                         "template": {
-                          "name": "xx",
+                          "name": "{{wa_tpl_offer_video}}",
                           "language": {
-                            "code": "xx"
-                          },
-                          "components": [
-                            {
-                              "type": "body",
-                              "parameters": [
-                                {
-                                  "type": "text",
-                                  "text": "xx"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "button",
-                              "sub_type": "url",
-                              "index": 0,
-                              "parameters": [
-                                {
-                                  "type": "text",
-                                  "text": "xx"
-                                }
-                              ]
-                            }
-                          ]
-                        }
-                      }
-                    ]
-                  }
-                },
-                "limited-time-offer": {
-                  "summary": "Limited Time Offer",
-                  "value": {
-                    "wa": [
-                      {
-                        "messaging_product": "whatsapp",
-                        "recipient_type": "individual",
-                        "recipient": [
-                          "{{recipient1}}",
-                          "{{recipient2}}"
-                        ],
-                        "sender": "{{wasender}}",
-                        "type": "template",
-                        "template": {
-                          "name": "xx",
-                          "language": {
-                            "code": "xx"
+                            "code": "en_US"
                           },
                           "components": [
                             {
                               "type": "header",
                               "parameters": [
                                 {
-                                  "type": "xx",
-                                  "xx": {
-                                    "url": "xx"
+                                  "type": "video",
+                                  "video": {
+                                    "link": "{{videoUrl}}"
                                   }
                                 }
                               ]
@@ -986,7 +953,443 @@
                               "parameters": [
                                 {
                                   "type": "text",
-                                  "text": "xx"
+                                  "text": "Asha"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        "custref1": "order-48213"
+                      }
+                    ]
+                  }
+                },
+                "document-header": {
+                  "summary": "Document header",
+                  "value": {
+                    "wa": [
+                      {
+                        "messaging_product": "whatsapp",
+                        "recipient_type": "individual",
+                        "recipient": [
+                          "{{recipient1}}"
+                        ],
+                        "sender": "{{wasender}}",
+                        "type": "template",
+                        "template": {
+                          "name": "{{wa_tpl_invoice_document}}",
+                          "language": {
+                            "code": "en_US"
+                          },
+                          "components": [
+                            {
+                              "type": "header",
+                              "parameters": [
+                                {
+                                  "type": "document",
+                                  "document": {
+                                    "link": "{{documentUrl}}",
+                                    "filename": "invoice.pdf"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "body",
+                              "parameters": [
+                                {
+                                  "type": "text",
+                                  "text": "Asha"
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "INV-1042"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        "custref1": "order-48213"
+                      }
+                    ]
+                  }
+                },
+                "location-header": {
+                  "summary": "Location header",
+                  "value": {
+                    "wa": [
+                      {
+                        "messaging_product": "whatsapp",
+                        "recipient_type": "individual",
+                        "recipient": [
+                          "{{recipient1}}"
+                        ],
+                        "sender": "{{wasender}}",
+                        "type": "template",
+                        "template": {
+                          "name": "{{wa_tpl_delivery_location}}",
+                          "language": {
+                            "code": "en_US"
+                          },
+                          "components": [
+                            {
+                              "type": "header",
+                              "parameters": [
+                                {
+                                  "type": "location",
+                                  "location": {
+                                    "latitude": "28.6139",
+                                    "longitude": "77.2090",
+                                    "name": "Main store",
+                                    "address": "Connaught Place, New Delhi"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "body",
+                              "parameters": [
+                                {
+                                  "type": "text",
+                                  "text": "Asha"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        "custref1": "order-48213"
+                      }
+                    ]
+                  }
+                },
+                "quick-reply-buttons": {
+                  "summary": "Quick reply buttons",
+                  "value": {
+                    "wa": [
+                      {
+                        "messaging_product": "whatsapp",
+                        "recipient_type": "individual",
+                        "recipient": [
+                          "{{recipient1}}"
+                        ],
+                        "sender": "{{wasender}}",
+                        "type": "template",
+                        "template": {
+                          "name": "{{wa_tpl_confirm_slot}}",
+                          "language": {
+                            "code": "en_US"
+                          },
+                          "components": [
+                            {
+                              "type": "body",
+                              "parameters": [
+                                {
+                                  "type": "text",
+                                  "text": "Asha"
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "10 am tomorrow"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "button",
+                              "sub_type": "quick_reply",
+                              "index": "0",
+                              "parameters": [
+                                {
+                                  "type": "payload",
+                                  "payload": "SLOT_YES"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "button",
+                              "sub_type": "quick_reply",
+                              "index": "1",
+                              "parameters": [
+                                {
+                                  "type": "payload",
+                                  "payload": "SLOT_NO"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        "custref1": "order-48213"
+                      }
+                    ]
+                  }
+                },
+                "url-and-phone-buttons": {
+                  "summary": "URL and phone buttons",
+                  "value": {
+                    "wa": [
+                      {
+                        "messaging_product": "whatsapp",
+                        "recipient_type": "individual",
+                        "recipient": [
+                          "{{recipient1}}"
+                        ],
+                        "sender": "{{wasender}}",
+                        "type": "template",
+                        "template": {
+                          "name": "{{wa_tpl_track_order}}",
+                          "language": {
+                            "code": "en_US"
+                          },
+                          "components": [
+                            {
+                              "type": "body",
+                              "parameters": [
+                                {
+                                  "type": "text",
+                                  "text": "Asha"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "button",
+                              "sub_type": "url",
+                              "index": "0",
+                              "parameters": [
+                                {
+                                  "type": "text",
+                                  "text": "48213"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        "custref1": "order-48213"
+                      }
+                    ]
+                  }
+                },
+                "coupon-code": {
+                  "summary": "Coupon code",
+                  "value": {
+                    "wa": [
+                      {
+                        "messaging_product": "whatsapp",
+                        "recipient_type": "individual",
+                        "recipient": [
+                          "{{recipient1}}"
+                        ],
+                        "sender": "{{wasender}}",
+                        "type": "template",
+                        "template": {
+                          "name": "{{wa_tpl_coupon_offer}}",
+                          "language": {
+                            "code": "en_US"
+                          },
+                          "components": [
+                            {
+                              "type": "body",
+                              "parameters": [
+                                {
+                                  "type": "text",
+                                  "text": "Asha"
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "OFFER20"
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "20%"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "button",
+                              "sub_type": "copy_code",
+                              "index": "0",
+                              "parameters": [
+                                {
+                                  "type": "coupon_code",
+                                  "coupon_code": "OFFER20"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        "custref1": "order-48213"
+                      }
+                    ]
+                  }
+                },
+                "otp-copy-code": {
+                  "summary": "OTP: copy code",
+                  "value": {
+                    "wa": [
+                      {
+                        "messaging_product": "whatsapp",
+                        "recipient_type": "individual",
+                        "recipient": [
+                          "{{recipient1}}"
+                        ],
+                        "sender": "{{wasender}}",
+                        "type": "template",
+                        "template": {
+                          "name": "{{wa_tpl_otp_copy_code}}",
+                          "language": {
+                            "code": "en_US"
+                          },
+                          "components": [
+                            {
+                              "type": "body",
+                              "parameters": [
+                                {
+                                  "type": "text",
+                                  "text": "482913"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "button",
+                              "sub_type": "url",
+                              "index": "0",
+                              "parameters": [
+                                {
+                                  "type": "text",
+                                  "text": "482913"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        "custref1": "order-48213"
+                      }
+                    ]
+                  }
+                },
+                "otp-one-tap-autofill": {
+                  "summary": "OTP: one-tap autofill",
+                  "value": {
+                    "wa": [
+                      {
+                        "messaging_product": "whatsapp",
+                        "recipient_type": "individual",
+                        "recipient": [
+                          "{{recipient1}}"
+                        ],
+                        "sender": "{{wasender}}",
+                        "type": "template",
+                        "template": {
+                          "name": "{{wa_tpl_otp_one_tap}}",
+                          "language": {
+                            "code": "en_US"
+                          },
+                          "components": [
+                            {
+                              "type": "body",
+                              "parameters": [
+                                {
+                                  "type": "text",
+                                  "text": "482913"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "button",
+                              "sub_type": "url",
+                              "index": "0",
+                              "parameters": [
+                                {
+                                  "type": "text",
+                                  "text": "482913"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        "custref1": "order-48213"
+                      }
+                    ]
+                  }
+                },
+                "otp-zero-tap-autofill": {
+                  "summary": "OTP: zero-tap autofill",
+                  "value": {
+                    "wa": [
+                      {
+                        "messaging_product": "whatsapp",
+                        "recipient_type": "individual",
+                        "recipient": [
+                          "{{recipient1}}"
+                        ],
+                        "sender": "{{wasender}}",
+                        "type": "template",
+                        "template": {
+                          "name": "{{wa_tpl_otp_zero_tap}}",
+                          "language": {
+                            "code": "en_US"
+                          },
+                          "components": [
+                            {
+                              "type": "body",
+                              "parameters": [
+                                {
+                                  "type": "text",
+                                  "text": "482913"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "button",
+                              "sub_type": "url",
+                              "index": "0",
+                              "parameters": [
+                                {
+                                  "type": "text",
+                                  "text": "482913"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        "custref1": "order-48213"
+                      }
+                    ]
+                  }
+                },
+                "limited-time-offer": {
+                  "summary": "Limited time offer",
+                  "value": {
+                    "wa": [
+                      {
+                        "messaging_product": "whatsapp",
+                        "recipient_type": "individual",
+                        "recipient": [
+                          "{{recipient1}}"
+                        ],
+                        "sender": "{{wasender}}",
+                        "type": "template",
+                        "template": {
+                          "name": "{{wa_tpl_limited_time_offer}}",
+                          "language": {
+                            "code": "en_US"
+                          },
+                          "components": [
+                            {
+                              "type": "header",
+                              "parameters": [
+                                {
+                                  "type": "image",
+                                  "image": {
+                                    "link": "{{imageUrl}}"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "body",
+                              "parameters": [
+                                {
+                                  "type": "text",
+                                  "text": "Asha"
                                 }
                               ]
                             },
@@ -996,7 +1399,7 @@
                                 {
                                   "type": "limited_time_offer",
                                   "limited_time_offer": {
-                                    "expiration_time_ms": "<EXPIRATION_TIME>"
+                                    "expiration_time_ms": "{{offer_expiry_ms}}"
                                   }
                                 }
                               ]
@@ -1004,48 +1407,48 @@
                             {
                               "type": "button",
                               "sub_type": "copy_code",
-                              "index": 0,
+                              "index": "0",
                               "parameters": [
                                 {
                                   "type": "coupon_code",
-                                  "coupon_code": "xx"
+                                  "coupon_code": "OFFER20"
                                 }
                               ]
                             },
                             {
                               "type": "button",
                               "sub_type": "url",
-                              "index": 1,
+                              "index": "1",
                               "parameters": [
                                 {
                                   "type": "text",
-                                  "text": "xx"
+                                  "text": "OFFER20"
                                 }
                               ]
                             }
                           ]
-                        }
+                        },
+                        "custref1": "order-48213"
                       }
                     ]
                   }
                 },
                 "media-card-carousel": {
-                  "summary": "Media Card Carousel",
+                  "summary": "Media card carousel",
                   "value": {
                     "wa": [
                       {
                         "messaging_product": "whatsapp",
                         "recipient_type": "individual",
                         "recipient": [
-                          "{{recipient1}}",
-                          "{{recipient2}}"
+                          "{{recipient1}}"
                         ],
                         "sender": "{{wasender}}",
                         "type": "template",
                         "template": {
-                          "name": "xx",
+                          "name": "{{wa_tpl_media_carousel}}",
                           "language": {
-                            "code": "xx"
+                            "code": "en_US"
                           },
                           "components": [
                             {
@@ -1053,11 +1456,7 @@
                               "parameters": [
                                 {
                                   "type": "text",
-                                  "text": "xx"
-                                },
-                                {
-                                  "type": "text",
-                                  "text": "xx"
+                                  "text": "Asha"
                                 }
                               ]
                             },
@@ -1071,41 +1470,70 @@
                                       "type": "header",
                                       "parameters": [
                                         {
-                                          "type": "xx",
-                                          "xx": {
-                                            "url": "xx"
+                                          "type": "image",
+                                          "image": {
+                                            "link": "{{imageUrl}}"
                                           }
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "type": "body",
-                                      "parameters": [
-                                        {
-                                          "type": "text",
-                                          "text": "xx"
                                         }
                                       ]
                                     },
                                     {
                                       "type": "button",
                                       "sub_type": "quick_reply",
-                                      "index": 0,
+                                      "index": "0",
                                       "parameters": [
                                         {
                                           "type": "payload",
-                                          "payload": "xx"
+                                          "payload": "CARD_1"
                                         }
                                       ]
                                     },
                                     {
                                       "type": "button",
                                       "sub_type": "url",
-                                      "index": 1,
+                                      "index": "1",
                                       "parameters": [
                                         {
                                           "type": "text",
-                                          "text": "xx"
+                                          "text": "shoes"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "card_index": 1,
+                                  "components": [
+                                    {
+                                      "type": "header",
+                                      "parameters": [
+                                        {
+                                          "type": "image",
+                                          "image": {
+                                            "link": "{{imageUrl}}"
+                                          }
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "button",
+                                      "sub_type": "quick_reply",
+                                      "index": "0",
+                                      "parameters": [
+                                        {
+                                          "type": "payload",
+                                          "payload": "CARD_2"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "button",
+                                      "sub_type": "url",
+                                      "index": "1",
+                                      "parameters": [
+                                        {
+                                          "type": "text",
+                                          "text": "bags"
                                         }
                                       ]
                                     }
@@ -1114,6 +1542,519 @@
                               ]
                             }
                           ]
+                        },
+                        "custref1": "order-48213"
+                      }
+                    ]
+                  }
+                },
+                "product-carousel-spm": {
+                  "summary": "Product carousel (SPM)",
+                  "value": {
+                    "wa": [
+                      {
+                        "messaging_product": "whatsapp",
+                        "recipient_type": "individual",
+                        "recipient": [
+                          "{{recipient1}}"
+                        ],
+                        "sender": "{{wasender}}",
+                        "type": "template",
+                        "template": {
+                          "name": "{{wa_tpl_product_carousel}}",
+                          "language": {
+                            "code": "en_US"
+                          },
+                          "components": [
+                            {
+                              "type": "body",
+                              "parameters": [
+                                {
+                                  "type": "text",
+                                  "text": "Asha"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "carousel",
+                              "cards": [
+                                {
+                                  "card_index": 0,
+                                  "components": [
+                                    {
+                                      "type": "header",
+                                      "parameters": [
+                                        {
+                                          "type": "product",
+                                          "product": {
+                                            "product_retailer_id": "{{product_id}}",
+                                            "catalog_id": "{{catalog_id}}"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "card_index": 1,
+                                  "components": [
+                                    {
+                                      "type": "header",
+                                      "parameters": [
+                                        {
+                                          "type": "product",
+                                          "product": {
+                                            "product_retailer_id": "{{product_id2}}",
+                                            "catalog_id": "{{catalog_id}}"
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        "custref1": "order-48213"
+                      }
+                    ]
+                  }
+                },
+                "multi-product-mpm": {
+                  "summary": "Multi-product (MPM)",
+                  "value": {
+                    "wa": [
+                      {
+                        "messaging_product": "whatsapp",
+                        "recipient_type": "individual",
+                        "recipient": [
+                          "{{recipient1}}"
+                        ],
+                        "sender": "{{wasender}}",
+                        "type": "template",
+                        "template": {
+                          "name": "{{wa_tpl_multi_product}}",
+                          "language": {
+                            "code": "en_US"
+                          },
+                          "components": [
+                            {
+                              "type": "body",
+                              "parameters": [
+                                {
+                                  "type": "text",
+                                  "text": "Asha"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "button",
+                              "sub_type": "mpm",
+                              "index": "0",
+                              "parameters": [
+                                {
+                                  "type": "action",
+                                  "action": {
+                                    "thumbnail_product_retailer_id": "{{product_id}}",
+                                    "sections": [
+                                      {
+                                        "title": "Best sellers",
+                                        "product_items": [
+                                          {
+                                            "product_retailer_id": "{{product_id}}"
+                                          },
+                                          {
+                                            "product_retailer_id": "{{product_id2}}"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        "custref1": "order-48213"
+                      }
+                    ]
+                  }
+                },
+                "flow": {
+                  "summary": "Flow",
+                  "value": {
+                    "wa": [
+                      {
+                        "messaging_product": "whatsapp",
+                        "recipient_type": "individual",
+                        "recipient": [
+                          "{{recipient1}}"
+                        ],
+                        "sender": "{{wasender}}",
+                        "type": "template",
+                        "template": {
+                          "name": "{{wa_tpl_registration_flow}}",
+                          "language": {
+                            "code": "en_US"
+                          },
+                          "components": [
+                            {
+                              "type": "body",
+                              "parameters": [
+                                {
+                                  "type": "text",
+                                  "text": "Asha"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "button",
+                              "sub_type": "flow",
+                              "index": "0",
+                              "parameters": [
+                                {
+                                  "type": "action",
+                                  "action": {
+                                    "flow_token": "session-771",
+                                    "flow_action_data": {
+                                      "customer_name": "Asha"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        "custref1": "order-48213"
+                      }
+                    ]
+                  }
+                },
+                "order-status": {
+                  "summary": "Order status",
+                  "value": {
+                    "wa": [
+                      {
+                        "messaging_product": "whatsapp",
+                        "recipient_type": "individual",
+                        "recipient": [
+                          "{{recipient1}}"
+                        ],
+                        "sender": "{{wasender}}",
+                        "type": "template",
+                        "template": {
+                          "name": "{{wa_tpl_order_status}}",
+                          "language": {
+                            "code": "en_US"
+                          },
+                          "components": [
+                            {
+                              "type": "body",
+                              "parameters": [
+                                {
+                                  "type": "text",
+                                  "text": "Asha"
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "48213"
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "shipped"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        "custref1": "order-48213"
+                      }
+                    ]
+                  }
+                },
+                "order-details": {
+                  "summary": "Order details",
+                  "value": {
+                    "wa": [
+                      {
+                        "messaging_product": "whatsapp",
+                        "recipient_type": "individual",
+                        "recipient": [
+                          "{{recipient1}}"
+                        ],
+                        "sender": "{{wasender}}",
+                        "type": "template",
+                        "template": {
+                          "name": "{{wa_tpl_order_details}}",
+                          "language": {
+                            "code": "en_US"
+                          },
+                          "components": [
+                            {
+                              "type": "body",
+                              "parameters": [
+                                {
+                                  "type": "text",
+                                  "text": "Asha"
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "48213"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "button",
+                              "sub_type": "order_details",
+                              "index": "0",
+                              "parameters": [
+                                {
+                                  "type": "action",
+                                  "action": {
+                                    "order_details": {
+                                      "reference_id": "order-48213",
+                                      "type": "physical-goods",
+                                      "currency": "INR",
+                                      "total_amount": {
+                                        "value": 50000,
+                                        "offset": 100
+                                      },
+                                      "order": {
+                                        "status": "pending",
+                                        "items": [
+                                          {
+                                            "retailer_id": "{{product_id}}",
+                                            "name": "Cake",
+                                            "amount": {
+                                              "value": 50000,
+                                              "offset": 100
+                                            },
+                                            "quantity": 1
+                                          }
+                                        ],
+                                        "subtotal": {
+                                          "value": 50000,
+                                          "offset": 100
+                                        },
+                                        "tax": {
+                                          "value": 0,
+                                          "offset": 100
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        "custref1": "order-48213"
+                      }
+                    ]
+                  }
+                },
+                "to-a-bsuid": {
+                  "summary": "to a BSUID",
+                  "value": {
+                    "wa": [
+                      {
+                        "messaging_product": "whatsapp",
+                        "recipient_type": "individual",
+                        "recipient_bsuid": "{{recipient_bsuid}}",
+                        "sender": "{{wasender}}",
+                        "type": "template",
+                        "template": {
+                          "name": "{{wa_tpl_order_update}}",
+                          "language": {
+                            "code": "en"
+                          },
+                          "components": [
+                            {
+                              "type": "body",
+                              "parameters": [
+                                {
+                                  "type": "text",
+                                  "text": "Asha"
+                                },
+                                {
+                                  "type": "text",
+                                  "text": "48213"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                "one-to-many": {
+                  "summary": "one to many",
+                  "value": {
+                    "wa": [
+                      {
+                        "messaging_product": "whatsapp",
+                        "recipient_type": "individual",
+                        "recipient": [
+                          "{{recipient1}}",
+                          "{{recipient2}}",
+                          "{{recipient2}}"
+                        ],
+                        "sender": "{{wasender}}",
+                        "type": "template",
+                        "template": {
+                          "name": "{{wa_tpl_bulk}}",
+                          "language": {
+                            "code": "en_US"
+                          }
+                        }
+                      }
+                    ],
+                    "prefix": "+91"
+                  }
+                },
+                "many-to-many": {
+                  "summary": "many to many",
+                  "value": {
+                    "wa": [
+                      {
+                        "messaging_product": "whatsapp",
+                        "recipient_type": "individual",
+                        "recipient": [
+                          "{{recipient1}}"
+                        ],
+                        "sender": "{{wasender}}",
+                        "type": "template",
+                        "template": {
+                          "name": "{{wa_tpl_bulk}}",
+                          "language": {
+                            "code": "en_US"
+                          }
+                        }
+                      },
+                      {
+                        "messaging_product": "whatsapp",
+                        "recipient_type": "individual",
+                        "recipient": [
+                          "{{recipient2}}"
+                        ],
+                        "sender": "{{wasender}}",
+                        "type": "template",
+                        "template": {
+                          "name": "{{wa_tpl_second}}",
+                          "language": {
+                            "code": "en_US"
+                          }
+                        }
+                      }
+                    ],
+                    "prefix": "+91"
+                  }
+                },
+                "text": {
+                  "summary": "Text",
+                  "value": {
+                    "wa": [
+                      {
+                        "messaging_product": "whatsapp",
+                        "recipient_type": "individual",
+                        "recipient": "{{recipient1}}",
+                        "sender": "{{wasender}}",
+                        "type": "text",
+                        "text": {
+                          "body": "Your order 1042 has shipped.",
+                          "preview_url": true
+                        }
+                      }
+                    ]
+                  }
+                },
+                "media-image": {
+                  "summary": "Media: image",
+                  "value": {
+                    "wa": [
+                      {
+                        "messaging_product": "whatsapp",
+                        "recipient_type": "individual",
+                        "recipient": "{{recipient1}}",
+                        "sender": "{{wasender}}",
+                        "type": "image",
+                        "image": {
+                          "link": "{{imageUrl}}",
+                          "caption": "Your invoice for order 1042"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "media-video": {
+                  "summary": "Media: video",
+                  "value": {
+                    "wa": [
+                      {
+                        "messaging_product": "whatsapp",
+                        "recipient_type": "individual",
+                        "recipient": "{{recipient1}}",
+                        "sender": "{{wasender}}",
+                        "type": "video",
+                        "video": {
+                          "link": "{{videoUrl}}",
+                          "caption": "Set up your device in two minutes"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "media-document": {
+                  "summary": "Media: document",
+                  "value": {
+                    "wa": [
+                      {
+                        "messaging_product": "whatsapp",
+                        "recipient_type": "individual",
+                        "recipient": "{{recipient1}}",
+                        "sender": "{{wasender}}",
+                        "type": "document",
+                        "document": {
+                          "link": "{{documentUrl}}",
+                          "caption": "Your invoice for order 1042",
+                          "filename": "invoice-1042.pdf"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "media-audio": {
+                  "summary": "Media: audio",
+                  "value": {
+                    "wa": [
+                      {
+                        "messaging_product": "whatsapp",
+                        "recipient_type": "individual",
+                        "recipient": "{{recipient1}}",
+                        "sender": "{{wasender}}",
+                        "type": "audio",
+                        "audio": {
+                          "link": "{{audioUrl}}",
+                          "voice": true
+                        }
+                      }
+                    ]
+                  }
+                },
+                "media-sticker": {
+                  "summary": "Media: sticker",
+                  "value": {
+                    "wa": [
+                      {
+                        "messaging_product": "whatsapp",
+                        "recipient_type": "individual",
+                        "recipient": "{{recipient1}}",
+                        "sender": "{{wasender}}",
+                        "type": "sticker",
+                        "sticker": {
+                          "link": "{{stickerUrl}}"
                         }
                       }
                     ]
@@ -1132,12 +2073,16 @@
                         "interactive": {
                           "type": "address_message",
                           "body": {
-                            "text": "xx"
+                            "text": "Please share the delivery address for order 1042."
                           },
                           "action": {
                             "name": "address_message",
                             "parameters": {
-                              "country": "IN"
+                              "country": "IN",
+                              "values": {
+                                "name": "Arjun Rao",
+                                "phone_number": "+{{recipient1}}"
+                              }
                             }
                           }
                         }
@@ -1157,88 +2102,48 @@
                         "type": "contacts",
                         "contacts": [
                           {
-                            "addresses": [
-                              {
-                                "street": "xx",
-                                "city": "xx",
-                                "state": "xx",
-                                "zip": "xx",
-                                "country": "xx",
-                                "country_code": "xx",
-                                "type": "xx"
-                              }
-                            ],
-                            "birthday": "xx",
-                            "emails": [
-                              {
-                                "email": "xx",
-                                "type": "xx"
-                              }
-                            ],
                             "name": {
-                              "formatted_name": "xx",
-                              "first_name": "xx",
-                              "last_name": "xx",
-                              "middle_name": "xx",
-                              "suffix": "xx",
-                              "prefix": "xx"
+                              "formatted_name": "Priya Shah",
+                              "first_name": "Priya",
+                              "last_name": "Shah"
                             },
                             "org": {
-                              "company": "xx",
-                              "department": "xx",
-                              "title": "xx"
+                              "company": "Example Stores",
+                              "department": "Support",
+                              "title": "Support lead"
                             },
                             "phones": [
                               {
-                                "phone": "xx",
-                                "type": "xx",
-                                "wa_id": "xx"
+                                "phone": "+{{recipient2}}",
+                                "type": "WORK",
+                                "wa_id": "{{recipient2}}"
+                              }
+                            ],
+                            "emails": [
+                              {
+                                "email": "priya@example.com",
+                                "type": "WORK"
                               }
                             ],
                             "urls": [
                               {
-                                "url": "xx",
-                                "type": "xx"
+                                "url": "https://example.com",
+                                "type": "WORK"
+                              }
+                            ],
+                            "addresses": [
+                              {
+                                "street": "12 MG Road",
+                                "city": "Bengaluru",
+                                "state": "Karnataka",
+                                "zip": "560001",
+                                "country": "India",
+                                "country_code": "IN",
+                                "type": "WORK"
                               }
                             ]
                           }
                         ]
-                      }
-                    ]
-                  }
-                },
-                "media": {
-                  "summary": "Media",
-                  "value": {
-                    "wa": [
-                      {
-                        "messaging_product": "whatsapp",
-                        "recipient_type": "individual",
-                        "recipient": "{{recipient1}}",
-                        "sender": "{{wasender}}",
-                        "type": "document",
-                        "document": {
-                          "link": "xx",
-                          "caption": "xx"
-                        }
-                      }
-                    ]
-                  }
-                },
-                "text": {
-                  "summary": "Text",
-                  "value": {
-                    "wa": [
-                      {
-                        "messaging_product": "whatsapp",
-                        "recipient_type": "individual",
-                        "recipient": "{{recipient1}}",
-                        "sender": "{{wasender}}",
-                        "type": "text",
-                        "text": {
-                          "body": "xx",
-                          "preview_url": true
-                        }
                       }
                     ]
                   }
@@ -1258,21 +2163,21 @@
                           "header": {
                             "type": "image",
                             "image": {
-                              "link": "xx"
+                              "link": "{{imageUrl}}"
                             }
-                          }
-                        },
-                        "body": {
-                          "text": "xx"
-                        },
-                        "footer": {
-                          "text": "xx"
-                        },
-                        "action": {
-                          "name": "cta_url",
-                          "parameters": {
-                            "display_text": "xx",
-                            "url": "xx"
+                          },
+                          "body": {
+                            "text": "Your order 1042 is out for delivery."
+                          },
+                          "footer": {
+                            "text": "Example Stores"
+                          },
+                          "action": {
+                            "name": "cta_url",
+                            "parameters": {
+                              "display_text": "Track order",
+                              "url": "https://example.com/track/1042"
+                            }
                           }
                         }
                       }
@@ -1293,23 +2198,36 @@
                           "type": "list",
                           "header": {
                             "type": "text",
-                            "text": "xx"
+                            "text": "Choose a delivery slot"
                           },
                           "body": {
-                            "text": "xx"
+                            "text": "When should we deliver order 1042?"
                           },
                           "footer": {
-                            "text": "xx"
+                            "text": "Tap the button to see the slots"
                           },
                           "action": {
-                            "button": "xx",
+                            "button": "See slots",
                             "sections": [
                               {
-                                "title": "xx",
+                                "title": "Tomorrow",
                                 "rows": [
                                   {
-                                    "id": "xx",
-                                    "title": "xx"
+                                    "id": "tomorrow_am",
+                                    "title": "Morning"
+                                  },
+                                  {
+                                    "id": "tomorrow_pm",
+                                    "title": "Afternoon"
+                                  }
+                                ]
+                              },
+                              {
+                                "title": "Day after",
+                                "rows": [
+                                  {
+                                    "id": "dayafter_am",
+                                    "title": "Morning"
                                   }
                                 ]
                               }
@@ -1333,37 +2251,48 @@
                         "interactive": {
                           "type": "carousel",
                           "body": {
-                            "text": "xx"
+                            "text": "Two picks for you this week."
                           },
                           "action": {
                             "cards": [
                               {
-                                "card_index": "",
+                                "card_index": "0",
                                 "type": "cta_url",
                                 "header": {
-                                  "type": "xx",
+                                  "type": "image",
                                   "image": {
-                                    "link": "xx"
+                                    "link": "https://example.com/backpack.jpg"
                                   }
                                 },
                                 "body": {
-                                  "text": "xx"
+                                  "text": "Backpack, now in stock"
                                 },
                                 "action": {
                                   "name": "cta_url",
                                   "parameters": {
-                                    "display_text": "xx",
-                                    "url": "xx"
-                                  },
-                                  "buttons": [
-                                    {
-                                      "type": "quick_reply",
-                                      "quick_reply": {
-                                        "id": "xx",
-                                        "title": "xx"
-                                      }
-                                    }
-                                  ]
+                                    "display_text": "View",
+                                    "url": "https://example.com/backpack"
+                                  }
+                                }
+                              },
+                              {
+                                "card_index": "1",
+                                "type": "cta_url",
+                                "header": {
+                                  "type": "image",
+                                  "image": {
+                                    "link": "https://example.com/bottle.jpg"
+                                  }
+                                },
+                                "body": {
+                                  "text": "Bottle, now in stock"
+                                },
+                                "action": {
+                                  "name": "cta_url",
+                                  "parameters": {
+                                    "display_text": "View",
+                                    "url": "https://example.com/bottle"
+                                  }
                                 }
                               }
                             ]
@@ -1388,22 +2317,266 @@
                           "header": {
                             "type": "image",
                             "image": {
-                              "link": "xx"
+                              "link": "{{imageUrl}}"
                             }
                           },
                           "body": {
-                            "text": "xx"
+                            "text": "Did order 1042 arrive?"
                           },
                           "footer": {
-                            "text": "xx"
+                            "text": "Example Stores"
                           },
                           "action": {
                             "buttons": [
                               {
                                 "type": "reply",
                                 "reply": {
-                                  "id": "xx",
-                                  "title": "xx"
+                                  "id": "arrived_yes",
+                                  "title": "Yes"
+                                }
+                              },
+                              {
+                                "type": "reply",
+                                "reply": {
+                                  "id": "arrived_no",
+                                  "title": "No"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "location": {
+                  "summary": "Location",
+                  "value": {
+                    "wa": [
+                      {
+                        "messaging_product": "whatsapp",
+                        "recipient_type": "individual",
+                        "recipient": [
+                          "{{recipient1}}"
+                        ],
+                        "sender": "{{wasender}}",
+                        "type": "location",
+                        "location": {
+                          "latitude": "28.6139",
+                          "longitude": "77.2090",
+                          "name": "Main store",
+                          "address": "Connaught Place, New Delhi"
+                        }
+                      }
+                    ],
+                    "prefix": "+91"
+                  }
+                },
+                "group-invite": {
+                  "summary": "Group invite",
+                  "value": {
+                    "wa": [
+                      {
+                        "messaging_product": "whatsapp",
+                        "recipient_type": "individual",
+                        "recipient": [
+                          "{{recipient1}}"
+                        ],
+                        "sender": "{{wasender}}",
+                        "type": "template",
+                        "template": {
+                          "name": "{{wa_tpl_invite}}",
+                          "language": {
+                            "code": "en_US"
+                          },
+                          "components": [
+                            {
+                              "type": "body",
+                              "parameters": [
+                                {
+                                  "type": "group_id",
+                                  "group_id": "{{group_id}}"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        "custref1": "order-48213"
+                      }
+                    ]
+                  }
+                },
+                "template-to-a-group": {
+                  "summary": "Template to a group",
+                  "value": {
+                    "wa": [
+                      {
+                        "messaging_product": "whatsapp",
+                        "recipient_type": "group",
+                        "recipient": "{{group_id}}",
+                        "sender": "{{wasender}}",
+                        "type": "template",
+                        "template": {
+                          "name": "{{wa_tpl_delivery_update}}",
+                          "language": {
+                            "code": "en_US"
+                          },
+                          "components": [
+                            {
+                              "type": "header",
+                              "parameters": [
+                                {
+                                  "type": "image",
+                                  "image": {
+                                    "link": "https://example.com/van.jpg"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "body",
+                              "parameters": [
+                                {
+                                  "type": "text",
+                                  "text": "48213"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        "custref1": "order-48213"
+                      }
+                    ]
+                  }
+                },
+                "to-a-group-text": {
+                  "summary": "to a group: text",
+                  "value": {
+                    "wa": [
+                      {
+                        "messaging_product": "whatsapp",
+                        "recipient_type": "group",
+                        "recipient": "{{group_id}}",
+                        "sender": "{{wasender}}",
+                        "type": "text",
+                        "text": {
+                          "preview_url": true,
+                          "body": "Your order 48213 ships today. Track it at https://example.com/track/48213"
+                        },
+                        "custref1": "order-1042"
+                      }
+                    ]
+                  }
+                },
+                "to-a-group-image": {
+                  "summary": "to a group: image",
+                  "value": {
+                    "wa": [
+                      {
+                        "messaging_product": "whatsapp",
+                        "recipient_type": "group",
+                        "recipient": "{{group_id}}",
+                        "sender": "{{wasender}}",
+                        "type": "image",
+                        "image": {
+                          "link": "https://example.com/delivery-plan.jpg",
+                          "caption": "Delivery plan for today"
+                        },
+                        "custref1": "order-1042"
+                      }
+                    ]
+                  }
+                },
+                "send-text": {
+                  "summary": "Send: Text",
+                  "value": {
+                    "wa": [
+                      {
+                        "messaging_product": "whatsapp",
+                        "recipient_type": "individual",
+                        "recipient": "{{recipient1}}",
+                        "sender": "{{wasender}}",
+                        "category": "utility",
+                        "type": "text",
+                        "text": {
+                          "body": "Your order 48213 has shipped."
+                        }
+                      }
+                    ]
+                  }
+                },
+                "send-url-button": {
+                  "summary": "Send: URL button",
+                  "value": {
+                    "wa": [
+                      {
+                        "messaging_product": "whatsapp",
+                        "recipient_type": "individual",
+                        "recipient": "{{recipient1}}",
+                        "sender": "{{wasender}}",
+                        "category": "utility",
+                        "type": "interactive",
+                        "interactive": {
+                          "type": "cta_url",
+                          "header": {
+                            "type": "text",
+                            "text": "Order update"
+                          },
+                          "body": {
+                            "text": "Your order 48213 has shipped."
+                          },
+                          "footer": {
+                            "text": "Thank you"
+                          },
+                          "action": {
+                            "name": "cta_url",
+                            "parameters": {
+                              "display_text": "Track order",
+                              "url": "https://example.com/track/48213"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "send-reply-buttons": {
+                  "summary": "Send: Reply buttons",
+                  "value": {
+                    "wa": [
+                      {
+                        "messaging_product": "whatsapp",
+                        "recipient_type": "individual",
+                        "recipient": "{{recipient1}}",
+                        "sender": "{{wasender}}",
+                        "category": "utility",
+                        "type": "interactive",
+                        "interactive": {
+                          "type": "button",
+                          "header": {
+                            "type": "text",
+                            "text": "Delivery slot"
+                          },
+                          "body": {
+                            "text": "Is 10 am tomorrow fine for delivery?"
+                          },
+                          "footer": {
+                            "text": "Thank you"
+                          },
+                          "action": {
+                            "buttons": [
+                              {
+                                "type": "reply",
+                                "reply": {
+                                  "id": "YES",
+                                  "title": "Yes"
+                                }
+                              },
+                              {
+                                "type": "reply",
+                                "reply": {
+                                  "id": "NO",
+                                  "title": "No"
                                 }
                               }
                             ]
@@ -1424,13 +2597,1155 @@
         }
       }
     },
+    "/oapi/meta_message_sample/{waba_id}": {
+      "post": {
+        "tags": [
+          "Direct Send"
+        ],
+        "summary": "Direct Send",
+        "operationId": "whatsapp-direct-send-post",
+        "parameters": [
+          {
+            "name": "waba_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "apikey",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{apikey}}"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "object",
+                    "properties": {
+                      "body": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "interactive": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string"
+                      },
+                      "header": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string"
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "body": {
+                        "type": "object",
+                        "properties": {
+                          "text": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "footer": {
+                        "type": "object",
+                        "properties": {
+                          "text": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "action": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "parameters": {
+                            "type": "object",
+                            "properties": {
+                              "display_text": {
+                                "type": "string"
+                              },
+                              "url": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "buttons": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string"
+                                },
+                                "reply": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "title": {
+                                      "type": "string"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "examples": {
+                "check-a-sample-text": {
+                  "summary": "Check a sample: Text",
+                  "value": {
+                    "type": "text",
+                    "text": {
+                      "body": "Your order 48213 has shipped."
+                    }
+                  }
+                },
+                "check-a-sample-url-button": {
+                  "summary": "Check a sample: URL button",
+                  "value": {
+                    "type": "interactive",
+                    "interactive": {
+                      "type": "cta_url",
+                      "header": {
+                        "type": "text",
+                        "text": "Order update"
+                      },
+                      "body": {
+                        "text": "Your order 48213 has shipped."
+                      },
+                      "footer": {
+                        "text": "Thank you"
+                      },
+                      "action": {
+                        "name": "cta_url",
+                        "parameters": {
+                          "display_text": "Track order",
+                          "url": "https://example.com/track/48213"
+                        }
+                      }
+                    }
+                  }
+                },
+                "check-a-sample-reply-buttons": {
+                  "summary": "Check a sample: Reply buttons",
+                  "value": {
+                    "type": "interactive",
+                    "interactive": {
+                      "type": "button",
+                      "header": {
+                        "type": "text",
+                        "text": "Delivery slot"
+                      },
+                      "body": {
+                        "text": "Is 10 am tomorrow fine for delivery?"
+                      },
+                      "footer": {
+                        "text": "Thank you"
+                      },
+                      "action": {
+                        "buttons": [
+                          {
+                            "type": "reply",
+                            "reply": {
+                              "id": "YES",
+                              "title": "Yes"
+                            }
+                          },
+                          {
+                            "type": "reply",
+                            "reply": {
+                              "id": "NO",
+                              "title": "No"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/oapi/wa/templates": {
+      "post": {
+        "tags": [
+          "Create templates"
+        ],
+        "summary": "Create templates",
+        "operationId": "whatsapp-create-templates-post",
+        "parameters": [
+          {
+            "name": "apikey",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{apikey}}"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "string"
+                  }
+                }
+              },
+              "examples": {
+                "text-only": {
+                  "summary": "Text only",
+                  "value": {
+                    "data": "{\n  \"name\": \"{{wa_tpl_order_update}}\",\n  \"category\": \"UTILITY\",\n  \"language\": \"en_US\",\n  \"parameter_format\": \"POSITIONAL\",\n  \"components\": [\n    {\n      \"type\": \"BODY\",\n      \"text\": \"Hi {{1}}, your order {{2}} has shipped.\",\n      \"example\": {\n        \"body_text\": [\n          [\n            \"Asha\",\n            \"48213\"\n          ]\n        ]\n      }\n    },\n    {\n      \"type\": \"FOOTER\",\n      \"text\": \"Thank you for shopping with us\"\n    }\n  ]\n}"
+                  }
+                },
+                "named-variables": {
+                  "summary": "Named variables",
+                  "value": {
+                    "data": "{\n  \"name\": \"{{wa_tpl_order_update_named}}\",\n  \"category\": \"UTILITY\",\n  \"language\": \"en_US\",\n  \"parameter_format\": \"NAMED\",\n  \"components\": [\n    {\n      \"type\": \"BODY\",\n      \"text\": \"Hi {{customer_name}}, your order {{order_id}} has shipped.\",\n      \"example\": {\n        \"body_text_named_params\": [\n          {\n            \"param_name\": \"customer_name\",\n            \"example\": \"Asha\"\n          },\n          {\n            \"param_name\": \"order_id\",\n            \"example\": \"48213\"\n          }\n        ]\n      }\n    }\n  ]\n}"
+                  }
+                },
+                "text-header": {
+                  "summary": "Text header",
+                  "value": {
+                    "data": "{\n  \"name\": \"{{wa_tpl_sale_text_header}}\",\n  \"category\": \"MARKETING\",\n  \"language\": \"en_US\",\n  \"parameter_format\": \"POSITIONAL\",\n  \"components\": [\n    {\n      \"type\": \"HEADER\",\n      \"format\": \"TEXT\",\n      \"text\": \"Hello {{1}}\",\n      \"example\": {\n        \"header_text\": [\n          \"Asha\"\n        ]\n      }\n    },\n    {\n      \"type\": \"BODY\",\n      \"text\": \"Our sale starts on {{1}}. See you there.\",\n      \"example\": {\n        \"body_text\": [\n          [\n            \"Friday\"\n          ]\n        ]\n      }\n    }\n  ]\n}"
+                  }
+                },
+                "image-header": {
+                  "summary": "Image header",
+                  "value": {
+                    "data": "{\n  \"name\": \"{{wa_tpl_offer_image}}\",\n  \"category\": \"MARKETING\",\n  \"language\": \"en_US\",\n  \"parameter_format\": \"POSITIONAL\",\n  \"components\": [\n    {\n      \"type\": \"HEADER\",\n      \"format\": \"IMAGE\",\n      \"example\": {\n        \"url\": \"{{imageUrl}}\"\n      }\n    },\n    {\n      \"type\": \"BODY\",\n      \"text\": \"Hi {{1}}, enjoy {{2}} off this week.\",\n      \"example\": {\n        \"body_text\": [\n          [\n            \"Asha\",\n            \"20%\"\n          ]\n        ]\n      }\n    },\n    {\n      \"type\": \"FOOTER\",\n      \"text\": \"Reply STOP to opt out\"\n    }\n  ]\n}"
+                  }
+                },
+                "video-header": {
+                  "summary": "Video header",
+                  "value": {
+                    "data": "{\n  \"name\": \"{{wa_tpl_offer_video}}\",\n  \"category\": \"MARKETING\",\n  \"language\": \"en_US\",\n  \"parameter_format\": \"POSITIONAL\",\n  \"components\": [\n    {\n      \"type\": \"HEADER\",\n      \"format\": \"VIDEO\",\n      \"example\": {\n        \"url\": \"{{videoUrl}}\"\n      }\n    },\n    {\n      \"type\": \"BODY\",\n      \"text\": \"Hi {{1}}, see what is new this week.\",\n      \"example\": {\n        \"body_text\": [\n          [\n            \"Asha\"\n          ]\n        ]\n      }\n    }\n  ]\n}"
+                  }
+                },
+                "document-header": {
+                  "summary": "Document header",
+                  "value": {
+                    "data": "{\n  \"name\": \"{{wa_tpl_invoice_document}}\",\n  \"category\": \"UTILITY\",\n  \"language\": \"en_US\",\n  \"parameter_format\": \"POSITIONAL\",\n  \"components\": [\n    {\n      \"type\": \"HEADER\",\n      \"format\": \"DOCUMENT\",\n      \"example\": {\n        \"url\": \"{{documentUrl}}\"\n      }\n    },\n    {\n      \"type\": \"BODY\",\n      \"text\": \"Hi {{1}}, your invoice {{2}} is attached.\",\n      \"example\": {\n        \"body_text\": [\n          [\n            \"Asha\",\n            \"INV-1042\"\n          ]\n        ]\n      }\n    }\n  ]\n}"
+                  }
+                },
+                "location-header": {
+                  "summary": "Location header",
+                  "value": {
+                    "data": "{\n  \"name\": \"{{wa_tpl_delivery_location}}\",\n  \"category\": \"UTILITY\",\n  \"language\": \"en_US\",\n  \"parameter_format\": \"POSITIONAL\",\n  \"components\": [\n    {\n      \"type\": \"HEADER\",\n      \"format\": \"LOCATION\"\n    },\n    {\n      \"type\": \"BODY\",\n      \"text\": \"Hi {{1}}, your order is ready to collect here.\",\n      \"example\": {\n        \"body_text\": [\n          [\n            \"Asha\"\n          ]\n        ]\n      }\n    }\n  ]\n}"
+                  }
+                },
+                "quick-reply-buttons": {
+                  "summary": "Quick reply buttons",
+                  "value": {
+                    "data": "{\n  \"name\": \"{{wa_tpl_confirm_slot}}\",\n  \"category\": \"UTILITY\",\n  \"language\": \"en_US\",\n  \"parameter_format\": \"POSITIONAL\",\n  \"components\": [\n    {\n      \"type\": \"BODY\",\n      \"text\": \"Hi {{1}}, is {{2}} fine for delivery?\",\n      \"example\": {\n        \"body_text\": [\n          [\n            \"Asha\",\n            \"10 am tomorrow\"\n          ]\n        ]\n      }\n    },\n    {\n      \"type\": \"BUTTONS\",\n      \"buttons\": [\n        {\n          \"type\": \"QUICK_REPLY\",\n          \"text\": \"Yes\"\n        },\n        {\n          \"type\": \"QUICK_REPLY\",\n          \"text\": \"No\"\n        }\n      ]\n    }\n  ]\n}"
+                  }
+                },
+                "url-and-phone-buttons": {
+                  "summary": "URL and phone buttons",
+                  "value": {
+                    "data": "{\n  \"name\": \"{{wa_tpl_track_order}}\",\n  \"category\": \"UTILITY\",\n  \"language\": \"en_US\",\n  \"parameter_format\": \"POSITIONAL\",\n  \"cta_url_link_tracking_opted_out\": true,\n  \"components\": [\n    {\n      \"type\": \"BODY\",\n      \"text\": \"Hi {{1}}, your order is on its way.\",\n      \"example\": {\n        \"body_text\": [\n          [\n            \"Asha\"\n          ]\n        ]\n      }\n    },\n    {\n      \"type\": \"BUTTONS\",\n      \"buttons\": [\n        {\n          \"type\": \"URL\",\n          \"text\": \"Track order\",\n          \"url\": \"https://example.com/track/{{1}}\",\n          \"example\": [\n            \"https://example.com/track/48213\"\n          ]\n        },\n        {\n          \"type\": \"PHONE_NUMBER\",\n          \"text\": \"Call us\",\n          \"phone_number\": \"+{{recipient1}}\"\n        }\n      ]\n    }\n  ]\n}"
+                  }
+                },
+                "coupon-code": {
+                  "summary": "Coupon code",
+                  "value": {
+                    "data": "{\n  \"name\": \"{{wa_tpl_coupon_offer}}\",\n  \"category\": \"MARKETING\",\n  \"language\": \"en_US\",\n  \"parameter_format\": \"POSITIONAL\",\n  \"components\": [\n    {\n      \"type\": \"BODY\",\n      \"text\": \"Hi {{1}}, use code {{2}} for {{3}} off.\",\n      \"example\": {\n        \"body_text\": [\n          [\n            \"Asha\",\n            \"OFFER20\",\n            \"20%\"\n          ]\n        ]\n      }\n    },\n    {\n      \"type\": \"BUTTONS\",\n      \"buttons\": [\n        {\n          \"type\": \"COPY_CODE\",\n          \"example\": \"OFFER20\"\n        }\n      ]\n    }\n  ]\n}"
+                  }
+                },
+                "otp-copy-code": {
+                  "summary": "OTP: copy code",
+                  "value": {
+                    "data": "{\n  \"name\": \"{{wa_tpl_otp_copy_code}}\",\n  \"category\": \"AUTHENTICATION\",\n  \"language\": \"en_US\",\n  \"message_send_ttl_seconds\": 600,\n  \"components\": [\n    {\n      \"type\": \"BODY\",\n      \"add_security_recommendation\": true\n    },\n    {\n      \"type\": \"FOOTER\",\n      \"code_expiration_minutes\": 10\n    },\n    {\n      \"type\": \"BUTTONS\",\n      \"buttons\": [\n        {\n          \"type\": \"OTP\",\n          \"otp_type\": \"COPY_CODE\",\n          \"text\": \"Copy code\"\n        }\n      ]\n    }\n  ]\n}"
+                  }
+                },
+                "otp-one-tap-autofill": {
+                  "summary": "OTP: one-tap autofill",
+                  "value": {
+                    "data": "{\n  \"name\": \"{{wa_tpl_otp_one_tap}}\",\n  \"category\": \"AUTHENTICATION\",\n  \"language\": \"en_US\",\n  \"message_send_ttl_seconds\": 600,\n  \"components\": [\n    {\n      \"type\": \"BODY\",\n      \"add_security_recommendation\": true\n    },\n    {\n      \"type\": \"FOOTER\",\n      \"code_expiration_minutes\": 10\n    },\n    {\n      \"type\": \"BUTTONS\",\n      \"buttons\": [\n        {\n          \"type\": \"OTP\",\n          \"otp_type\": \"ONE_TAP\",\n          \"text\": \"Copy code\",\n          \"autofill_text\": \"Autofill\",\n          \"package_name\": \"com.example.app\",\n          \"signature_hash\": \"K8a/AINcGX7\"\n        }\n      ]\n    }\n  ]\n}"
+                  }
+                },
+                "otp-zero-tap-autofill": {
+                  "summary": "OTP: zero-tap autofill",
+                  "value": {
+                    "data": "{\n  \"name\": \"{{wa_tpl_otp_zero_tap}}\",\n  \"category\": \"AUTHENTICATION\",\n  \"language\": \"en_US\",\n  \"message_send_ttl_seconds\": 600,\n  \"components\": [\n    {\n      \"type\": \"BODY\",\n      \"add_security_recommendation\": true\n    },\n    {\n      \"type\": \"FOOTER\",\n      \"code_expiration_minutes\": 10\n    },\n    {\n      \"type\": \"BUTTONS\",\n      \"buttons\": [\n        {\n          \"type\": \"OTP\",\n          \"otp_type\": \"ZERO_TAP\",\n          \"text\": \"Copy code\",\n          \"autofill_text\": \"Autofill\",\n          \"zero_tap_terms_accepted\": true,\n          \"package_name\": \"com.example.app\",\n          \"signature_hash\": \"K8a/AINcGX7\"\n        }\n      ]\n    }\n  ]\n}"
+                  }
+                },
+                "limited-time-offer": {
+                  "summary": "Limited time offer",
+                  "value": {
+                    "data": "{\n  \"name\": \"{{wa_tpl_limited_time_offer}}\",\n  \"category\": \"MARKETING\",\n  \"language\": \"en_US\",\n  \"parameter_format\": \"POSITIONAL\",\n  \"message_send_ttl_seconds\": 43200,\n  \"components\": [\n    {\n      \"type\": \"HEADER\",\n      \"format\": \"IMAGE\",\n      \"example\": {\n        \"url\": \"{{imageUrl}}\"\n      }\n    },\n    {\n      \"type\": \"LIMITED_TIME_OFFER\",\n      \"limited_time_offer\": {\n        \"text\": \"Ends tonight\",\n        \"has_expiration\": true\n      }\n    },\n    {\n      \"type\": \"BODY\",\n      \"text\": \"Hi {{1}}, get 20% off with code OFFER20.\",\n      \"example\": {\n        \"body_text\": [\n          [\n            \"Asha\"\n          ]\n        ]\n      }\n    },\n    {\n      \"type\": \"BUTTONS\",\n      \"buttons\": [\n        {\n          \"type\": \"COPY_CODE\",\n          \"example\": \"OFFER20\"\n        },\n        {\n          \"type\": \"URL\",\n          \"text\": \"Shop now\",\n          \"url\": \"https://example.com/shop?offer={{1}}\",\n          \"example\": [\n            \"https://example.com/shop?offer=OFFER20\"\n          ]\n        }\n      ]\n    }\n  ]\n}"
+                  }
+                },
+                "media-card-carousel": {
+                  "summary": "Media card carousel",
+                  "value": {
+                    "data": "{\n  \"name\": \"{{wa_tpl_media_carousel}}\",\n  \"category\": \"MARKETING\",\n  \"language\": \"en_US\",\n  \"parameter_format\": \"POSITIONAL\",\n  \"components\": [\n    {\n      \"type\": \"BODY\",\n      \"text\": \"Hi {{1}}, picked for you.\",\n      \"example\": {\n        \"body_text\": [\n          [\n            \"Asha\"\n          ]\n        ]\n      }\n    },\n    {\n      \"type\": \"CAROUSEL\",\n      \"cards\": [\n        {\n          \"components\": [\n            {\n              \"type\": \"HEADER\",\n              \"format\": \"IMAGE\",\n              \"example\": {\n                \"url\": \"{{imageUrl}}\"\n              }\n            },\n            {\n              \"type\": \"BODY\",\n              \"text\": \"New this week\"\n            },\n            {\n              \"type\": \"BUTTONS\",\n              \"buttons\": [\n                {\n                  \"type\": \"QUICK_REPLY\",\n                  \"text\": \"I like this\"\n                },\n                {\n                  \"type\": \"URL\",\n                  \"text\": \"Shop now\",\n                  \"url\": \"https://example.com/{{1}}\",\n                  \"example\": [\n                    \"https://example.com/shoes\"\n                  ]\n                }\n              ]\n            }\n          ]\n        },\n        {\n          \"components\": [\n            {\n              \"type\": \"HEADER\",\n              \"format\": \"IMAGE\",\n              \"example\": {\n                \"url\": \"{{imageUrl}}\"\n              }\n            },\n            {\n              \"type\": \"BODY\",\n              \"text\": \"New this week\"\n            },\n            {\n              \"type\": \"BUTTONS\",\n              \"buttons\": [\n                {\n                  \"type\": \"QUICK_REPLY\",\n                  \"text\": \"I like this\"\n                },\n                {\n                  \"type\": \"URL\",\n                  \"text\": \"Shop now\",\n                  \"url\": \"https://example.com/{{1}}\",\n                  \"example\": [\n                    \"https://example.com/shoes\"\n                  ]\n                }\n              ]\n            }\n          ]\n        }\n      ]\n    }\n  ]\n}"
+                  }
+                },
+                "product-carousel-spm": {
+                  "summary": "Product carousel (SPM)",
+                  "value": {
+                    "data": "{\n  \"name\": \"{{wa_tpl_product_carousel}}\",\n  \"category\": \"MARKETING\",\n  \"language\": \"en_US\",\n  \"parameter_format\": \"POSITIONAL\",\n  \"components\": [\n    {\n      \"type\": \"BODY\",\n      \"text\": \"Hi {{1}}, back in stock.\",\n      \"example\": {\n        \"body_text\": [\n          [\n            \"Asha\"\n          ]\n        ]\n      }\n    },\n    {\n      \"type\": \"CAROUSEL\",\n      \"cards\": [\n        {\n          \"components\": [\n            {\n              \"type\": \"HEADER\",\n              \"format\": \"PRODUCT\"\n            },\n            {\n              \"type\": \"BUTTONS\",\n              \"buttons\": [\n                {\n                  \"type\": \"SPM\",\n                  \"text\": \"View\"\n                }\n              ]\n            }\n          ]\n        },\n        {\n          \"components\": [\n            {\n              \"type\": \"HEADER\",\n              \"format\": \"PRODUCT\"\n            },\n            {\n              \"type\": \"BUTTONS\",\n              \"buttons\": [\n                {\n                  \"type\": \"SPM\",\n                  \"text\": \"View\"\n                }\n              ]\n            }\n          ]\n        }\n      ]\n    }\n  ]\n}"
+                  }
+                },
+                "multi-product-mpm": {
+                  "summary": "Multi-product (MPM)",
+                  "value": {
+                    "data": "{\n  \"name\": \"{{wa_tpl_multi_product}}\",\n  \"category\": \"MARKETING\",\n  \"language\": \"en_US\",\n  \"parameter_format\": \"POSITIONAL\",\n  \"components\": [\n    {\n      \"type\": \"HEADER\",\n      \"format\": \"TEXT\",\n      \"text\": \"Our collection\"\n    },\n    {\n      \"type\": \"BODY\",\n      \"text\": \"Hi {{1}}, see our best sellers.\",\n      \"example\": {\n        \"body_text\": [\n          [\n            \"Asha\"\n          ]\n        ]\n      }\n    },\n    {\n      \"type\": \"BUTTONS\",\n      \"buttons\": [\n        {\n          \"type\": \"MPM\",\n          \"text\": \"View items\"\n        }\n      ]\n    }\n  ]\n}"
+                  }
+                },
+                "flow": {
+                  "summary": "Flow",
+                  "value": {
+                    "data": "{\n  \"name\": \"{{wa_tpl_registration_flow}}\",\n  \"category\": \"UTILITY\",\n  \"language\": \"en_US\",\n  \"parameter_format\": \"POSITIONAL\",\n  \"components\": [\n    {\n      \"type\": \"BODY\",\n      \"text\": \"Hi {{1}}, please complete your registration.\",\n      \"example\": {\n        \"body_text\": [\n          [\n            \"Asha\"\n          ]\n        ]\n      }\n    },\n    {\n      \"type\": \"BUTTONS\",\n      \"buttons\": [\n        {\n          \"type\": \"FLOW\",\n          \"text\": \"Register\",\n          \"flow_id\": \"{{flow_id}}\",\n          \"flow_action\": \"NAVIGATE\",\n          \"navigate_screen\": \"JOIN_NOW\"\n        }\n      ]\n    }\n  ]\n}"
+                  }
+                },
+                "order-status": {
+                  "summary": "Order status",
+                  "value": {
+                    "data": "{\n  \"name\": \"{{wa_tpl_order_status}}\",\n  \"category\": \"UTILITY\",\n  \"language\": \"en_US\",\n  \"parameter_format\": \"POSITIONAL\",\n  \"sub_category\": \"ORDER_STATUS\",\n  \"components\": [\n    {\n      \"type\": \"BODY\",\n      \"text\": \"Hi {{1}}, your order {{2}} is now {{3}}.\",\n      \"example\": {\n        \"body_text\": [\n          [\n            \"Asha\",\n            \"48213\",\n            \"shipped\"\n          ]\n        ]\n      }\n    }\n  ]\n}"
+                  }
+                },
+                "order-details": {
+                  "summary": "Order details",
+                  "value": {
+                    "data": "{\n  \"name\": \"{{wa_tpl_order_details}}\",\n  \"category\": \"UTILITY\",\n  \"language\": \"en_US\",\n  \"parameter_format\": \"POSITIONAL\",\n  \"sub_category\": \"ORDER_DETAILS\",\n  \"components\": [\n    {\n      \"type\": \"BODY\",\n      \"text\": \"Hi {{1}}, please pay for order {{2}}.\",\n      \"example\": {\n        \"body_text\": [\n          [\n            \"Asha\",\n            \"48213\"\n          ]\n        ]\n      }\n    },\n    {\n      \"type\": \"BUTTONS\",\n      \"buttons\": [\n        {\n          \"type\": \"ORDER_DETAILS\",\n          \"text\": \"Review and Pay\"\n        }\n      ]\n    }\n  ]\n}"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/oapi/templates/fetch": {
+      "post": {
+        "tags": [
+          "Fetch and delete templates"
+        ],
+        "summary": "Fetch templates",
+        "operationId": "whatsapp-fetch-templates-post",
+        "parameters": [
+          {
+            "name": "apikey",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{apikey}}"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "channel": {
+                    "type": "string"
+                  },
+                  "wabaId": {
+                    "type": "string"
+                  },
+                  "pageNo": {
+                    "type": "integer"
+                  },
+                  "limit": {
+                    "type": "integer"
+                  },
+                  "status": {
+                    "type": "string"
+                  }
+                }
+              },
+              "examples": {
+                "fetch-templates": {
+                  "summary": "Fetch templates",
+                  "value": {
+                    "channel": "WhatsApp",
+                    "wabaId": "{{wabaId}}",
+                    "pageNo": 0,
+                    "limit": 10,
+                    "status": "Approved"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/oapi/meta/templates/fetch": {
+      "get": {
+        "tags": [
+          "Fetch and delete templates"
+        ],
+        "summary": "Fetch templates (Meta format)",
+        "operationId": "whatsapp-fetch-templates-meta-format-get",
+        "parameters": [
+          {
+            "name": "apikey",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{apikey}}"
+          },
+          {
+            "name": "wabaid",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{wabaId}}"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "500"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/oapi/warcs/delete_template": {
+      "delete": {
+        "tags": [
+          "Fetch and delete templates"
+        ],
+        "summary": "Delete template",
+        "operationId": "whatsapp-delete-template-delete",
+        "parameters": [
+          {
+            "name": "apikey",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{apikey}}"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "channel": {
+                    "type": "string"
+                  },
+                  "wabaId": {
+                    "type": "string"
+                  },
+                  "templateName": {
+                    "type": "string"
+                  },
+                  "language": {
+                    "type": "string"
+                  }
+                }
+              },
+              "examples": {
+                "delete-template": {
+                  "summary": "Delete template",
+                  "value": {
+                    "channel": "whatsapp",
+                    "wabaId": "{{wabaId}}",
+                    "templateName": "{{template_to_delete}}",
+                    "language": "en_US"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/oapi/wa_groups/{phone_number}/create_group": {
+      "post": {
+        "tags": [
+          "Manage groups"
+        ],
+        "summary": "Create a group",
+        "operationId": "whatsapp-create-a-group-post",
+        "parameters": [
+          {
+            "name": "phone_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "apikey",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{apikey}}"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "subject": {
+                    "type": "string"
+                  },
+                  "join_approval_mode": {
+                    "type": "string"
+                  }
+                }
+              },
+              "examples": {
+                "create-a-group": {
+                  "summary": "Create a group",
+                  "value": {
+                    "subject": "Order 48213",
+                    "join_approval_mode": "approval_required"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/oapi/wa_groups/{phone_number}/get_active_groups": {
+      "get": {
+        "tags": [
+          "Manage groups"
+        ],
+        "summary": "List active groups",
+        "operationId": "whatsapp-list-active-groups-get",
+        "parameters": [
+          {
+            "name": "phone_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "apikey",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{apikey}}"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "25"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/oapi/wa_groups/{phone_number}/{group_id}/get_info": {
+      "get": {
+        "tags": [
+          "Manage groups"
+        ],
+        "summary": "Get group details",
+        "operationId": "whatsapp-get-group-details-get",
+        "parameters": [
+          {
+            "name": "phone_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "apikey",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{apikey}}"
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "subject,description,participants,join_approval_mode,suspended,creation_timestamp,total_participant_count"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/oapi/wa_groups/{phone_number}/{group_id}/update_settings": {
+      "post": {
+        "tags": [
+          "Manage groups"
+        ],
+        "summary": "Manage groups",
+        "operationId": "whatsapp-manage-groups-post",
+        "parameters": [
+          {
+            "name": "phone_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "apikey",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{apikey}}"
+          },
+          {
+            "name": "messaging_product",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "whatsapp"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "subject": {
+                    "type": "string"
+                  }
+                }
+              },
+              "examples": {
+                "update-a-group": {
+                  "summary": "Update a group",
+                  "value": {
+                    "subject": "Order 48213 delivery"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/oapi/wa_groups/{phone_number}/{group_id}/get_invite_link": {
+      "get": {
+        "tags": [
+          "Manage groups"
+        ],
+        "summary": "Get the invite link",
+        "operationId": "whatsapp-get-the-invite-link-get",
+        "parameters": [
+          {
+            "name": "phone_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "apikey",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{apikey}}"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/oapi/wa_groups/{phone_number}/{group_id}/reset_invite_link": {
+      "post": {
+        "tags": [
+          "Manage groups"
+        ],
+        "summary": "Reset the invite link",
+        "operationId": "whatsapp-reset-the-invite-link-post",
+        "parameters": [
+          {
+            "name": "phone_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "apikey",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{apikey}}"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "messaging_product": {
+                    "type": "string"
+                  }
+                }
+              },
+              "examples": {
+                "reset-the-invite-link": {
+                  "summary": "Reset the invite link",
+                  "value": {
+                    "messaging_product": "whatsapp"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/oapi/wa_groups/{phone_number}/{group_id}/get_join_requests": {
+      "get": {
+        "tags": [
+          "Manage groups"
+        ],
+        "summary": "List join requests",
+        "operationId": "whatsapp-list-join-requests-get",
+        "parameters": [
+          {
+            "name": "phone_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "apikey",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{apikey}}"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/oapi/wa_groups/{phone_number}/{group_id}/approve_join_requests": {
+      "post": {
+        "tags": [
+          "Manage groups"
+        ],
+        "summary": "Approve join requests",
+        "operationId": "whatsapp-approve-join-requests-post",
+        "parameters": [
+          {
+            "name": "phone_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "apikey",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{apikey}}"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "messaging_product": {
+                    "type": "string"
+                  },
+                  "join_requests": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "examples": {
+                "approve-join-requests": {
+                  "summary": "Approve join requests",
+                  "value": {
+                    "messaging_product": "whatsapp",
+                    "join_requests": [
+                      "{{join_request_id}}"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/oapi/wa_groups/{phone_number}/{group_id}/reject_join_requests": {
+      "delete": {
+        "tags": [
+          "Manage groups"
+        ],
+        "summary": "Reject join requests",
+        "operationId": "whatsapp-reject-join-requests-delete",
+        "parameters": [
+          {
+            "name": "phone_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "apikey",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{apikey}}"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "messaging_product": {
+                    "type": "string"
+                  },
+                  "join_requests": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "examples": {
+                "reject-join-requests": {
+                  "summary": "Reject join requests",
+                  "value": {
+                    "messaging_product": "whatsapp",
+                    "join_requests": [
+                      "{{join_request_id}}"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/oapi/wa_groups/{phone_number}/{group_id}/remove_participants": {
+      "delete": {
+        "tags": [
+          "Manage groups"
+        ],
+        "summary": "Remove participants",
+        "operationId": "whatsapp-remove-participants-delete",
+        "parameters": [
+          {
+            "name": "phone_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "apikey",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{apikey}}"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "messaging_product": {
+                    "type": "string"
+                  },
+                  "participants": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "user": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "examples": {
+                "remove-participants": {
+                  "summary": "Remove participants",
+                  "value": {
+                    "messaging_product": "whatsapp",
+                    "participants": [
+                      {
+                        "user": "{{recipient1}}"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/oapi/wa_groups/{phone_number}/{group_id}/delete_group": {
+      "delete": {
+        "tags": [
+          "Manage groups"
+        ],
+        "summary": "Delete a group",
+        "operationId": "whatsapp-delete-a-group-delete",
+        "parameters": [
+          {
+            "name": "phone_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "apikey",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{apikey}}"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/oapi/wa/mediaupload": {
       "post": {
         "tags": [
           "Media"
         ],
-        "summary": "Media Upload",
-        "operationId": "whatsapp-media-upload-post",
+        "summary": "Upload media",
+        "operationId": "whatsapp-upload-media-post",
         "parameters": [
           {
             "name": "apikey",
@@ -1457,8 +3772,8 @@
                 }
               },
               "examples": {
-                "media-upload": {
-                  "summary": "Media Upload",
+                "upload-media": {
+                  "summary": "Upload media",
                   "value": {
                     "phone_number": "{{wasender}}"
                   }
@@ -1479,11 +3794,11 @@
         "tags": [
           "Media"
         ],
-        "summary": "Fetch Media URL",
+        "summary": "Fetch media URL",
         "operationId": "whatsapp-fetch-media-url-get",
         "parameters": [
           {
-            "name": "apiKey",
+            "name": "apikey",
             "in": "header",
             "schema": {
               "type": "string"
@@ -1496,7 +3811,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "{{mediaid}}"
+            "example": "{{mediaId}}"
           },
           {
             "name": "phoneNumber",
@@ -1519,11 +3834,11 @@
         "tags": [
           "Media"
         ],
-        "summary": "Download Media",
+        "summary": "Download media",
         "operationId": "whatsapp-download-media-get",
         "parameters": [
           {
-            "name": "apiKey",
+            "name": "apikey",
             "in": "header",
             "schema": {
               "type": "string"
@@ -1536,7 +3851,7 @@
             "schema": {
               "type": "string"
             },
-            "example": "{{mediaurl}}"
+            "example": "{{mediaUrl}}"
           },
           {
             "name": "phoneNumber",
@@ -1557,10 +3872,10 @@
     "/opt/out/wa": {
       "get": {
         "tags": [
-          "Opt In/ Opt Out"
+          "Opt-in and opt-out"
         ],
-        "summary": "Get Opt Out",
-        "operationId": "whatsapp-get-opt-out-get",
+        "summary": "Get opt-out list",
+        "operationId": "whatsapp-get-opt-out-list-get",
         "parameters": [
           {
             "name": "apikey",
@@ -1577,11 +3892,73 @@
           }
         }
       },
+      "post": {
+        "tags": [
+          "Opt-in and opt-out"
+        ],
+        "summary": "Add opt-out",
+        "operationId": "whatsapp-add-opt-out-post",
+        "parameters": [
+          {
+            "name": "apikey",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{apikey}}"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "numbers": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "sender": {
+                    "type": "string"
+                  },
+                  "message_types": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "examples": {
+                "add-opt-out": {
+                  "summary": "Add opt-out",
+                  "value": {
+                    "numbers": [
+                      "{{recipient1}}"
+                    ],
+                    "sender": "{{wasender}}",
+                    "message_types": [
+                      "marketing"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
       "delete": {
         "tags": [
-          "Opt In/ Opt Out"
+          "Opt-in and opt-out"
         ],
-        "summary": "Remove Opt Out",
+        "summary": "Remove opt-out",
         "operationId": "whatsapp-remove-opt-out-delete",
         "parameters": [
           {
@@ -1622,13 +3999,37 @@
             "description": "OK"
           }
         }
+      }
+    },
+    "/opt/in/wa": {
+      "get": {
+        "tags": [
+          "Opt-in and opt-out"
+        ],
+        "summary": "Get opt-in list",
+        "operationId": "whatsapp-get-opt-in-list-get",
+        "parameters": [
+          {
+            "name": "apikey",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{apikey}}"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
       },
       "post": {
         "tags": [
-          "Opt In/ Opt Out"
+          "Opt-in and opt-out"
         ],
-        "summary": "Add Opt Out",
-        "operationId": "whatsapp-add-opt-out-post",
+        "summary": "Add opt-in",
+        "operationId": "whatsapp-add-opt-in-post",
         "parameters": [
           {
             "name": "apikey",
@@ -1663,17 +4064,15 @@
                 }
               },
               "examples": {
-                "add-opt-out": {
-                  "summary": "Add Opt Out",
+                "add-opt-in": {
+                  "summary": "Add opt-in",
                   "value": {
                     "numbers": [
-                      "{{recipient1}}",
-                      "{{recipient2}}"
+                      "{{recipient1}}"
                     ],
                     "sender": "{{wasender}}",
                     "message_types": [
-                      "marketing",
-                      "utility"
+                      "marketing"
                     ]
                   }
                 }
@@ -1686,36 +4085,12 @@
             "description": "OK"
           }
         }
-      }
-    },
-    "/opt/in/wa": {
-      "get": {
-        "tags": [
-          "Opt In/ Opt Out"
-        ],
-        "summary": "Get Opt In",
-        "operationId": "whatsapp-get-opt-in-get",
-        "parameters": [
-          {
-            "name": "apikey",
-            "in": "header",
-            "schema": {
-              "type": "string"
-            },
-            "example": "{{apikey}}"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        }
       },
       "delete": {
         "tags": [
-          "Opt In/ Opt Out"
+          "Opt-in and opt-out"
         ],
-        "summary": "Remove Opt In",
+        "summary": "Remove opt-in",
         "operationId": "whatsapp-remove-opt-in-delete",
         "parameters": [
           {
@@ -1756,13 +4131,47 @@
             "description": "OK"
           }
         }
-      },
+      }
+    },
+    "/oapi/meta/plbv/guidelines": {
+      "get": {
+        "tags": [
+          "Business verification"
+        ],
+        "summary": "Get guidelines",
+        "operationId": "whatsapp-get-guidelines-get",
+        "parameters": [
+          {
+            "name": "apikey",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{apikey}}"
+          },
+          {
+            "name": "country_code",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "IN"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/oapi/meta/plbv/submit": {
       "post": {
         "tags": [
-          "Opt In/ Opt Out"
+          "Business verification"
         ],
-        "summary": "Add Opt In",
-        "operationId": "whatsapp-add-opt-in-post",
+        "summary": "Submit documents",
+        "operationId": "whatsapp-submit-documents-post",
         "parameters": [
           {
             "name": "apikey",
@@ -1775,46 +4184,62 @@
         ],
         "requestBody": {
           "content": {
-            "application/json": {
+            "multipart/form-data": {
               "schema": {
                 "type": "object",
                 "properties": {
-                  "numbers": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    }
-                  },
-                  "sender": {
+                  "customer_business_portfolio_id": {
                     "type": "string"
                   },
-                  "message_types": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    }
+                  "documents": {
+                    "type": "string",
+                    "format": "binary"
                   }
                 }
               },
               "examples": {
-                "add-opt-in": {
-                  "summary": "Add Opt In",
+                "submit-documents": {
+                  "summary": "Submit documents",
                   "value": {
-                    "numbers": [
-                      "{{recipient1}}",
-                      "{{recipient2}}"
-                    ],
-                    "sender": "{{wasender}}",
-                    "message_types": [
-                      "marketing",
-                      "utility"
-                    ]
+                    "customer_business_portfolio_id": "{{business_portfolio_id}}"
                   }
                 }
               }
             }
           }
         },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/oapi/meta/plbv/status": {
+      "get": {
+        "tags": [
+          "Business verification"
+        ],
+        "summary": "Get status",
+        "operationId": "whatsapp-get-status-get",
+        "parameters": [
+          {
+            "name": "apikey",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{apikey}}"
+          },
+          {
+            "name": "customer_business_portfolio_id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{{business_portfolio_id}}"
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK"

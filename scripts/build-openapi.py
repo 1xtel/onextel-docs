@@ -28,8 +28,8 @@ COLLECTION = ROOT / "collections" / "onextel-omnichannel.json"
 PRODUCTS = {
     "whatsapp": {"title": "OneXtel WhatsApp API", "folders": ["WhatsApp"]},
     "rcs": {"title": "OneXtel RCS API", "folders": ["RCS"],
-            "pages": ["rcs/templates"], "page_paths": ["/rcs/templates"]},
-    "omnichannel": {"title": "OneXtel Omnichannel API", "folders": ["Fallback", "Status Check"]},
+            "pages": ["rcs/templates"], "page_paths": ["/oapi/rcs/templates"]},
+    "omnichannel": {"title": "OneXtel Omnichannel API", "folders": ["Fallback and reports"]},
     "sms": {"title": "OneXtel SMS API (India)", "pages": ["sms/send-sms-omni", "sms/url-shortener", "sms/get-status"]},
     "sms-international": {"title": "OneXtel SMS API (International)",
                           "pages": ["sms-international/send-sms"]},
@@ -375,7 +375,10 @@ def collection_paths(folders):
         req = item["request"]
         url = req["url"]
         raw = url if isinstance(url, str) else url["raw"]
-        path = re.sub(r"^(\{\{domain\}\}|https?://[^/]+)", "", raw).split("?")[0]
+        path = re.sub(r"^(\{\{(?:domain|baseUrl|sms_api_url)\}\}|https?://[^/]+)", "", raw).split("?")[0]
+        # Groups paths carry IDs: Postman variables become OpenAPI path parameters.
+        path = path.replace("{{wasender}}", "{phone_number}").replace("{{group_id}}", "{group_id}")
+        path = path.replace("{{wabaId}}", "{waba_id}")
         grouped.setdefault((path, req["method"].lower()), []).append((trail, item))
 
     paths, used_ids = {}, set()
@@ -392,6 +395,8 @@ def collection_paths(folders):
         op["operationId"] = op_id
 
         params, seen = [], set()
+        for name in re.findall(r"\{(\w+)\}", path):
+            params.append({"name": name, "in": "path", "required": True, "schema": {"type": "string"}})
         for _, item in entries:
             req = item["request"]
             for h in req.get("header", []):
@@ -456,7 +461,7 @@ def build(product, cfg):
         while operation["operationId"] in op_ids:
             operation["operationId"] += "-2"
         op_ids.add(operation["operationId"])
-        operation["tags"] = ["Template"] if ops[0]["path"] == "/rcs/templates" else [operation["summary"]]
+        operation["tags"] = ["Template"] if ops[0]["path"] == "/oapi/rcs/templates" else [operation["summary"]]
         all_servers |= servers
         paths.setdefault(path, {})[method] = operation
 

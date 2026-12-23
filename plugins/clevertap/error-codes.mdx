@@ -25,13 +25,13 @@ failure in the `description` field.
 
 **Failure codes**
 
-RCS failure codes differ by operator. Jio and Vi reuse the same numbers for different
+RCS failure codes differ by operator. Operators reuse the same numbers for different
 conditions, so the connector classifies a failure by the operator's wording rather than its
 number.
 
 | The failure says | CleverTap code |
 | --- | --- |
-| RCS disabled, not RCS enabled, invalid phone or number, user not found, or Vi `404-A` / `400-H` | `910` Invalid subscriber |
+| RCS disabled, not RCS enabled, invalid phone or number, user not found, or `404-A` / `400-H` | `910` Invalid subscriber |
 | Anything else, for example template errors, opt-outs or throttling | `914` Undelivered |
 
 For what each operator code means, see [RCS error codes](/api-reference/rcs/error-codes).

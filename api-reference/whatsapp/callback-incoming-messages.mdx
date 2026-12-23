@@ -311,3 +311,48 @@ treat each content object as optional in your handler.
     </ResponseField>
   </Expandable>
 </ResponseField>
+
+## Messages from a group
+
+A message sent in one of your [WhatsApp groups](/api-reference/whatsapp/groups-overview) has a
+`group_id`. Reply to the group by sending to that ID, or to the person by sending to `from`.
+
+```json Payload
+{
+  "waba_id": "YOUR_WABA_ID",
+  "entry": [
+    {
+      "id": "YOUR_WABA_ID",
+      "changes": [
+        {
+          "field": "messages",
+          "value": {
+            "messaging_product": "whatsapp",
+            "metadata": {
+              "display_phone_number": "919888888888",
+              "phone_number_id": "YOUR_PHONE_NUMBER_ID"
+            },
+            "contacts": [
+              {
+                "profile": { "name": "Priya" },
+                "wa_id": "919999999999",
+                "user_id": "IN.0000000000000000"
+              }
+            ],
+            "messages": [
+              {
+                "from": "919999999999",
+                "group_id": "YOUR_GROUP_ID",
+                "id": "MESSAGE_ID",
+                "timestamp": "1793613387",
+                "type": "text",
+                "text": { "body": "What time is the delivery today?" }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
+```

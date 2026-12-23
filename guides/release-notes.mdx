@@ -9,6 +9,54 @@ Each entry is a change you can start using, or one you need to act on: a new fea
 connector, or a change to an API. Filter the entries by channel or connector with the tags, or
 follow the RSS feed to hear about new releases as they ship.
 
+<Update label="17 December 2026" description="WhatsApp: template pools for campaigns" tags={["WhatsApp", "Portal"]}>
+  A campaign no longer has to fail because Meta paused one template. Put a primary template and up
+  to four backups in a pool, and the campaign sends the next one when the primary can't be used.
+
+  - **Two reasons to switch.** When a template fails, for example because Meta paused or disabled
+    it, or when Meta moves it to another category. Use either or both.
+  - **Your variables carry over.** Match each backup's variables to the primary's once, in the pool.
+  - **Limits.** Pools work in WhatsApp campaigns only, for Marketing and Utility templates. Your
+    administrator switches them on.
+
+  [WhatsApp template pools](/guides/whatsapp/template-pools)
+</Update>
+
+<Update label="17 December 2026" description="RCS: create templates in bulk" tags={["RCS", "Portal"]}>
+  Create many RCS templates from one CSV or Excel file, in place of filling in the form for each.
+
+  - **Three template types:** text, stand-alone cards and carousels of up to 10 cards.
+  - **A result for every row.** Valid templates go to the operator for approval. Rows with a
+    mistake come back with the reason and don't stop the others.
+
+  [Bulk RCS template upload](/guides/rcs-platform/bulk-template-upload)
+</Update>
+
+<Update label="17 December 2026" description="WhatsApp: administrator approval for business verification" tags={["WhatsApp", "Portal", "API"]}>
+  Your tenant administrator now checks your business verification documents before they go to Meta,
+  so a mistake can be put right without using up one of Meta's attempts.
+
+  - **Approved or rejected with a reason.** Correct a rejected request and submit it again.
+  - **Know what to upload.** See the documents accepted for your country before you submit.
+  - **Through the API too.** Get the guidelines, submit documents and check the status.
+
+  [Business verification](/guides/whatsapp/business-verification)
+</Update>
+
+<Update label="24 November 2026" description="WhatsApp: create and message groups through the API" tags={["WhatsApp", "API"]}>
+  You can now create WhatsApp groups from your business number and message everyone in one at once,
+  for example the people involved in one order, booking or support case.
+
+  - **Manage groups.** Create, update and delete them, share or reset the invite link, approve join
+    requests and remove participants.
+  - **Send to a group.** Text, media and templates. Interactive messages can't go to a group.
+  - **Know what happens.** Callbacks tell you when a group changes and when someone joins or leaves.
+  - **Limits.** Up to 8 participants in each group. Groups are invite-only, and your number needs
+    Meta's verified business badge.
+
+  [WhatsApp Groups API](/api-reference/whatsapp/groups-overview)
+</Update>
+
 <Update label="16 November 2026" description="MoEngage: WhatsApp to RCS fallback" tags={["WhatsApp", "RCS", "Connectors"]}>
   MoEngage WhatsApp campaigns can now fall back to RCS. If a WhatsApp message fails, or no
   delivery report arrives within the wait time you set, OneXtel sends an RCS message instead.
@@ -80,16 +128,6 @@ follow the RSS feed to hear about new releases as they ship.
     allows three submissions for each business.
 
   [Verify your business](/guides/whatsapp/business-verification)
-</Update>
-
-<Update label="30 October 2026" description="WhatsApp: a maximum bid for marketing messages" tags={["WhatsApp"]}>
-  You can now set the most you'll pay Meta for each marketing message. Meta prices every message
-  as it sends it and never charges more than your bid. Bid higher to reach a valuable audience, or
-  lower to save cost.
-
-  - **In rupees**, from ₹0 to ₹1 for each message, to three decimal places.
-  - **For a whole account or one TUC.** OneXtel's support team sets it when you ask. It's off by
-    default.
 </Update>
 
 <Update label="30 October 2026" description="WhatsApp: send to users by BSUID" tags={["WhatsApp", "API"]}>

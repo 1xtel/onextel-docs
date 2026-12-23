@@ -128,6 +128,7 @@ Raised after the message is accepted, when Meta cannot deliver it to the recipie
 | 131051 | Unsupported Message Type | The message type is not supported. | NO |
 | 131052 | Media Download Error | Unable to download the media sent by the user. | ONCE |
 | 131053 | Media Upload Error | Unable to upload the media used in the message. | ONCE |
+| 131201 | Not All Participants Processed | Not all participant-level operations in a [group](/api-reference/whatsapp/groups-overview) request succeeded. Resend only the ones that failed. | NO |
 | 131057 | Account In Maintenance Mode | The account is temporarily in maintenance mode. | YES |
 
 <Note>
@@ -191,6 +192,9 @@ charged.
 | 900120 | Monthly Frequency Limit Reached | The account's monthly send limit was reached. | NO |
 | 900121 | Daily Frequency Limit Reached | The account's daily send limit was reached. | YES |
 | 900122 | Blacklisted | The recipient is on the account blacklist. | NO |
+| 900123 | All Templates In Pool Failed | No template in the [template pool](/guides/whatsapp/template-pools) could be sent, and failure-based routing is on. If the last template was sent and failed, you get Meta's error code instead. | NO |
+| 900124 | No Template Available In Pool Category | No template in the template pool could be sent, and only category-based routing is on. | NO |
+| 900223 | Invalid Number Pool | The Pool ID sent as `sender` isn't valid, or [number pooling](/guides/whatsapp/phone-numbers#number-pools) is switched off for the account. | NO |
 | 900256 | Third-Party Message Failed | A message submitted through a third-party integration failed on the platform. | ONCE |
 
 <Warning>
@@ -211,4 +215,4 @@ A monthly limit needs the cap raised before sending resumes.
 
 - [Delivery notification callback](/api-reference/whatsapp/callback-delivery-notification) — where these codes are returned
 - [Send template messages](/api-reference/whatsapp/send-template-message)
-- [RCS error codes](/api-reference/rcs/error-codes) — Jio, Vi, and the same platform codes
+- [RCS error codes](/api-reference/rcs/error-codes) — operator codes and the same platform codes

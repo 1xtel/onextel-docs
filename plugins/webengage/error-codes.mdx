@@ -66,24 +66,24 @@ WebEngage's RCS reports cover delivered, read and failed only.
 
 | WebEngage code | WebEngage meaning | OneXtel / operator codes |
 | --- | --- | --- |
-| `1000` | Insufficient credit balance | Vi `402-A`; `4010` |
-| `1001` | Number is RCS disabled | Vi `404-A`; Jio `5` |
-| `1002` | Entity was not found | Vi `400-E`, `403-A`; Jio `4`, `25`, `30` |
-| `1003` | Template code with bot doesn't exist | Vi `400-D`; `4006` |
-| `2005` | Authorization failure | Vi `401-A`, `401-B`, `401-C`; Jio `3`; `4020` |
+| `1000` | Insufficient credit balance | `402-A`; `4010` |
+| `1001` | Number is RCS disabled | `404-A`; `5` |
+| `1002` | Entity was not found | `400-E`, `403-A`; `4`, `25`, `30` |
+| `1003` | Template code with bot doesn't exist | `400-D`; `4006` |
+| `2005` | Authorization failure | `401-A`, `401-B`, `401-C`; `3`; `4020` |
 | `2007` | Expired | `4009`, `4011`, `4012` |
-| `2011` | Others | Vi `403-C` |
-| `2012` | DND time | Vi `403-D`, `503-A` |
-| `2014` | Rate limit exceeded | Vi `400-C`, `429-A`; Jio `6`, `9`, `28`; `900120` |
-| `2015` | Rate limited — retry later | Vi `429-B`, `429-M01`; `900115`, `900121` |
-| `2017` | Invalid message format | Vi `400-F`, `400-G`; Jio `2`, `15`, `16`, `17`; `4002`–`4005`, `4018`, `4019` |
-| `2021` | Mobile number invalid | Vi `400-H` |
-| `2023` | Template missing | Vi `400-B`; `4001`, `900118`, `900119` |
-| `2024` | Template parameter format mismatch | Vi `400-A`; `4007` |
-| `2025` | User not opted in or inactive | Vi `401-D`, `403-B`; Jio `24`; `4013`, `900122` |
-| `9988` | Other outcome | Vi `400-M01`, `409-M01`, `500-A`, `502-A`, `502-M01`, `504-A`; Jio `7`, `11`–`14`, `20`, `21`, `23`; `4017`, `900117`, `900256` |
+| `2011` | Others | `403-C` |
+| `2012` | DND time | `403-D`, `503-A` |
+| `2014` | Rate limit exceeded | `400-C`, `429-A`; `6`, `9`, `28`; `900120` |
+| `2015` | Rate limited — retry later | `429-B`, `429-M01`; `900115`, `900121` |
+| `2017` | Invalid message format | `400-F`, `400-G`; `2`, `15`, `16`, `17`; `4002`–`4005`, `4018`, `4019` |
+| `2021` | Mobile number invalid | `400-H` |
+| `2023` | Template missing | `400-B`; `4001`, `900118`, `900119` |
+| `2024` | Template parameter format mismatch | `400-A`; `4007` |
+| `2025` | User not opted in or inactive | `401-D`, `403-B`; `24`; `4013`, `900122` |
+| `9988` | Other outcome | `400-M01`, `409-M01`, `500-A`, `502-A`, `502-M01`, `504-A`; `7`, `11`–`14`, `20`, `21`, `23`; `4017`, `900117`, `900256` |
 
-A code not in the table is classified by the operator's wording, because Jio and Vi reuse the
+A code not in the table is classified by the operator's wording, because operators reuse the
 same numbers for different conditions: RCS disabled or invalid number → `1001`; DND, opt-out or
 blacklist → `2025`; expired or timed out → `2007`; rate limited → `2014`; template → `2023`;
 unauthorised → `2005`; anything else → `9988`. For what each operator code means, see

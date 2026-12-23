@@ -12,6 +12,9 @@ sign-up you verify the number, approve data sharing, and can sync your existing 
 recent chat history. To connect a number, see
 [Keep using the WhatsApp Business app](/guides/whatsapp/phone-numbers#keep-using-the-whatsapp-business-app-coexistence).
 
+In the portal, a **Coexistence** tag marks the number under
+[Phone Numbers](/guides/whatsapp/phone-numbers).
+
 ## What you can do on a Coexistence number
 
 <Tabs>
@@ -49,9 +52,9 @@ whichever provider it's connected through. Meta lists them under
 | Chatbot | Yes | Automated conversation flows run on the number. |
 | Live agent | Yes | Agents manage conversations with the OneXtel live agent tools. |
 | Contact and history sync | Once | Contacts and up to about 6 months of chat history sync once, within 24 hours of onboarding. |
-| Throughput | Limited | Capped at a low messages-per-second rate, well below an API-only number. |
+| Throughput | Limited | 15 messages a second by default. Meta's limit is 20, well below an API-only number. |
 | Re-syncing history or contacts | No | Sync happens once per onboarding. Miss the 24-hour window and the number has to be offboarded and onboarded again. |
-| Group chats, voice and video calls | No | Not synced or supported through the API. |
+| Group chats, voice and video calls | No | Not synced or supported through the API. The [Groups API](/api-reference/whatsapp/groups-overview) needs a number that isn't on the Business app. |
 | Native broadcast lists | No | Existing lists become read-only, and new ones can't be created. |
 | Catalogues, orders and status updates | App only | Available in the Business app, not through the API. |
 | Business profile edits (name, address, website) | App only | Edit them in the Business app. |

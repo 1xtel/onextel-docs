@@ -1,0 +1,375 @@
+---
+title: "Callback: Group Events"
+description: "Know when a WhatsApp group is created, changed, suspended or deleted, and when people ask to join, join or leave."
+---
+
+import { PostmanButton } from '/snippets/download-button.jsx';
+
+<PostmanButton href="/collections/onextel-omnichannel.json" file="onextel-omnichannel.postman_collection.json" />
+
+OneXtel posts a callback when something happens in one of your
+[WhatsApp groups](/api-reference/whatsapp/groups-overview). Creating, updating and deleting a group, and
+removing participants, report their results only here.
+
+<Note>
+Ask OneXtel support to turn on group events for your callback URL.
+</Note>
+
+## Event types
+
+Read `changes[].field` first, then `value.groups[].type`.
+
+| `field` | `type` | When it arrives |
+| --- | --- | --- |
+| `group_lifecycle_update` | `group_create` | A group was created, or creation failed |
+| `group_lifecycle_update` | `group_delete` | A group was deleted, or deletion failed |
+| `group_participants_update` | `group_participants_add` | Someone joined |
+| `group_participants_update` | `group_participants_remove` | Someone left, or you removed them |
+| `group_participants_update` | `group_join_request_created` | Someone asked to join |
+| `group_participants_update` | `group_join_request_revoked` | Someone withdrew their request |
+| `group_settings_update` | `group_settings_update` | An update to the name, description or picture finished |
+| `group_status_update` | `group_suspend` | WhatsApp suspended the group |
+| `group_status_update` | `group_suspend_cleared` | WhatsApp lifted the suspension |
+
+## Payload format
+
+Every event has this outer structure. The samples below show only the object inside `changes`.
+
+```json Payload
+{
+  "object": "whatsapp_business_account",
+  "entry": [
+    {
+      "id": "YOUR_WABA_ID",
+      "changes": [
+        {
+          "field": "group_lifecycle_update",
+          "value": {
+            "messaging_product": "whatsapp",
+            "metadata": {
+              "display_phone_number": "919888888888",
+              "phone_number_id": "YOUR_PHONE_NUMBER_ID"
+            },
+            "groups": [
+              {
+                "timestamp": "1793613387",
+                "group_id": "YOUR_GROUP_ID",
+                "type": "group_create"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
+```
+
+<ResponseField name="groups[].timestamp" type="string">
+  When the event happened, as Unix time in seconds.
+</ResponseField>
+<ResponseField name="groups[].group_id" type="string">
+  The group. It's missing when a group couldn't be created.
+</ResponseField>
+<ResponseField name="groups[].type" type="string">
+  The event type from the table above.
+</ResponseField>
+<ResponseField name="groups[].request_id" type="string">
+  The `request_id` from your API call, on events your call caused.
+</ResponseField>
+<ResponseField name="groups[].errors" type="array">
+  Present when all or part of the request failed. Each error has `code`, `title`, `message` and
+  `error_data.details`.
+</ResponseField>
+
+## Group created
+
+```json Payload
+{
+  "field": "group_lifecycle_update",
+  "value": {
+    "messaging_product": "whatsapp",
+    "metadata": {
+      "display_phone_number": "919888888888",
+      "phone_number_id": "YOUR_PHONE_NUMBER_ID"
+    },
+    "groups": [
+      {
+        "timestamp": "1793613387",
+        "group_id": "YOUR_GROUP_ID",
+        "type": "group_create",
+        "request_id": "YOUR_REQUEST_ID",
+        "subject": "Order 48213 - Support",
+        "description": "Support group for order 48213",
+        "invite_link": "https://chat.whatsapp.com/LINK_ID",
+        "join_approval_mode": "approval_required"
+      }
+    ]
+  }
+}
+```
+
+Save the `group_id`: every other group request needs it. If the group couldn't be created, the event
+has `request_id` and `errors`, and no `group_id`.
+
+## Group deleted
+
+```json Payload
+{
+  "field": "group_lifecycle_update",
+  "value": {
+    "messaging_product": "whatsapp",
+    "metadata": {
+      "display_phone_number": "919888888888",
+      "phone_number_id": "YOUR_PHONE_NUMBER_ID"
+    },
+    "groups": [
+      {
+        "timestamp": "1793613387",
+        "group_id": "YOUR_GROUP_ID",
+        "type": "group_delete",
+        "request_id": "YOUR_REQUEST_ID"
+      }
+    ]
+  }
+}
+```
+
+A deletion that failed has the same fields and `errors`.
+
+## Participant joined
+
+```json Payload
+{
+  "field": "group_participants_update",
+  "value": {
+    "messaging_product": "whatsapp",
+    "metadata": {
+      "display_phone_number": "919888888888",
+      "phone_number_id": "YOUR_PHONE_NUMBER_ID"
+    },
+    "groups": [
+      {
+        "timestamp": "1793613387",
+        "group_id": "YOUR_GROUP_ID",
+        "type": "group_participants_add",
+        "reason": "invite_link",
+        "added_participants": [
+          {
+            "wa_id": "919999999999"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+## Join requested or withdrawn
+
+Groups created with `approval_required` send this when someone asks to join.
+
+```json Payload
+{
+  "field": "group_participants_update",
+  "value": {
+    "messaging_product": "whatsapp",
+    "metadata": {
+      "display_phone_number": "919888888888",
+      "phone_number_id": "YOUR_PHONE_NUMBER_ID"
+    },
+    "groups": [
+      {
+        "timestamp": "1793613387",
+        "group_id": "YOUR_GROUP_ID",
+        "type": "group_join_request_created",
+        "join_request_id": "JOIN_REQUEST_ID",
+        "wa_id": "919999999999"
+      }
+    ]
+  }
+}
+```
+
+Pass the `join_request_id` to
+[Approve](/api-reference/whatsapp/groups-participants#approve-join-requests) or
+[Reject join requests](/api-reference/whatsapp/groups-participants#reject-join-requests). If the person
+withdraws, you get the same fields with the type `group_join_request_revoked`.
+
+## Participant left or removed
+
+`initiated_by` is `business` when you removed the person and `participant` when they left.
+
+<CodeGroup>
+
+```json Removed by you
+{
+  "field": "group_participants_update",
+  "value": {
+    "messaging_product": "whatsapp",
+    "metadata": {
+      "display_phone_number": "919888888888",
+      "phone_number_id": "YOUR_PHONE_NUMBER_ID"
+    },
+    "groups": [
+      {
+        "timestamp": "1793613387",
+        "group_id": "YOUR_GROUP_ID",
+        "type": "group_participants_remove",
+        "request_id": "YOUR_REQUEST_ID",
+        "initiated_by": "business",
+        "removed_participants": [
+          {
+            "input": "919999999999"
+          }
+        ],
+        "failed_participants": [
+          {
+            "input": "919999999998",
+            "errors": [
+              {
+                "code": "ERROR_CODE",
+                "title": "ERROR_TITLE",
+                "message": "ERROR_MESSAGE",
+                "error_data": {
+                  "details": "ERROR_DETAILS"
+                }
+              }
+            ]
+          }
+        ],
+        "errors": [
+          {
+            "code": "ERROR_CODE",
+            "title": "ERROR_TITLE",
+            "message": "ERROR_MESSAGE",
+            "error_data": {
+              "details": "ERROR_DETAILS"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+```json Left the group
+{
+  "field": "group_participants_update",
+  "value": {
+    "messaging_product": "whatsapp",
+    "metadata": {
+      "display_phone_number": "919888888888",
+      "phone_number_id": "YOUR_PHONE_NUMBER_ID"
+    },
+    "groups": [
+      {
+        "timestamp": "1793613387",
+        "group_id": "YOUR_GROUP_ID",
+        "type": "group_participants_remove",
+        "initiated_by": "participant",
+        "removed_participants": [
+          {
+            "wa_id": "919999999999"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+</CodeGroup>
+
+People you removed are identified by `input`, the value you sent. People who left are identified by
+`wa_id`. `failed_participants` appears only when some removals failed.
+
+## Group settings updated
+
+Each item you changed has its own `update_successful`. In this sample the name changed and the picture
+failed.
+
+```json Payload
+{
+  "field": "group_settings_update",
+  "value": {
+    "messaging_product": "whatsapp",
+    "metadata": {
+      "display_phone_number": "919888888888",
+      "phone_number_id": "YOUR_PHONE_NUMBER_ID"
+    },
+    "groups": [
+      {
+        "timestamp": "1793613387",
+        "group_id": "YOUR_GROUP_ID",
+        "type": "group_settings_update",
+        "request_id": "YOUR_REQUEST_ID",
+        "group_subject": {
+          "text": "Order 48213 - Delivery",
+          "update_successful": true
+        },
+        "group_description": {
+          "text": "Delivery updates for order 48213",
+          "update_successful": true
+        },
+        "profile_picture": {
+          "mime_type": "image/jpeg",
+          "sha256": "FILE_SHA256",
+          "update_successful": false,
+          "errors": [
+            {
+              "code": "ERROR_CODE",
+              "title": "ERROR_TITLE",
+              "message": "ERROR_MESSAGE",
+              "error_data": {
+                "details": "ERROR_DETAILS"
+              }
+            }
+          ]
+        },
+        "errors": [
+          {
+            "code": "ERROR_CODE",
+            "title": "ERROR_TITLE",
+            "message": "ERROR_MESSAGE",
+            "error_data": {
+              "details": "ERROR_DETAILS"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+## Group suspended
+
+```json Payload
+{
+  "field": "group_status_update",
+  "value": {
+    "messaging_product": "whatsapp",
+    "metadata": {
+      "display_phone_number": "919888888888",
+      "phone_number_id": "YOUR_PHONE_NUMBER_ID"
+    },
+    "groups": [
+      {
+        "timestamp": "1793613387",
+        "group_id": "YOUR_GROUP_ID",
+        "type": "group_suspend"
+      }
+    ]
+  }
+}
+```
+
+When WhatsApp lifts the suspension, you get the same fields with the type `group_suspend_cleared`.
+
+## Related
+
+- [Messages from a group](/api-reference/whatsapp/callback-incoming-messages#messages-from-a-group)
+- [Group delivery statuses](/api-reference/whatsapp/callback-delivery-notification#group-delivery-statuses)
+- [WhatsApp Groups API](/api-reference/whatsapp/groups-overview)

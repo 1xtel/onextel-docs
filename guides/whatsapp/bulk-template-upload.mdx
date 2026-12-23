@@ -51,6 +51,34 @@ renaming, or reordering columns will cause the upload to fail — and a partiall
 harder to diagnose than one that fails outright.
 </Warning>
 
+## What each column takes
+
+| Column | What to enter |
+| --- | --- |
+| `wabaId` | The WhatsApp Business Account the template is for |
+| `name` | Template name: lowercase letters, numbers and underscores |
+| `language` | Language code, for example `en_US` |
+| `category` | Marketing, Utility or Authentication |
+| `sub_category`, `display_format` | For special types, such as order status. Copy the value from the sample file |
+| `message_send_ttl_seconds` | Message validity period, in seconds |
+| `header_format`, `header_text`, `header_example` | Header type, its text, and a sample value or the sample media as a link or media ID |
+| `body`, `body_example` | Message text, and sample values for its variables |
+| `footer` | Footer text |
+| `button_type_n`, `button_text_n`, `button_value_n`, `button_example_n` | One set for each button, numbered from 1 |
+| `button_is_url_tracking_n`, `button_get_location_n` | Whether to track clicks on a URL button, and record the click's location |
+| `limited_time_offer_text`, `limited_time_offer_has_expiration` | Limited-time offer text, and whether it shows an expiry |
+| `add_security_recommendation`, `code_expiration_minutes` | Authentication templates: the security line, and how long the code lasts |
+
+## What you can create in bulk
+
+| Works in bulk | Create one at a time |
+| --- | --- |
+| Authentication templates with a copy-code button | Media card carousel |
+| Marketing and Utility templates with a text or media header and buttons | Product carousel |
+| Single-product and multi-product templates | Flows |
+| Limited-time offers | |
+| Order status and order details | |
+
 ## After uploading
 
 Uploaded templates enter the same approval process as templates created individually — they are
@@ -63,6 +91,11 @@ Category matters as much in bulk as it does one at a time. A file that miscatego
 content as utility will be rejected template by template — see
 [Template categories](/guides/whatsapp/template-categories) before preparing the CSV.
 </Note>
+
+## Delete templates in bulk
+
+You can select several templates in the template list and delete them together. A template that a
+running campaign uses is left in place, and the rest are deleted.
 
 ## Related
 

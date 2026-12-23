@@ -1,6 +1,6 @@
 ---
 title: "Send Session Messages"
-description: "Send non-template (session/interactive) WhatsApp messages — text, media, address, contact, URL button, list, media carousel, and reply — through the OneXtel /oapi/send_sms API."
+description: "Send WhatsApp messages without a template: text, media, address, contact, URL button, list, media carousel and reply, to a person or a group."
 ---
 
 import { PostmanButton } from '/snippets/download-button.jsx';
@@ -40,10 +40,16 @@ top-level fields regardless of message type:
   Always `"whatsapp"`.
 </ParamField>
 <ParamField body="recipient_type" type="string" required>
-  Always `"individual"`.
+  `"individual"` for a person, or `"group"` for a [WhatsApp group](#send-to-a-group).
 </ParamField>
 <ParamField body="recipient" type="string | array" required>
-  Recipient's WhatsApp phone number, or an array of up to 500 numbers.
+  Recipient's WhatsApp phone number, or an array of up to 500 numbers. For a group, the group ID.
+  Leave it out when you send `recipient_bsuid`.
+</ParamField>
+<ParamField body="recipient_bsuid" type="string">
+  The customer's business-scoped user ID, for example `IN.0000000000000000`. Use it in place of
+  `recipient` when you don't have the phone number. If a request has both, OneXtel uses the phone
+  number. See [Send to a BSUID](/api-reference/whatsapp/send-template-message#send-to-a-bsuid).
 </ParamField>
 <ParamField body="sender" type="string" required>
   Sender's registered WhatsApp number.
@@ -137,7 +143,7 @@ Sends a plain text message, optionally with link preview.
             "sender": "919888888888",
             "type": "text",
             "text": {
-                "body": "xx",
+                "body": "Your order 1042 has shipped.",
                 "preview_url": true
             }
         }
@@ -160,7 +166,7 @@ curl --location 'https://api.onexaura.com/oapi/send_sms' \
             "sender": "919888888888",
             "type": "text",
             "text": {
-                "body": "xx",
+                "body": "Your order 1042 has shipped.",
                 "preview_url": true
             }
         }
@@ -185,7 +191,7 @@ const options = {
         "sender": "919888888888",
         "type": "text",
         "text": {
-          "body": "xx",
+          "body": "Your order 1042 has shipped.",
           "preview_url": true
         }
       }
@@ -216,7 +222,7 @@ payload = {
             "sender": "919888888888",
             "type": "text",
             "text": {
-                "body": "xx",
+                "body": "Your order 1042 has shipped.",
                 "preview_url": True
             }
         }
@@ -240,7 +246,7 @@ $payload = <<<'JSON'
             "sender": "919888888888",
             "type": "text",
             "text": {
-                "body": "xx",
+                "body": "Your order 1042 has shipped.",
                 "preview_url": true
             }
         }
@@ -315,37 +321,52 @@ public class Main {
 
 <Tab title="Media">
 
-Sends a standalone media message. `type` can be `image`, `video`, `document`, `audio`,
-or `sticker` — pass the media object under the matching key name.
+Sends a standalone media message. `type` is `image`, `video`, `document`, `audio` or `sticker`,
+and the media object goes under the key with the same name.
 
-<ParamField body="document.link" type="string" required>
-  Media URL, or a previously uploaded media `id` (see [Media](/api-reference/whatsapp/media)).
+| `type` | Formats | Largest file | Optional fields |
+| --- | --- | --- | --- |
+| `image` | JPEG, PNG | 5 MB | `caption` |
+| `video` | MP4, 3GP (H.264 video, AAC audio) | 16 MB | `caption` |
+| `document` | PDF, Word, Excel, PowerPoint, text | 100 MB | `caption`, `filename` |
+| `audio` | AAC, AMR, MP3, M4A, OGG (OPUS codec) | 16 MB | `voice` |
+| `sticker` | WebP | 100 KB static, 500 KB animated | None |
+
+<ParamField body="<type>.link" type="string">
+  Public `https://` URL of the file. Send either `link` or `id`.
 </ParamField>
-<ParamField body="document.caption" type="string">
-  Optional. Only valid for `image`, `video`, and `document` types.
+<ParamField body="<type>.id" type="string">
+  Media ID from [Media upload](/api-reference/whatsapp/media), in place of `link`.
+</ParamField>
+<ParamField body="<type>.caption" type="string">
+  Text shown under an image, video or document, up to 1,024 characters.
 </ParamField>
 <ParamField body="document.filename" type="string">
-  Optional. Only valid for `document` type.
+  File name the customer sees.
 </ParamField>
-<ParamField body="document.voice" type="boolean">
-  Optional. Only valid for `audio` type — set `true` to send as a voice message.
+<ParamField body="audio.voice" type="boolean">
+  Set `true` to send the audio as a voice message. The file must be OGG with the OPUS codec.
 </ParamField>
+
+**Image**
+
+<CodeGroup>
 
 ```json Request
 {
-    "wa": [
-        {
-            "messaging_product": "whatsapp",
-            "recipient_type": "individual",
-            "recipient": "919999999999",
-            "sender": "919888888888",
-            "type": "document",
-            "document": {
-                "link": "xx",
-                "caption": "xx"
-            }
-        }
-    ]
+  "wa": [
+    {
+      "messaging_product": "whatsapp",
+      "recipient_type": "individual",
+      "recipient": "919999999999",
+      "sender": "919888888888",
+      "type": "image",
+      "image": {
+        "link": "https://example.com/invoice.jpg",
+        "caption": "Your invoice for order 1042"
+      }
+    }
+  ]
 }
 ```
 
@@ -354,32 +375,210 @@ curl --location 'https://api.onexaura.com/oapi/send_sms' \
 --header 'apikey: YOUR_API_KEY' \
 --header 'Content-Type: application/json' \
 --data '{
-    "wa": [
-        {
-            "messaging_product": "whatsapp",
-            "recipient_type": "individual",
-            "recipient": "919999999999",
-            "sender": "919888888888",
-            "type": "document",
-            "document": {
-                "link": "xx",
-                "caption": "xx"
-            }
-        }
-    ]
+  "wa": [
+    {
+      "messaging_product": "whatsapp",
+      "recipient_type": "individual",
+      "recipient": "919999999999",
+      "sender": "919888888888",
+      "type": "image",
+      "image": {
+        "link": "https://example.com/invoice.jpg",
+        "caption": "Your invoice for order 1042"
+      }
+    }
+  ]
 }'
 ```
 
-<Note>
-`type` can also be `image`, `video`, `audio`, or `sticker` — replace the `document` key
-with the matching type name (e.g. `"type": "image", "image": { "link": "xx" }`).
-</Note>
+</CodeGroup>
+
+**Video**
+
+<CodeGroup>
+
+```json Request
+{
+  "wa": [
+    {
+      "messaging_product": "whatsapp",
+      "recipient_type": "individual",
+      "recipient": "919999999999",
+      "sender": "919888888888",
+      "type": "video",
+      "video": {
+        "link": "https://example.com/setup.mp4",
+        "caption": "Set up your device in two minutes"
+      }
+    }
+  ]
+}
+```
+
+```bash cURL
+curl --location 'https://api.onexaura.com/oapi/send_sms' \
+--header 'apikey: YOUR_API_KEY' \
+--header 'Content-Type: application/json' \
+--data '{
+  "wa": [
+    {
+      "messaging_product": "whatsapp",
+      "recipient_type": "individual",
+      "recipient": "919999999999",
+      "sender": "919888888888",
+      "type": "video",
+      "video": {
+        "link": "https://example.com/setup.mp4",
+        "caption": "Set up your device in two minutes"
+      }
+    }
+  ]
+}'
+```
+
+</CodeGroup>
+
+**Document**
+
+<CodeGroup>
+
+```json Request
+{
+  "wa": [
+    {
+      "messaging_product": "whatsapp",
+      "recipient_type": "individual",
+      "recipient": "919999999999",
+      "sender": "919888888888",
+      "type": "document",
+      "document": {
+        "link": "https://example.com/invoice-1042.pdf",
+        "caption": "Your invoice for order 1042",
+        "filename": "invoice-1042.pdf"
+      }
+    }
+  ]
+}
+```
+
+```bash cURL
+curl --location 'https://api.onexaura.com/oapi/send_sms' \
+--header 'apikey: YOUR_API_KEY' \
+--header 'Content-Type: application/json' \
+--data '{
+  "wa": [
+    {
+      "messaging_product": "whatsapp",
+      "recipient_type": "individual",
+      "recipient": "919999999999",
+      "sender": "919888888888",
+      "type": "document",
+      "document": {
+        "link": "https://example.com/invoice-1042.pdf",
+        "caption": "Your invoice for order 1042",
+        "filename": "invoice-1042.pdf"
+      }
+    }
+  ]
+}'
+```
+
+</CodeGroup>
+
+**Voice message**
+
+<CodeGroup>
+
+```json Request
+{
+  "wa": [
+    {
+      "messaging_product": "whatsapp",
+      "recipient_type": "individual",
+      "recipient": "919999999999",
+      "sender": "919888888888",
+      "type": "audio",
+      "audio": {
+        "link": "https://example.com/message.ogg",
+        "voice": true
+      }
+    }
+  ]
+}
+```
+
+```bash cURL
+curl --location 'https://api.onexaura.com/oapi/send_sms' \
+--header 'apikey: YOUR_API_KEY' \
+--header 'Content-Type: application/json' \
+--data '{
+  "wa": [
+    {
+      "messaging_product": "whatsapp",
+      "recipient_type": "individual",
+      "recipient": "919999999999",
+      "sender": "919888888888",
+      "type": "audio",
+      "audio": {
+        "link": "https://example.com/message.ogg",
+        "voice": true
+      }
+    }
+  ]
+}'
+```
+
+</CodeGroup>
+
+**Sticker**
+
+<CodeGroup>
+
+```json Request
+{
+  "wa": [
+    {
+      "messaging_product": "whatsapp",
+      "recipient_type": "individual",
+      "recipient": "919999999999",
+      "sender": "919888888888",
+      "type": "sticker",
+      "sticker": {
+        "link": "https://example.com/thanks.webp"
+      }
+    }
+  ]
+}
+```
+
+```bash cURL
+curl --location 'https://api.onexaura.com/oapi/send_sms' \
+--header 'apikey: YOUR_API_KEY' \
+--header 'Content-Type: application/json' \
+--data '{
+  "wa": [
+    {
+      "messaging_product": "whatsapp",
+      "recipient_type": "individual",
+      "recipient": "919999999999",
+      "sender": "919888888888",
+      "type": "sticker",
+      "sticker": {
+        "link": "https://example.com/thanks.webp"
+      }
+    }
+  ]
+}'
+```
+
+</CodeGroup>
 
 </Tab>
 
 <Tab title="Address">
 
-Sends an interactive address-collection message (India-specific address form).
+Asks the customer for a delivery address with WhatsApp's address form. The form's fields, such as
+`in_pin_code`, are for addresses in India.
 
 <ParamField body="interactive.type" type="string" required>
   Always `"address_message"`.
@@ -400,7 +599,7 @@ Sends an interactive address-collection message (India-specific address form).
   `state`) — all fields optional.
 </ParamField>
 <ParamField body="interactive.action.parameters.values" type="object">
-  Optional. Prefills address fields (e.g. prefilling city with `"India"`). Same field set
+  Optional. Prefills address fields (for example `name` and `phone_number`). Same field set
   as `saved_addresses.value`, all optional.
 </ParamField>
 <ParamField body="interactive.action.parameters.validation_errors" type="object">
@@ -408,29 +607,35 @@ Sends an interactive address-collection message (India-specific address form).
   until resolved. Same field set as `values`, all optional.
 </ParamField>
 
+<CodeGroup>
+
 ```json Request
 {
-    "wa": [
-        {
-            "messaging_product": "whatsapp",
-            "recipient_type": "individual",
-            "recipient": "919999999999",
-            "sender": "919888888888",
-            "type": "interactive",
-            "interactive": {
-                "type": "address_message",
-                "body": {
-                    "text": "xx"
-                },
-                "action": {
-                    "name": "address_message",
-                    "parameters": {
-                        "country": "IN"
-                    }
-                }
+  "wa": [
+    {
+      "messaging_product": "whatsapp",
+      "recipient_type": "individual",
+      "recipient": "919999999999",
+      "sender": "919888888888",
+      "type": "interactive",
+      "interactive": {
+        "type": "address_message",
+        "body": {
+          "text": "Please share the delivery address for order 1042."
+        },
+        "action": {
+          "name": "address_message",
+          "parameters": {
+            "country": "IN",
+            "values": {
+              "name": "Arjun Rao",
+              "phone_number": "+919999999999"
             }
+          }
         }
-    ]
+      }
+    }
+  ]
 }
 ```
 
@@ -439,29 +644,35 @@ curl --location 'https://api.onexaura.com/oapi/send_sms' \
 --header 'apikey: YOUR_API_KEY' \
 --header 'Content-Type: application/json' \
 --data '{
-    "wa": [
-        {
-            "messaging_product": "whatsapp",
-            "recipient_type": "individual",
-            "recipient": "919999999999",
-            "sender": "919888888888",
-            "type": "interactive",
-            "interactive": {
-                "type": "address_message",
-                "body": {
-                    "text": "xx"
-                },
-                "action": {
-                    "name": "address_message",
-                    "parameters": {
-                        "country": "IN"
-                    }
-                }
+  "wa": [
+    {
+      "messaging_product": "whatsapp",
+      "recipient_type": "individual",
+      "recipient": "919999999999",
+      "sender": "919888888888",
+      "type": "interactive",
+      "interactive": {
+        "type": "address_message",
+        "body": {
+          "text": "Please share the delivery address for order 1042."
+        },
+        "action": {
+          "name": "address_message",
+          "parameters": {
+            "country": "IN",
+            "values": {
+              "name": "Arjun Rao",
+              "phone_number": "+919999999999"
             }
+          }
         }
-    ]
+      }
+    }
+  ]
 }'
 ```
+
+</CodeGroup>
 
 </Tab>
 
@@ -470,7 +681,8 @@ curl --location 'https://api.onexaura.com/oapi/send_sms' \
 Sends one or more vCard-style contact cards.
 
 <ParamField body="contacts" type="array" required>
-  Array of contact objects. All fields inside each contact object are optional.
+  Array of contact objects. Fill in `name.formatted_name` for each contact, so the card
+  has a name to show.
 </ParamField>
 <ParamField body="contacts[].addresses" type="array">
   Address entries: `street`, `city`, `state`, `zip`, `country`, `country_code`, `type`.
@@ -494,65 +706,63 @@ Sends one or more vCard-style contact cards.
   URL entries: `url`, `type`.
 </ParamField>
 
+<CodeGroup>
+
 ```json Request
 {
-    "wa": [
+  "wa": [
+    {
+      "messaging_product": "whatsapp",
+      "recipient_type": "individual",
+      "recipient": "919999999999",
+      "sender": "919888888888",
+      "type": "contacts",
+      "contacts": [
         {
-            "messaging_product": "whatsapp",
-            "recipient_type": "individual",
-            "recipient": "919999999999",
-            "sender": "919888888888",
-            "type": "contacts",
-            "contacts": [
-                {
-                    "addresses": [
-                        {
-                            "street": "xx",
-                            "city": "xx",
-                            "state": "xx",
-                            "zip": "xx",
-                            "country": "xx",
-                            "country_code": "xx",
-                            "type": "xx"
-                        }
-                    ],
-                    "birthday": "xx",
-                    "emails": [
-                        {
-                            "email": "xx",
-                            "type": "xx"
-                        }
-                    ],
-                    "name": {
-                        "formatted_name": "xx",
-                        "first_name": "xx",
-                        "last_name": "xx",
-                        "middle_name": "xx",
-                        "suffix": "xx",
-                        "prefix": "xx"
-                    },
-                    "org": {
-                        "company": "xx",
-                        "department": "xx",
-                        "title": "xx"
-                    },
-                    "phones": [
-                        {
-                            "phone": "xx",
-                            "type": "xx",
-                            "wa_id": "xx"
-                        }
-                    ],
-                    "urls": [
-                        {
-                            "url": "xx",
-                            "type": "xx"
-                        }
-                    ]
-                }
-            ]
+          "name": {
+            "formatted_name": "Priya Shah",
+            "first_name": "Priya",
+            "last_name": "Shah"
+          },
+          "org": {
+            "company": "Example Stores",
+            "department": "Support",
+            "title": "Support lead"
+          },
+          "phones": [
+            {
+              "phone": "+919999999998",
+              "type": "WORK",
+              "wa_id": "919999999998"
+            }
+          ],
+          "emails": [
+            {
+              "email": "priya@example.com",
+              "type": "WORK"
+            }
+          ],
+          "urls": [
+            {
+              "url": "https://example.com",
+              "type": "WORK"
+            }
+          ],
+          "addresses": [
+            {
+              "street": "12 MG Road",
+              "city": "Bengaluru",
+              "state": "Karnataka",
+              "zip": "560001",
+              "country": "India",
+              "country_code": "IN",
+              "type": "WORK"
+            }
+          ]
         }
-    ]
+      ]
+    }
+  ]
 }
 ```
 
@@ -561,95 +771,132 @@ curl --location 'https://api.onexaura.com/oapi/send_sms' \
 --header 'apikey: YOUR_API_KEY' \
 --header 'Content-Type: application/json' \
 --data '{
-    "wa": [
+  "wa": [
+    {
+      "messaging_product": "whatsapp",
+      "recipient_type": "individual",
+      "recipient": "919999999999",
+      "sender": "919888888888",
+      "type": "contacts",
+      "contacts": [
         {
-            "messaging_product": "whatsapp",
-            "recipient_type": "individual",
-            "recipient": "919999999999",
-            "sender": "919888888888",
-            "type": "contacts",
-            "contacts": [
-                {
-                    "name": {
-                        "formatted_name": "xx",
-                        "first_name": "xx"
-                    },
-                    "phones": [
-                        {
-                            "phone": "xx",
-                            "type": "xx",
-                            "wa_id": "xx"
-                        }
-                    ]
-                }
-            ]
+          "name": {
+            "formatted_name": "Priya Shah",
+            "first_name": "Priya",
+            "last_name": "Shah"
+          },
+          "org": {
+            "company": "Example Stores",
+            "department": "Support",
+            "title": "Support lead"
+          },
+          "phones": [
+            {
+              "phone": "+919999999998",
+              "type": "WORK",
+              "wa_id": "919999999998"
+            }
+          ],
+          "emails": [
+            {
+              "email": "priya@example.com",
+              "type": "WORK"
+            }
+          ],
+          "urls": [
+            {
+              "url": "https://example.com",
+              "type": "WORK"
+            }
+          ],
+          "addresses": [
+            {
+              "street": "12 MG Road",
+              "city": "Bengaluru",
+              "state": "Karnataka",
+              "zip": "560001",
+              "country": "India",
+              "country_code": "IN",
+              "type": "WORK"
+            }
+          ]
         }
-    ]
+      ]
+    }
+  ]
 }'
 ```
+
+</CodeGroup>
 
 </Tab>
 
 <Tab title="URL Button">
 
-Sends an interactive message with a single call-to-action URL button (`cta_url`).
+Sends an interactive message with one button that opens a link (`cta_url`).
 
 <ParamField body="interactive.type" type="string" required>
   Always `"cta_url"`.
 </ParamField>
 <ParamField body="interactive.header.type" type="string">
-  Optional. `image`, `video`, or `document`. Pass the media object under the matching key
-  name. For a text header, pass a `text` parameter with a string value instead.
+  Optional. `text`, `image`, `video` or `document`. Pass the media object under the matching key, or a
+  `text` string of up to 60 characters for a text header.
 </ParamField>
-<ParamField body="body.text" type="string" required>
-  Body text.
+<ParamField body="interactive.body.text" type="string" required>
+  Body text, up to 1,024 characters.
 </ParamField>
-<ParamField body="footer.text" type="string">
-  Optional footer text.
+<ParamField body="interactive.footer.text" type="string">
+  Optional footer text, up to 60 characters.
 </ParamField>
-<ParamField body="action.name" type="string" required>
+<ParamField body="interactive.action.name" type="string" required>
   Always `"cta_url"`.
 </ParamField>
-<ParamField body="action.parameters.display_text" type="string" required>
-  Label shown on the button.
+<ParamField body="interactive.action.parameters.display_text" type="string" required>
+  Button label, up to 20 characters.
 </ParamField>
-<ParamField body="action.parameters.url" type="string" required>
-  Destination URL.
+<ParamField body="interactive.action.parameters.url" type="string" required>
+  Link the button opens.
 </ParamField>
+
+<Note>
+`header`, `body`, `footer` and `action` all go inside `interactive`.
+</Note>
+
+<CodeGroup>
 
 ```json Request
 {
-    "wa": [
-        {
-            "messaging_product": "whatsapp",
-            "recipient_type": "individual",
-            "recipient": "919999999999",
-            "sender": "919888888888",
-            "type": "interactive",
-            "interactive": {
-                "type": "cta_url",
-                "header": {
-                    "type": "image",
-                    "image": {
-                        "link": "xx"
-                    }
-                }
-            },
-            "body": {
-                "text": "xx"
-            },
-            "footer": {
-                "text": "xx"
-            },
-            "action": {
-                "name": "cta_url",
-                "parameters": {
-                    "display_text": "xx",
-                    "url": "xx"
-                }
-            }
+  "wa": [
+    {
+      "messaging_product": "whatsapp",
+      "recipient_type": "individual",
+      "recipient": "919999999999",
+      "sender": "919888888888",
+      "type": "interactive",
+      "interactive": {
+        "type": "cta_url",
+        "header": {
+          "type": "image",
+          "image": {
+            "link": "https://example.com/banner.jpg"
+          }
+        },
+        "body": {
+          "text": "Your order 1042 is out for delivery."
+        },
+        "footer": {
+          "text": "Example Stores"
+        },
+        "action": {
+          "name": "cta_url",
+          "parameters": {
+            "display_text": "Track order",
+            "url": "https://example.com/track/1042"
+          }
         }
-    ]
+      }
+    }
+  ]
 }
 ```
 
@@ -658,107 +905,131 @@ curl --location 'https://api.onexaura.com/oapi/send_sms' \
 --header 'apikey: YOUR_API_KEY' \
 --header 'Content-Type: application/json' \
 --data '{
-    "wa": [
-        {
-            "messaging_product": "whatsapp",
-            "recipient_type": "individual",
-            "recipient": "919999999999",
-            "sender": "919888888888",
-            "type": "interactive",
-            "interactive": {
-                "type": "cta_url",
-                "header": {
-                    "type": "image",
-                    "image": {
-                        "link": "xx"
-                    }
-                }
-            },
-            "body": {
-                "text": "xx"
-            },
-            "footer": {
-                "text": "xx"
-            },
-            "action": {
-                "name": "cta_url",
-                "parameters": {
-                    "display_text": "xx",
-                    "url": "xx"
-                }
-            }
+  "wa": [
+    {
+      "messaging_product": "whatsapp",
+      "recipient_type": "individual",
+      "recipient": "919999999999",
+      "sender": "919888888888",
+      "type": "interactive",
+      "interactive": {
+        "type": "cta_url",
+        "header": {
+          "type": "image",
+          "image": {
+            "link": "https://example.com/banner.jpg"
+          }
+        },
+        "body": {
+          "text": "Your order 1042 is out for delivery."
+        },
+        "footer": {
+          "text": "Example Stores"
+        },
+        "action": {
+          "name": "cta_url",
+          "parameters": {
+            "display_text": "Track order",
+            "url": "https://example.com/track/1042"
+          }
         }
-    ]
+      }
+    }
+  ]
 }'
 ```
+
+</CodeGroup>
 
 </Tab>
 
 <Tab title="List">
 
-Sends an interactive list message with sections of selectable rows.
+Sends an interactive message with a button that opens a list of up to 10 choices.
 
 <ParamField body="interactive.type" type="string" required>
   Always `"list"`.
 </ParamField>
-<ParamField body="interactive.header.type" type="string">
-  Optional. Set to `"text"` with a `text` string field.
+<ParamField body="interactive.header" type="object">
+  Optional. A list takes a text header only: `type` set to `"text"`, and `text` of up to 60
+  characters.
 </ParamField>
 <ParamField body="interactive.body.text" type="string" required>
-  Body text.
+  Body text, up to 4,096 characters.
 </ParamField>
 <ParamField body="interactive.footer.text" type="string">
-  Optional footer text.
+  Optional footer text, up to 60 characters.
 </ParamField>
 <ParamField body="interactive.action.button" type="string" required>
-  Label for the button that opens the list.
+  Label of the button that opens the list, up to 20 characters.
 </ParamField>
 <ParamField body="interactive.action.sections" type="array" required>
-  Array of section objects, each with a `title` and `rows`.
+  Up to 10 sections, with up to 10 rows across all of them.
+</ParamField>
+<ParamField body="interactive.action.sections[].title" type="string">
+  Section title, up to 24 characters. Required when there is more than one section.
 </ParamField>
 <ParamField body="interactive.action.sections[].rows[]" type="object" required>
-  Each row has `id`, `title`, and `description`.
+  Each row has an `id`, a `title` of up to 24 characters and an optional `description` of up to 72
+  characters.
 </ParamField>
+
+<CodeGroup>
 
 ```json Request
 {
-    "wa": [
-        {
-            "messaging_product": "whatsapp",
-            "recipient_type": "individual",
-            "recipient": "919999999999",
-            "sender": "919888888888",
-            "type": "interactive",
-            "interactive": {
-                "type": "list",
-                "header": {
-                    "type": "text",
-                    "text": "xx"
+  "wa": [
+    {
+      "messaging_product": "whatsapp",
+      "recipient_type": "individual",
+      "recipient": "919999999999",
+      "sender": "919888888888",
+      "type": "interactive",
+      "interactive": {
+        "type": "list",
+        "header": {
+          "type": "text",
+          "text": "Choose a delivery slot"
+        },
+        "body": {
+          "text": "When should we deliver order 1042?"
+        },
+        "footer": {
+          "text": "Tap the button to see the slots"
+        },
+        "action": {
+          "button": "See slots",
+          "sections": [
+            {
+              "title": "Tomorrow",
+              "rows": [
+                {
+                  "id": "tomorrow_am",
+                  "title": "Morning",
+                  "description": "9 am to 12 noon"
                 },
-                "body": {
-                    "text": "xx"
-                },
-                "footer": {
-                    "text": "xx"
-                },
-                "action": {
-                    "button": "xx",
-                    "sections": [
-                        {
-                            "title": "xx",
-                            "rows": [
-                                {
-                                    "id": "xx",
-                                    "title": "xx",
-                                    "description": "xx"
-                                }
-                            ]
-                        }
-                    ]
+                {
+                  "id": "tomorrow_pm",
+                  "title": "Afternoon",
+                  "description": "12 noon to 4 pm"
                 }
+              ]
+            },
+            {
+              "title": "Day after",
+              "rows": [
+                {
+                  "id": "dayafter_am",
+                  "title": "Morning",
+                  "description": "9 am to 12 noon"
+                }
+              ]
             }
+          ]
         }
-    ]
+      }
+    }
+  ]
 }
 ```
 
@@ -767,132 +1038,168 @@ curl --location 'https://api.onexaura.com/oapi/send_sms' \
 --header 'apikey: YOUR_API_KEY' \
 --header 'Content-Type: application/json' \
 --data '{
-    "wa": [
-        {
-            "messaging_product": "whatsapp",
-            "recipient_type": "individual",
-            "recipient": "919999999999",
-            "sender": "919888888888",
-            "type": "interactive",
-            "interactive": {
-                "type": "list",
-                "header": {
-                    "type": "text",
-                    "text": "xx"
+  "wa": [
+    {
+      "messaging_product": "whatsapp",
+      "recipient_type": "individual",
+      "recipient": "919999999999",
+      "sender": "919888888888",
+      "type": "interactive",
+      "interactive": {
+        "type": "list",
+        "header": {
+          "type": "text",
+          "text": "Choose a delivery slot"
+        },
+        "body": {
+          "text": "When should we deliver order 1042?"
+        },
+        "footer": {
+          "text": "Tap the button to see the slots"
+        },
+        "action": {
+          "button": "See slots",
+          "sections": [
+            {
+              "title": "Tomorrow",
+              "rows": [
+                {
+                  "id": "tomorrow_am",
+                  "title": "Morning",
+                  "description": "9 am to 12 noon"
                 },
-                "body": {
-                    "text": "xx"
-                },
-                "footer": {
-                    "text": "xx"
-                },
-                "action": {
-                    "button": "xx",
-                    "sections": [
-                        {
-                            "title": "xx",
-                            "rows": [
-                                {
-                                    "id": "xx",
-                                    "title": "xx",
-                                    "description": "xx"
-                                }
-                            ]
-                        }
-                    ]
+                {
+                  "id": "tomorrow_pm",
+                  "title": "Afternoon",
+                  "description": "12 noon to 4 pm"
                 }
+              ]
+            },
+            {
+              "title": "Day after",
+              "rows": [
+                {
+                  "id": "dayafter_am",
+                  "title": "Morning",
+                  "description": "9 am to 12 noon"
+                }
+              ]
             }
+          ]
         }
-    ]
+      }
+    }
+  ]
 }'
 ```
+
+</CodeGroup>
 
 </Tab>
 
 <Tab title="Media Carousel">
 
-Sends an interactive carousel of 2–10 cards, each with a media header and either a URL
-button or quick-reply buttons.
+Sends 2 to 10 cards the customer swipes through. Each card has an image or video, and either one
+URL button or quick-reply buttons.
 
 <ParamField body="interactive.type" type="string" required>
   Always `"carousel"`.
 </ParamField>
 <ParamField body="interactive.body.text" type="string" required>
-  Body text shown above the carousel.
+  Body text, up to 1,024 characters. The message itself takes no
+  header or footer.
 </ParamField>
 <ParamField body="interactive.action.cards" type="array" required>
-  Array of 2–10 card objects.
+  2 to 10 card objects.
 </ParamField>
 <ParamField body="cards[].card_index" type="string" required>
-  Zero-based card position.
+  Position of the card as a string, starting at `"0"`.
 </ParamField>
 <ParamField body="cards[].type" type="string" required>
   `"cta_url"` when the card uses a URL button.
 </ParamField>
-<ParamField body="cards[].header.type" type="string" required>
-  Cards must use an `image` or `video` header — no other header types are supported.
-  Pass the media object under the matching key name.
+<ParamField body="cards[].header" type="object" required>
+  `type` is `image` or `video`, with the media object under the matching key. No other header type
+  works.
 </ParamField>
-<ParamField body="cards[].body.text" type="string" required>
-  Card body text.
+<ParamField body="cards[].body.text" type="string">
+  Card text, up to 160 characters.
 </ParamField>
-<ParamField body="cards[].action.name" type="string">
-  `"cta_url"` — only when using a URL button.
-</ParamField>
-<ParamField body="cards[].action.parameters" type="object">
-  `display_text` and `url` — only when using a URL button.
-</ParamField>
-<ParamField body="cards[].action.buttons" type="array">
-  One or more quick-reply buttons — only when not using a URL button. Each entry:
-  `type: "quick_reply"`, `quick_reply: { id, title }`.
+<ParamField body="cards[].action" type="object" required>
+  Required on every card. For a URL button: `name` set to `"cta_url"`, and `parameters` with
+  `display_text` and `url`. For quick replies: a `buttons` array of
+  `{ "type": "quick_reply", "quick_reply": { "id", "title" } }`.
 </ParamField>
 
-<Note>
-All cards in a carousel must use the same button configuration: either every card has
-one URL button, or every card has the same number of quick-reply buttons.
-</Note>
+Meta rejects the message with `131009` if the cards don't match each other. Check that:
+
+- every card uses the same media type, all images or all videos,
+- every card uses the same button type, with no mix of URL buttons and quick replies,
+- every card has the same number of buttons.
+
+<CodeGroup>
 
 ```json Request
 {
-    "wa": [
-        {
-            "messaging_product": "whatsapp",
-            "recipient_type": "individual",
-            "recipient": "919999999999",
-            "sender": "919888888888",
-            "type": "interactive",
-            "interactive": {
-                "type": "carousel",
-                "body": {
-                    "text": "xx"
-                },
-                "action": {
-                    "cards": [
-                        {
-                            "card_index": "0",
-                            "type": "cta_url",
-                            "header": {
-                                "type": "image",
-                                "image": {
-                                    "link": "xx"
-                                }
-                            },
-                            "body": {
-                                "text": "xx"
-                            },
-                            "action": {
-                                "name": "cta_url",
-                                "parameters": {
-                                    "display_text": "xx",
-                                    "url": "xx"
-                                }
-                            }
-                        }
-                    ]
+  "wa": [
+    {
+      "messaging_product": "whatsapp",
+      "recipient_type": "individual",
+      "recipient": "919999999999",
+      "sender": "919888888888",
+      "type": "interactive",
+      "interactive": {
+        "type": "carousel",
+        "body": {
+          "text": "Two picks for you this week."
+        },
+        "action": {
+          "cards": [
+            {
+              "card_index": "0",
+              "type": "cta_url",
+              "header": {
+                "type": "image",
+                "image": {
+                  "link": "https://example.com/backpack.jpg"
                 }
+              },
+              "body": {
+                "text": "Backpack, now in stock"
+              },
+              "action": {
+                "name": "cta_url",
+                "parameters": {
+                  "display_text": "View",
+                  "url": "https://example.com/backpack"
+                }
+              }
+            },
+            {
+              "card_index": "1",
+              "type": "cta_url",
+              "header": {
+                "type": "image",
+                "image": {
+                  "link": "https://example.com/bottle.jpg"
+                }
+              },
+              "body": {
+                "text": "Bottle, now in stock"
+              },
+              "action": {
+                "name": "cta_url",
+                "parameters": {
+                  "display_text": "View",
+                  "url": "https://example.com/bottle"
+                }
+              }
             }
+          ]
         }
-    ]
+      }
+    }
+  ]
 }
 ```
 
@@ -901,108 +1208,141 @@ curl --location 'https://api.onexaura.com/oapi/send_sms' \
 --header 'apikey: YOUR_API_KEY' \
 --header 'Content-Type: application/json' \
 --data '{
-    "wa": [
-        {
-            "messaging_product": "whatsapp",
-            "recipient_type": "individual",
-            "recipient": "919999999999",
-            "sender": "919888888888",
-            "type": "interactive",
-            "interactive": {
-                "type": "carousel",
-                "body": {
-                    "text": "xx"
-                },
-                "action": {
-                    "cards": [
-                        {
-                            "card_index": "0",
-                            "type": "cta_url",
-                            "header": {
-                                "type": "image",
-                                "image": {
-                                    "link": "xx"
-                                }
-                            },
-                            "body": {
-                                "text": "xx"
-                            },
-                            "action": {
-                                "name": "cta_url",
-                                "parameters": {
-                                    "display_text": "xx",
-                                    "url": "xx"
-                                }
-                            }
-                        }
-                    ]
+  "wa": [
+    {
+      "messaging_product": "whatsapp",
+      "recipient_type": "individual",
+      "recipient": "919999999999",
+      "sender": "919888888888",
+      "type": "interactive",
+      "interactive": {
+        "type": "carousel",
+        "body": {
+          "text": "Two picks for you this week."
+        },
+        "action": {
+          "cards": [
+            {
+              "card_index": "0",
+              "type": "cta_url",
+              "header": {
+                "type": "image",
+                "image": {
+                  "link": "https://example.com/backpack.jpg"
                 }
+              },
+              "body": {
+                "text": "Backpack, now in stock"
+              },
+              "action": {
+                "name": "cta_url",
+                "parameters": {
+                  "display_text": "View",
+                  "url": "https://example.com/backpack"
+                }
+              }
+            },
+            {
+              "card_index": "1",
+              "type": "cta_url",
+              "header": {
+                "type": "image",
+                "image": {
+                  "link": "https://example.com/bottle.jpg"
+                }
+              },
+              "body": {
+                "text": "Bottle, now in stock"
+              },
+              "action": {
+                "name": "cta_url",
+                "parameters": {
+                  "display_text": "View",
+                  "url": "https://example.com/bottle"
+                }
+              }
             }
+          ]
         }
-    ]
+      }
+    }
+  ]
 }'
 ```
+
+</CodeGroup>
 
 </Tab>
 
 <Tab title="Reply">
 
-Sends an interactive message with up to 3 quick-reply buttons.
+Sends an interactive message with up to 3 quick-reply buttons. The customer's tap arrives on your
+[button clicks callback](/api-reference/whatsapp/callback-button-clicks).
 
 <ParamField body="interactive.type" type="string" required>
   Always `"button"`.
 </ParamField>
 <ParamField body="interactive.header.type" type="string">
-  Optional. `text`, `image`, `video`, or `document`. Pass the media object under the
-  matching key name, or a `text` string for a text header.
+  Optional. `text`, `image`, `video` or `document`. Pass the media object under the matching key, or a
+  `text` string of up to 60 characters for a text header.
 </ParamField>
 <ParamField body="interactive.body.text" type="string" required>
-  Body text.
+  Body text, up to 1,024 characters.
 </ParamField>
 <ParamField body="interactive.footer.text" type="string">
-  Optional footer text.
+  Optional footer text, up to 60 characters.
 </ParamField>
 <ParamField body="interactive.action.buttons" type="array" required>
-  Up to 3 button objects: `type: "reply"`, `reply: { id, title }`.
+  Up to 3 buttons, each `type: "reply"` with a `reply` object: an `id` of up to 256 characters,
+  returned when the customer taps, and a `title` of up to 20 characters.
 </ParamField>
+
+<CodeGroup>
 
 ```json Request
 {
-    "wa": [
-        {
-            "messaging_product": "whatsapp",
-            "recipient_type": "individual",
-            "recipient": "919999999999",
-            "sender": "919888888888",
-            "type": "interactive",
-            "interactive": {
-                "type": "button",
-                "header": {
-                    "type": "image",
-                    "image": {
-                        "link": "xx"
-                    }
-                },
-                "body": {
-                    "text": "xx"
-                },
-                "footer": {
-                    "text": "xx"
-                },
-                "action": {
-                    "buttons": [
-                        {
-                            "type": "reply",
-                            "reply": {
-                                "id": "xx",
-                                "title": "xx"
-                            }
-                        }
-                    ]
-                }
+  "wa": [
+    {
+      "messaging_product": "whatsapp",
+      "recipient_type": "individual",
+      "recipient": "919999999999",
+      "sender": "919888888888",
+      "type": "interactive",
+      "interactive": {
+        "type": "button",
+        "header": {
+          "type": "image",
+          "image": {
+            "link": "https://example.com/banner.jpg"
+          }
+        },
+        "body": {
+          "text": "Did order 1042 arrive?"
+        },
+        "footer": {
+          "text": "Example Stores"
+        },
+        "action": {
+          "buttons": [
+            {
+              "type": "reply",
+              "reply": {
+                "id": "arrived_yes",
+                "title": "Yes"
+              }
+            },
+            {
+              "type": "reply",
+              "reply": {
+                "id": "arrived_no",
+                "title": "No"
+              }
             }
+          ]
         }
-    ]
+      }
+    }
+  ]
 }
 ```
 
@@ -1011,49 +1351,142 @@ curl --location 'https://api.onexaura.com/oapi/send_sms' \
 --header 'apikey: YOUR_API_KEY' \
 --header 'Content-Type: application/json' \
 --data '{
-    "wa": [
-        {
-            "messaging_product": "whatsapp",
-            "recipient_type": "individual",
-            "recipient": "919999999999",
-            "sender": "919888888888",
-            "type": "interactive",
-            "interactive": {
-                "type": "button",
-                "header": {
-                    "type": "image",
-                    "image": {
-                        "link": "xx"
-                    }
-                },
-                "body": {
-                    "text": "xx"
-                },
-                "footer": {
-                    "text": "xx"
-                },
-                "action": {
-                    "buttons": [
-                        {
-                            "type": "reply",
-                            "reply": {
-                                "id": "xx",
-                                "title": "xx"
-                            }
-                        }
-                    ]
-                }
+  "wa": [
+    {
+      "messaging_product": "whatsapp",
+      "recipient_type": "individual",
+      "recipient": "919999999999",
+      "sender": "919888888888",
+      "type": "interactive",
+      "interactive": {
+        "type": "button",
+        "header": {
+          "type": "image",
+          "image": {
+            "link": "https://example.com/banner.jpg"
+          }
+        },
+        "body": {
+          "text": "Did order 1042 arrive?"
+        },
+        "footer": {
+          "text": "Example Stores"
+        },
+        "action": {
+          "buttons": [
+            {
+              "type": "reply",
+              "reply": {
+                "id": "arrived_yes",
+                "title": "Yes"
+              }
+            },
+            {
+              "type": "reply",
+              "reply": {
+                "id": "arrived_no",
+                "title": "No"
+              }
             }
+          ]
         }
-    ]
+      }
+    }
+  ]
 }'
 ```
+
+</CodeGroup>
 
 </Tab>
 
 </Tabs>
 
-<Note>
-To send approved template messages instead, see
-[Send Template Message](/api-reference/whatsapp/send-template-message).
-</Note>
+## Send to a group
+
+To message a [WhatsApp group](/api-reference/whatsapp/groups-overview) that your number owns, set
+`recipient_type` to `"group"` and put the group ID in `recipient`. Everything else in the request
+stays the same.
+
+| Message type | Works in a group |
+| --- | --- |
+| Text | Yes |
+| Media | Yes |
+| Interactive: buttons, lists, carousels, address | No |
+
+<CodeGroup>
+
+```json Text
+{
+  "wa": [
+    {
+      "messaging_product": "whatsapp",
+      "recipient_type": "group",
+      "recipient": "YOUR_GROUP_ID",
+      "sender": "919888888888",
+      "type": "text",
+      "text": {
+        "preview_url": true,
+        "body": "Your order 48213 ships today. Track it at https://example.com/track/48213"
+      },
+      "custref1": "order-1042"
+    }
+  ]
+}
+```
+
+```bash cURL
+curl --location 'https://api.onexaura.com/oapi/send_sms' \
+--header 'apikey: YOUR_API_KEY' \
+--header 'Content-Type: application/json' \
+--data '{
+  "wa": [
+    {
+      "messaging_product": "whatsapp",
+      "recipient_type": "group",
+      "recipient": "YOUR_GROUP_ID",
+      "sender": "919888888888",
+      "type": "text",
+      "text": {
+        "preview_url": true,
+        "body": "Your order 48213 ships today. Track it at https://example.com/track/48213"
+      },
+      "custref1": "order-1042"
+    }
+  ]
+}'
+```
+
+```json Image
+{
+  "wa": [
+    {
+      "messaging_product": "whatsapp",
+      "recipient_type": "group",
+      "recipient": "YOUR_GROUP_ID",
+      "sender": "919888888888",
+      "type": "image",
+      "image": {
+        "link": "https://example.com/delivery-plan.jpg",
+        "caption": "Delivery plan for today"
+      },
+      "custref1": "order-1042"
+    }
+  ]
+}
+```
+
+</CodeGroup>
+
+Send the group ID as a single string, with one group per message object. OneXtel reports delivery
+for each participant separately; see
+[Group delivery statuses](/api-reference/whatsapp/callback-delivery-notification#group-delivery-statuses).
+To send an approved template to a group, see
+[Send a template to a group](/api-reference/whatsapp/send-template-message#send-a-template-to-a-group).
+
+## Related
+
+- [Send template messages](/api-reference/whatsapp/send-template-message)
+- [Upload media](/api-reference/whatsapp/media)
+- [WhatsApp error codes](/api-reference/whatsapp/error-codes)
+- [Payload validator](/api-reference/payload-validator)

@@ -38,6 +38,18 @@ days, and both sit with Meta rather than with OneXtel or you. Prepare the review
 carefully — a rejected review restarts the clock.
 </Warning>
 
+## What to have ready
+
+| For step | Have ready |
+| --- | --- |
+| 1 | The commercial terms, credit limit and billing currency you want to agree |
+| 2 | Your legal business details exactly as registered, and your corporate domain |
+| 3 and 4 | A Meta developer account |
+| 5 | Your Meta App ID, to share with OneXtel |
+| 7 | Two videos recorded on a working integration: one of sending and receiving messages, one of creating and managing a template |
+| 9 | A developer to build the sign-up window with the Facebook JavaScript SDK |
+| 10 | The WhatsApp Business Account IDs the credit line is for |
+
 ## Commercial and Meta setup
 
 <Steps>
@@ -118,6 +130,18 @@ for in advance:
   time to have something demonstrable before the review window.
 - **Embedded signup** for step 9 — you can begin building against the Facebook JavaScript SDK
   while Meta review is in progress rather than waiting for approval.
+
+## After go-live
+
+You onboard each end-customer through your own Embedded Signup page, and send for them through the
+OneXtel APIs.
+
+| Task | Where |
+| --- | --- |
+| Create, fetch and delete templates | [Create templates](/api-reference/whatsapp/templates-create), [fetch](/api-reference/whatsapp/templates-fetch), [delete](/api-reference/whatsapp/templates-delete) |
+| Send messages | [Template messages](/api-reference/whatsapp/send-template-message), [session messages](/api-reference/whatsapp/send-session-messages) |
+| Receive delivery reports and replies | [WhatsApp callbacks](/api-reference/whatsapp/callback-events) |
+| Connect a customer who uses the WhatsApp Business app | [WhatsApp Coexistence](/guides/whatsapp/coexistence) |
 
 ## Related
 

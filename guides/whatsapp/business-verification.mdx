@@ -4,14 +4,48 @@ description: "Get your Meta business portfolio verified through OneXtel, to rais
 ---
 
 Meta verification confirms that your business is who it says it is. A verified business portfolio
-gets higher messaging limits and can show its verified business name. Through the portal, you
-submit your documents and OneXtel passes them to Meta as your partner — Meta calls this
+gets higher messaging limits and can show its verified business name. You submit your documents in the
+portal, your tenant administrator (OneXtel or your reseller) checks them, and they go to Meta. Meta
+calls this
 [Partner-led Business Verification](https://developers.facebook.com/documentation/business-messaging/whatsapp/solution-providers/partner-led-business-verification).
 
 <Note>
-The **Business Portfolio** tab appears only after your tenant administrator switches on Partner
-Led Business Verification for your account.
+The **Business Portfolio** tab appears only after your tenant administrator switches on Partner Led
+Business Verification for your account.
 </Note>
+
+## Before you start
+
+You can use this route if:
+
+- your WhatsApp Business Account was connected through
+  [Embedded Signup](/guides/whatsapp/phone-numbers#connect-a-waba-with-embedded-signup) and isn't
+  restricted,
+- you have no verification already open with Meta for the same portfolio,
+- you aren't a government agency, and aren't applying to be a Meta Tech Provider.
+
+Then check these, because a mismatch is the usual reason for a rejection:
+
+- **Business Info** in Meta Business Suite is complete, and the legal name, address and phone match
+  your documents exactly.
+- Your website is live on `https://` and shows the legal business name.
+- Each document is a business document, in colour, valid, complete and unedited. Personal IDs aren't
+  accepted.
+
+### Documents accepted in India
+
+| Document |
+| --- |
+| Certificate of Incorporation |
+| GST Registration Certificate |
+| Business PAN Card |
+| Shop & Establishment Certificate |
+| Udyog Aadhaar or Udyam (MSME) registration |
+| Business licence |
+| Business bank statement |
+| Utility bill in the business's name |
+
+For another country, choose it in the request form to see its list.
 
 ## Submit a request
 
@@ -21,37 +55,88 @@ Led Business Verification for your account.
     Verification**.
   </Step>
   <Step title="Enter the portfolio ID">
-    Enter the **BM ID** — your Meta business portfolio (Business Manager) ID.
+    Enter your Meta business portfolio (Business Manager) ID.
+  </Step>
+  <Step title="Pick the country">
+    The form shows the documents Meta accepts there, and the rules they must meet.
   </Step>
   <Step title="Upload your documents">
-    Upload up to 3 files that show your legal business name and address — for example a
-    certificate of incorporation, a GST certificate or a utility bill.
-
     | Requirement | Value |
     | --- | --- |
+    | Files | Up to 3 |
     | File types | PDF, JPG, JPEG or PNG |
     | Size | Up to 5 MB each |
   </Step>
-  <Step title="Submit">
-    Click **Submit for Verification**. The request goes straight to Meta.
+  <Step title="Confirm and submit">
+    Add a note for your administrator if it helps, tick the declaration and submit. The request waits
+    for your tenant administrator.
   </Step>
 </Steps>
 
-<Warning>
-**Meta allows three submissions per business.** Check that the documents are clear, current and
-show the same legal name and address as your business portfolio before you submit. After three
-rejections you can't use this route again.
-</Warning>
+You can't send a second request for the same portfolio while one is waiting.
 
 ## Track the request
 
 The list shows **Business Portfolio ID**, **Business Portfolio Name**, **Submission Time**,
 **Verification Attempts**, **Verification Status**, **Rejection Reason**, **Last Update Time** and
-**Submission ID**. Click **Sync** for the latest status from Meta.
+**Submission ID**.
 
-If a request is rejected, read the **Rejection Reason**, fix the documents, and submit again.
+| Stage | What to do |
+| --- | --- |
+| Waiting for your tenant administrator | Wait. They approve it or return it with a reason |
+| Returned by your administrator | Read the reason, click **Edit & Resubmit** and fix it. This doesn't use one of Meta's attempts |
+| With Meta | Click **Sync Status** for the latest |
+| Approved by Meta | Your business is verified |
+| Rejected by Meta | Read the reason, fix the documents and click **Re-Apply** |
+
+**View History** shows every step of a request.
+
+<Warning>
+**Meta allows three attempts for each business portfolio.** Only requests that reach Meta count. After
+the third rejection you can't use this route again, and you verify the business yourself in Meta
+Business Suite.
+</Warning>
+
+To follow requests from your own system, use the
+[Business verification API](/api-reference/whatsapp/business-verification) and the **Account Update**
+[callback](/guides/platform/callback-configuration).
+
+## Review requests (tenant administrators)
+
+If you manage accounts for others, their requests come to you before Meta sees them. Your role needs
+permission to approve and reject.
+
+<Steps>
+  <Step title="Open the requests">
+    Go to **WhatsApp → Asset Management → Business Portfolio**. It lists the requests of all your TUCs.
+    Filter by TUC ID, TUC name, business ID, business name, status or submission date.
+  </Step>
+  <Step title="Check the documents">
+    Click **View Documents** to see the files and the customer's note. You can view them but not
+    download them.
+  </Step>
+  <Step title="Approve or reject">
+    **Approve** sends the request to Meta and uses one of the customer's three attempts. **Reject**
+    returns it to the customer with the reason you pick, and uses none.
+  </Step>
+</Steps>
+
+| Rejection reason | When to use it |
+| --- | --- |
+| Document not clear | It's blurred or cropped |
+| Not an accepted document | It isn't on Meta's list for the country |
+| Legal name mismatch | The name differs from Business Info |
+| Address or phone mismatch | They differ from Business Info |
+| Personal document | It's an ID for a person, not the business |
+| Expired or edited | It's out of date or has been changed |
+| Business not eligible | It can't use this route |
+| Other | Write the reason |
+
+If an approved request can't reach Meta, click **Retry**. A retry doesn't use an attempt. The portal
+doesn't notify you of new requests, so check the list regularly.
 
 ## Related
 
+- [Business verification API](/api-reference/whatsapp/business-verification)
 - [Phone numbers and pools](/guides/whatsapp/phone-numbers)
 - [WhatsApp settings](/guides/whatsapp/settings)
