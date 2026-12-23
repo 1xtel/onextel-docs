@@ -6,7 +6,7 @@
   },
   "servers": [
     {
-      "url": "https://YOUR_DOMAIN"
+      "url": "https://api.onexaura.com"
     }
   ],
   "paths": {

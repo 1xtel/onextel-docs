@@ -21,7 +21,7 @@ covers the two template-management endpoints: **create** and **fetch**.
   Must be `application/json`.
 </ParamField>
 
-**Endpoint:** `POST https://YOUR_DOMAIN/oapi/rcs/templates`
+**Endpoint:** `POST https://api.onexaura.com/oapi/rcs/templates`
 
 This endpoint accepts a `multipart/form-data` request. Template metadata is passed as a JSON
 string in the `data` field, alongside separate form fields for sender profile and media upload.
@@ -29,7 +29,7 @@ string in the `data` field, alongside separate form fields for sender profile an
 ### cURL
 
 ```bash
-curl --location 'https://YOUR_DOMAIN/oapi/rcs/templates' \
+curl --location 'https://api.onexaura.com/oapi/rcs/templates' \
 --header 'accept: application/json' \
 --header 'apikey: <api_key>' \
 --form 'data="{
@@ -549,12 +549,12 @@ takes `height`, a `HORIZONTAL` card takes `alignment`. Set `orientation` first.
   Must be `application/json`.
 </ParamField>
 
-**Endpoint:** `POST https://YOUR_DOMAIN/oapi/templates/fetch`
+**Endpoint:** `POST https://api.onexaura.com/oapi/templates/fetch`
 
 ### cURL
 
 ```bash
-curl --location 'https://YOUR_DOMAIN/oapi/templates/fetch' \
+curl --location 'https://api.onexaura.com/oapi/templates/fetch' \
 --header 'accept: application/json' \
 --header 'apikey: <api_key>' \
 --header 'Content-Type: application/json' \
@@ -711,7 +711,7 @@ curl --location 'https://YOUR_DOMAIN/oapi/templates/fetch' \
 Deletes an RCS template. The same endpoint deletes WhatsApp templates; see [Delete WhatsApp Template](/api-reference/whatsapp/templates-delete).
 
 ```text
-DELETE https://YOUR_DOMAIN/oapi/warcs/delete_template
+DELETE https://api.onexaura.com/oapi/warcs/delete_template
 ```
 
 Send the `apikey` header and `Content-Type: application/json`.
@@ -719,7 +719,7 @@ Send the `apikey` header and `Content-Type: application/json`.
 ### cURL
 
 ```bash
-curl --location --request DELETE 'https://YOUR_DOMAIN/oapi/warcs/delete_template' \
+curl --location --request DELETE 'https://api.onexaura.com/oapi/warcs/delete_template' \
 --header 'apikey: YOUR_API_KEY' \
 --header 'Content-Type: application/json' \
 --data '{

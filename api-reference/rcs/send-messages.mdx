@@ -14,7 +14,7 @@ instead of referencing a pre-approved `templateCode`.
 ## Endpoint
 
 ```
-POST https://YOUR_DOMAIN/oapi/send_sms
+POST https://api.onexaura.com/oapi/send_sms
 ```
 
 <ParamField header="apikey" type="string" required>
@@ -176,7 +176,7 @@ For one recipient, `recipient` can be a single number.
     <CodeGroup>
 
     ```bash cURL
-    curl --location 'https://YOUR_DOMAIN/oapi/send_sms' \
+    curl --location 'https://api.onexaura.com/oapi/send_sms' \
     --header 'apikey: YOUR_API_KEY' \
     --header 'Content-Type: application/json' \
     --data '{
@@ -195,7 +195,7 @@ For one recipient, `recipient` can be a single number.
     ```
 
     ```javascript Node.js
-    const url = "https://YOUR_DOMAIN/oapi/send_sms";
+    const url = "https://api.onexaura.com/oapi/send_sms";
     const options = {
       method: "POST",
       headers: {
@@ -226,7 +226,7 @@ For one recipient, `recipient` can be a single number.
     ```python Python
     import requests
 
-    url = "https://YOUR_DOMAIN/oapi/send_sms"
+    url = "https://api.onexaura.com/oapi/send_sms"
     headers = {
         "apikey": "YOUR_API_KEY",
         "Content-Type": "application/json"
@@ -271,7 +271,7 @@ For one recipient, `recipient` can be a single number.
     $curl = curl_init();
 
     curl_setopt_array($curl, [
-        CURLOPT_URL => 'https://YOUR_DOMAIN/oapi/send_sms',
+        CURLOPT_URL => 'https://api.onexaura.com/oapi/send_sms',
         CURLOPT_CUSTOMREQUEST => 'POST',
         CURLOPT_FOLLOWLOCATION => true,
         CURLOPT_RETURNTRANSFER => true,
@@ -315,7 +315,7 @@ For one recipient, `recipient` can be a single number.
                 .build();
 
             HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create("https://YOUR_DOMAIN/oapi/send_sms"))
+                .uri(URI.create("https://api.onexaura.com/oapi/send_sms"))
                 .header("apikey", "YOUR_API_KEY")
                 .header("Content-Type", "application/json")
                 .method("POST", HttpRequest.BodyPublishers.ofString(body))
@@ -426,7 +426,7 @@ For one recipient, `recipient` can be a single number.
     ```
 
     ```bash cURL
-    curl --location 'https://YOUR_DOMAIN/oapi/send_sms' \
+    curl --location 'https://api.onexaura.com/oapi/send_sms' \
     --header 'apikey: YOUR_API_KEY' \
     --header 'Content-Type: application/json' \
     --data '{"rcs":[{"messageType":"Promotional","recipient":"919999999999","sender":"your_rcs_sender","contentMessage":{"richCard":{"standaloneCard":{"cardOrientation":"VERTICAL","cardContent":{"title":"Electronics Offer","description":"Flat 20% off, this weekend only.","media":{"height":"TALL","contentInfo":{"fileUrl":"https://example.com/media/offer.jpg"}}}}}}}],"prefix":"+91"}'
@@ -515,7 +515,7 @@ For one recipient, `recipient` can be a single number.
     ```
 
     ```bash cURL
-    curl --location 'https://YOUR_DOMAIN/oapi/send_sms' \
+    curl --location 'https://api.onexaura.com/oapi/send_sms' \
     --header 'apikey: YOUR_API_KEY' \
     --header 'Content-Type: application/json' \
     --data '{"rcs":[{"messageType":"Transactional","recipient":"919999999999","sender":"your_rcs_sender","contentMessage":{"richCard":{"carouselCard":{"cardWidth":"MEDIUM","cardContents":[{"title":"New York Store","description":"Visit us in NYC and grab exciting deals!","media":{"height":"TALL","contentInfo":{"fileUrl":"https://example.com/media/nyc.jpg","forceRefresh":false}}}]}}}}],"prefix":"+91"}'

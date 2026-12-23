@@ -45,7 +45,7 @@ POST /oapi/wa_groups/{phone_number}/create_group
 </ParamField>
 
 ```bash cURL
-curl --location --request POST 'https://YOUR_DOMAIN/oapi/wa_groups/919888888888/create_group' \
+curl --location --request POST 'https://api.onexaura.com/oapi/wa_groups/919888888888/create_group' \
 --header 'apikey: YOUR_API_KEY' \
 --header 'Content-Type: application/json' \
 --data '{
@@ -85,7 +85,7 @@ Returns the groups your number owns, newest first.
 </ParamField>
 
 ```bash cURL
-curl --location --request GET 'https://YOUR_DOMAIN/oapi/wa_groups/919888888888/get_active_groups?limit=25' \
+curl --location --request GET 'https://api.onexaura.com/oapi/wa_groups/919888888888/get_active_groups?limit=25' \
 --header 'apikey: YOUR_API_KEY'
 ```
 
@@ -122,7 +122,7 @@ GET /oapi/wa_groups/{phone_number}/{group_id}/get_info
 </ParamField>
 
 ```bash cURL
-curl --location --request GET 'https://YOUR_DOMAIN/oapi/wa_groups/919888888888/YOUR_GROUP_ID/get_info?fields=subject,description,participants,join_approval_mode,suspended,creation_timestamp,total_participant_count' \
+curl --location --request GET 'https://api.onexaura.com/oapi/wa_groups/919888888888/YOUR_GROUP_ID/get_info?fields=subject,description,participants,join_approval_mode,suspended,creation_timestamp,total_participant_count' \
 --header 'apikey: YOUR_API_KEY'
 ```
 
@@ -180,7 +180,7 @@ To change text only, send JSON. To change the picture, send the file as form dat
 <CodeGroup>
 
 ```bash Text only
-curl --location --request POST 'https://YOUR_DOMAIN/oapi/wa_groups/919888888888/YOUR_GROUP_ID/update_settings?messaging_product=whatsapp' \
+curl --location --request POST 'https://api.onexaura.com/oapi/wa_groups/919888888888/YOUR_GROUP_ID/update_settings?messaging_product=whatsapp' \
 --header 'apikey: YOUR_API_KEY' \
 --header 'Content-Type: application/json' \
 --data '{
@@ -191,7 +191,7 @@ curl --location --request POST 'https://YOUR_DOMAIN/oapi/wa_groups/919888888888/
 ```
 
 ```bash Picture
-curl --location --request POST 'https://YOUR_DOMAIN/oapi/wa_groups/919888888888/YOUR_GROUP_ID/update_settings?messaging_product=whatsapp&subject=Order%2048213' \
+curl --location --request POST 'https://api.onexaura.com/oapi/wa_groups/919888888888/YOUR_GROUP_ID/update_settings?messaging_product=whatsapp&subject=Order%2048213' \
 --header 'apikey: YOUR_API_KEY' \
 --form 'profile_picture_file=@"group-picture.jpg";type=image/jpeg'
 ```
@@ -220,7 +220,7 @@ working.
 </Warning>
 
 ```bash cURL
-curl --location --request DELETE 'https://YOUR_DOMAIN/oapi/wa_groups/919888888888/YOUR_GROUP_ID/delete_group' \
+curl --location --request DELETE 'https://api.onexaura.com/oapi/wa_groups/919888888888/YOUR_GROUP_ID/delete_group' \
 --header 'apikey: YOUR_API_KEY'
 ```
 

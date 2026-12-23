@@ -10981,7 +10981,7 @@
   "variable": [
     {
       "key": "baseUrl",
-      "value": "https://YOUR_DOMAIN",
+      "value": "https://api.onexaura.com",
       "type": "string",
       "description": "API domain, with https:// and no slash at the end"
     },
@@ -11173,7 +11173,7 @@
     },
     {
       "key": "sms_api_url",
-      "value": "https://YOUR_DOMAIN",
+      "value": "https://api.onexaura.com",
       "type": "string",
       "description": "Domain for SMS and Verify. Usually the same as baseUrl"
     },

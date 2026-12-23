@@ -12,7 +12,7 @@ send it to a recipient by referencing its `templateCode` in a Send Message reque
 same `/oapi/send_sms` endpoint used for [non-template RCS messages](/api-reference/rcs/send-messages) —
 the message is routed by the shape of `contentMessage`.
 
-**Endpoint:** `POST https://YOUR_DOMAIN/oapi/send_sms`
+**Endpoint:** `POST https://api.onexaura.com/oapi/send_sms`
 
 <ParamField header="apikey" type="string" required>
   Your OneXtel API key.
@@ -27,7 +27,7 @@ the message is routed by the shape of `contentMessage`.
 <CodeGroup>
 
 ```bash cURL
-curl --location 'https://YOUR_DOMAIN/oapi/send_sms' \
+curl --location 'https://api.onexaura.com/oapi/send_sms' \
 --header 'apikey: <api_key>' \
 --header 'Content-Type: application/json' \
 --data '{
@@ -54,7 +54,7 @@ curl --location 'https://YOUR_DOMAIN/oapi/send_sms' \
 ```
 
 ```javascript Node.js
-const url = "https://YOUR_DOMAIN/oapi/send_sms";
+const url = "https://api.onexaura.com/oapi/send_sms";
 const options = {
   method: "POST",
   headers: {
@@ -93,7 +93,7 @@ fetch(url, options)
 ```python Python
 import requests
 
-url = "https://YOUR_DOMAIN/oapi/send_sms"
+url = "https://api.onexaura.com/oapi/send_sms"
 headers = {
     "apikey": "<api_key>",
     "Content-Type": "application/json"
@@ -154,7 +154,7 @@ JSON;
 $curl = curl_init();
 
 curl_setopt_array($curl, [
-    CURLOPT_URL => 'https://YOUR_DOMAIN/oapi/send_sms',
+    CURLOPT_URL => 'https://api.onexaura.com/oapi/send_sms',
     CURLOPT_CUSTOMREQUEST => 'POST',
     CURLOPT_FOLLOWLOCATION => true,
     CURLOPT_RETURNTRANSFER => true,
@@ -206,7 +206,7 @@ public class Main {
             .build();
 
         HttpRequest request = HttpRequest.newBuilder()
-            .uri(URI.create("https://YOUR_DOMAIN/oapi/send_sms"))
+            .uri(URI.create("https://api.onexaura.com/oapi/send_sms"))
             .header("apikey", "<api_key>")
             .header("Content-Type", "application/json")
             .method("POST", HttpRequest.BodyPublishers.ofString(body))

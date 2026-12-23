@@ -34,7 +34,7 @@ GET /oapi/wa_groups/{phone_number}/{group_id}/get_invite_link
 ```
 
 ```bash cURL
-curl --location --request GET 'https://YOUR_DOMAIN/oapi/wa_groups/919888888888/YOUR_GROUP_ID/get_invite_link' \
+curl --location --request GET 'https://api.onexaura.com/oapi/wa_groups/919888888888/YOUR_GROUP_ID/get_invite_link' \
 --header 'apikey: YOUR_API_KEY'
 ```
 
@@ -64,7 +64,7 @@ Every earlier link stops working at once, including links in invites you've alre
 </ParamField>
 
 ```bash cURL
-curl --location --request POST 'https://YOUR_DOMAIN/oapi/wa_groups/919888888888/YOUR_GROUP_ID/reset_invite_link' \
+curl --location --request POST 'https://api.onexaura.com/oapi/wa_groups/919888888888/YOUR_GROUP_ID/reset_invite_link' \
 --header 'apikey: YOUR_API_KEY' \
 --header 'Content-Type: application/json' \
 --data '{
@@ -97,7 +97,7 @@ don't need to poll.
 </ParamField>
 
 ```bash cURL
-curl --location --request GET 'https://YOUR_DOMAIN/oapi/wa_groups/919888888888/YOUR_GROUP_ID/get_join_requests' \
+curl --location --request GET 'https://api.onexaura.com/oapi/wa_groups/919888888888/YOUR_GROUP_ID/get_join_requests' \
 --header 'apikey: YOUR_API_KEY'
 ```
 
@@ -134,7 +134,7 @@ POST /oapi/wa_groups/{phone_number}/{group_id}/approve_join_requests
 </ParamField>
 
 ```bash cURL
-curl --location --request POST 'https://YOUR_DOMAIN/oapi/wa_groups/919888888888/YOUR_GROUP_ID/approve_join_requests' \
+curl --location --request POST 'https://api.onexaura.com/oapi/wa_groups/919888888888/YOUR_GROUP_ID/approve_join_requests' \
 --header 'apikey: YOUR_API_KEY' \
 --header 'Content-Type: application/json' \
 --data '{
@@ -210,7 +210,7 @@ DELETE /oapi/wa_groups/{phone_number}/{group_id}/reject_join_requests
 </ParamField>
 
 ```bash cURL
-curl --location --request DELETE 'https://YOUR_DOMAIN/oapi/wa_groups/919888888888/YOUR_GROUP_ID/reject_join_requests' \
+curl --location --request DELETE 'https://api.onexaura.com/oapi/wa_groups/919888888888/YOUR_GROUP_ID/reject_join_requests' \
 --header 'apikey: YOUR_API_KEY' \
 --header 'Content-Type: application/json' \
 --data '{
@@ -253,7 +253,7 @@ A person you remove can't rejoin with the invite link.
 </ParamField>
 
 ```bash cURL
-curl --location --request DELETE 'https://YOUR_DOMAIN/oapi/wa_groups/919888888888/YOUR_GROUP_ID/remove_participants' \
+curl --location --request DELETE 'https://api.onexaura.com/oapi/wa_groups/919888888888/YOUR_GROUP_ID/remove_participants' \
 --header 'apikey: YOUR_API_KEY' \
 --header 'Content-Type: application/json' \
 --data '{

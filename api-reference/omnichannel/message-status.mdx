@@ -13,7 +13,7 @@ either by `messageId` or by `mobileNumber` with a date range.
 ## Endpoint
 
 ```
-POST https://YOUR_DOMAIN/oapi/status
+POST https://api.onexaura.com/oapi/status
 ```
 
 ## Headers
@@ -100,7 +100,7 @@ callers, where they scope the lookup to one account under the tenant.
 
 ```bash cURL
 curl --request POST \
-  --url https://YOUR_DOMAIN/oapi/status \
+  --url https://api.onexaura.com/oapi/status \
   --header 'apikey: YOUR_API_KEY' \
   --header 'Content-Type: application/json' \
   --data '{
@@ -116,7 +116,7 @@ curl --request POST \
 ```
 
 ```javascript Node.js
-const url = "https://YOUR_DOMAIN/oapi/status";
+const url = "https://api.onexaura.com/oapi/status";
 const options = {
   method: "POST",
   headers: {
@@ -144,7 +144,7 @@ fetch(url, options)
 ```python Python
 import requests
 
-url = "https://YOUR_DOMAIN/oapi/status"
+url = "https://api.onexaura.com/oapi/status"
 headers = {
     "apikey": "YOUR_API_KEY",
     "Content-Type": "application/json"
@@ -183,7 +183,7 @@ JSON;
 $curl = curl_init();
 
 curl_setopt_array($curl, [
-    CURLOPT_URL => 'https://YOUR_DOMAIN/oapi/status',
+    CURLOPT_URL => 'https://api.onexaura.com/oapi/status',
     CURLOPT_CUSTOMREQUEST => 'POST',
     CURLOPT_RETURNTRANSFER => true,
     CURLOPT_POSTFIELDS => $payload,
@@ -221,7 +221,7 @@ public class Main {
         HttpClient client = HttpClient.newHttpClient();
 
         HttpRequest request = HttpRequest.newBuilder()
-            .uri(URI.create("https://YOUR_DOMAIN/oapi/status"))
+            .uri(URI.create("https://api.onexaura.com/oapi/status"))
             .header("apikey", "YOUR_API_KEY")
             .header("Content-Type", "application/json")
             .method("POST", HttpRequest.BodyPublishers.ofString(body))

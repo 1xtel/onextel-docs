@@ -19,7 +19,7 @@ instead when the link is going straight into an SMS you're about to send.
 ## Endpoint
 
 ```
-GET https://YOUR_DOMAIN/surl?url=LONGURL&apikey=APIKEY
+GET https://api.onexaura.com/surl?url=LONGURL&apikey=APIKEY
 ```
 
 <ParamField query="url" type="string" required>
@@ -35,11 +35,11 @@ GET https://YOUR_DOMAIN/surl?url=LONGURL&apikey=APIKEY
 <CodeGroup>
 
 ```bash cURL (API key in query string)
-curl --location 'https://YOUR_DOMAIN/surl?url=https://example.com/offers/spring&apikey=YOUR_API_KEY'
+curl --location 'https://api.onexaura.com/surl?url=https://example.com/offers/spring&apikey=YOUR_API_KEY'
 ```
 
 ```bash cURL (API key in header)
-curl --location 'https://YOUR_DOMAIN/surl?url=https://example.com/offers/spring' \
+curl --location 'https://api.onexaura.com/surl?url=https://example.com/offers/spring' \
 --header 'apikey: YOUR_API_KEY'
 ```
 

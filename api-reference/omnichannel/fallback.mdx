@@ -15,7 +15,7 @@ platform retries on the fallback channel(s) you define.
 ## Endpoint
 
 ```
-POST https://YOUR_DOMAIN/oapi/send_sms
+POST https://api.onexaura.com/oapi/send_sms
 ```
 
 <Note>
@@ -232,7 +232,7 @@ configured as the fallback channel.
 
 ```bash cURL
 curl --request POST \
-  --url https://YOUR_DOMAIN/oapi/send_sms \
+  --url https://api.onexaura.com/oapi/send_sms \
   --header 'apikey: YOUR_API_KEY' \
   --header 'Content-Type: application/json' \
   --data '{
@@ -271,7 +271,7 @@ curl --request POST \
 ```
 
 ```javascript Node.js
-const url = "https://YOUR_DOMAIN/oapi/send_sms";
+const url = "https://api.onexaura.com/oapi/send_sms";
 const options = {
   method: "POST",
   headers: {
@@ -322,7 +322,7 @@ fetch(url, options)
 ```python Python
 import requests
 
-url = "https://YOUR_DOMAIN/oapi/send_sms"
+url = "https://api.onexaura.com/oapi/send_sms"
 headers = {
     "apikey": "YOUR_API_KEY",
     "Content-Type": "application/json"
@@ -407,7 +407,7 @@ JSON;
 $curl = curl_init();
 
 curl_setopt_array($curl, [
-    CURLOPT_URL => 'https://YOUR_DOMAIN/oapi/send_sms',
+    CURLOPT_URL => 'https://api.onexaura.com/oapi/send_sms',
     CURLOPT_CUSTOMREQUEST => 'POST',
     CURLOPT_RETURNTRANSFER => true,
     CURLOPT_POSTFIELDS => $payload,
@@ -468,7 +468,7 @@ public class Main {
         HttpClient client = HttpClient.newHttpClient();
 
         HttpRequest request = HttpRequest.newBuilder()
-            .uri(URI.create("https://YOUR_DOMAIN/oapi/send_sms"))
+            .uri(URI.create("https://api.onexaura.com/oapi/send_sms"))
             .header("apikey", "YOUR_API_KEY")
             .header("Content-Type", "application/json")
             .method("POST", HttpRequest.BodyPublishers.ofString(body))

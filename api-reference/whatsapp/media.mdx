@@ -44,7 +44,7 @@ or the other, not both.
 ### Sample cURL request
 
 ```bash
-curl --location 'https://YOUR_DOMAIN/oapi/wa/mediaupload' \
+curl --location 'https://api.onexaura.com/oapi/wa/mediaupload' \
 --header 'accept: application/json' \
 --header 'apikey: YOUR_API_KEY' \
 --form 'phone_number="919888888888"' \
@@ -127,7 +127,7 @@ Retrieves the hosted URL for a previously uploaded media item by its media ID.
 ### Sample cURL request
 
 ```bash
-curl --location 'https://YOUR_DOMAIN/oapi/wa/media?mediaId=YOUR_MEDIA_ID&phoneNumber=919999999999' \
+curl --location 'https://api.onexaura.com/oapi/wa/media?mediaId=YOUR_MEDIA_ID&phoneNumber=919999999999' \
 --header 'apiKey: YOUR_API_KEY'
 ```
 
@@ -158,6 +158,6 @@ Downloads the media file content for a given hosted media URL.
 ### Sample cURL request
 
 ```bash
-curl --location 'https://YOUR_DOMAIN/oapi/wa/download-media?mediaUrl=YOUR_MEDIA_URL&phoneNumber=919999999999' \
+curl --location 'https://api.onexaura.com/oapi/wa/download-media?mediaUrl=YOUR_MEDIA_URL&phoneNumber=919999999999' \
 --header 'apiKey: YOUR_API_KEY'
 ```

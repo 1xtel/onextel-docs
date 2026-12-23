@@ -8,8 +8,7 @@ also carries RCS and SMS. Each step links to the full reference when you need mo
 
 ## Before you start
 
-You need your OneXtel API domain, which your account manager gives you, and three things from the
-OneXtel portal. Without them the send in step 3 is rejected.
+You need three things from the OneXtel portal. Without them the send in step 3 is rejected.
 
 - **An API key with the WhatsApp account type.** A key carries one channel, and its account type
   can't be changed later. See [API keys](/guides/platform/api-keys).
@@ -28,11 +27,11 @@ OneXtel portal. Without them the send in step 3 is rejected.
     [Authentication](/api-reference/authentication).
   </Step>
   <Step title="Send a template message">
-    Replace `YOUR_DOMAIN` with your OneXtel API domain, and `YOUR_API_KEY`, the recipient, the sender and the template name with your own, then run
+    Replace `YOUR_API_KEY`, the recipient, the sender and the template name with your own, then run
     the request:
 
     ```bash cURL
-    curl --location 'https://YOUR_DOMAIN/oapi/send_sms' \
+    curl --location 'https://api.onexaura.com/oapi/send_sms' \
     --header 'Content-Type: application/json' \
     --header 'apikey: YOUR_API_KEY' \
     --data '{
@@ -84,7 +83,7 @@ OneXtel portal. Without them the send in step 3 is rejected.
 
     ```bash cURL
     curl --request POST \
-      --url https://YOUR_DOMAIN/oapi/status \
+      --url https://api.onexaura.com/oapi/status \
       --header 'apikey: YOUR_API_KEY' \
       --header 'Content-Type: application/json' \
       --data '{

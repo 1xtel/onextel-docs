@@ -4,7 +4,6 @@ description: "Introduction, base URL, authentication, and endpoint summary for t
 ---
 
 import ImportWhatsapp from '/snippets/import-whatsapp.mdx';
-import YourDomain from '/snippets/your-domain.mdx';
 import { PostmanButton } from '/snippets/download-button.jsx';
 
 <PostmanButton href="/collections/onextel-omnichannel.json" file="onextel-omnichannel.postman_collection.json" />
@@ -26,10 +25,8 @@ It shows what the API would reject, without sending anything.
 ## Base URL
 
 ```text
-https://YOUR_DOMAIN
+https://api.onexaura.com
 ```
-
-<YourDomain />
 
 ## Authentication
 
@@ -40,7 +37,7 @@ All requests require a valid API key in the header:
 </ParamField>
 
 ```bash
-curl --location 'https://YOUR_DOMAIN/...' \
+curl --location 'https://api.onexaura.com/...' \
 --header 'apikey: YOUR_API_KEY'
 ```
 

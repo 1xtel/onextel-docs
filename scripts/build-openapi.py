@@ -21,7 +21,7 @@ from urllib.parse import parse_qsl, urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "openapi"
-DEFAULT_SERVER = "https://YOUR_DOMAIN"
+DEFAULT_SERVER = "https://api.onexaura.com"
 
 COLLECTION = ROOT / "collections" / "onextel-omnichannel.json"
 

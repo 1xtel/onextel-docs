@@ -50,7 +50,7 @@ Returns the documents Meta accepts for a country, and what to check before you s
 </ParamField>
 
 ```bash cURL
-curl --location --request GET 'https://YOUR_DOMAIN/oapi/meta/plbv/guidelines?country_code=IN' \
+curl --location --request GET 'https://api.onexaura.com/oapi/meta/plbv/guidelines?country_code=IN' \
 --header 'apikey: YOUR_API_KEY'
 ```
 
@@ -84,7 +84,7 @@ Send the request as `multipart/form-data`.
 </ParamField>
 
 ```bash cURL
-curl --location --request POST 'https://YOUR_DOMAIN/oapi/meta/plbv/submit' \
+curl --location --request POST 'https://api.onexaura.com/oapi/meta/plbv/submit' \
 --header 'apikey: YOUR_API_KEY' \
 --form 'customer_business_portfolio_id="YOUR_BUSINESS_PORTFOLIO_ID"' \
 --form 'documents=@"certificate-of-incorporation.pdf"' \
@@ -108,7 +108,7 @@ GET /oapi/meta/plbv/status
 </ParamField>
 
 ```bash cURL
-curl --location --request GET 'https://YOUR_DOMAIN/oapi/meta/plbv/status?customer_business_portfolio_id=YOUR_BUSINESS_PORTFOLIO_ID' \
+curl --location --request GET 'https://api.onexaura.com/oapi/meta/plbv/status?customer_business_portfolio_id=YOUR_BUSINESS_PORTFOLIO_ID' \
 --header 'apikey: YOUR_API_KEY'
 ```
 

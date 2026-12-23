@@ -4,7 +4,6 @@ description: "Base URL, authentication, DLT requirements, and endpoint summary f
 ---
 
 import ImportSms from '/snippets/import-sms.mdx';
-import YourDomain from '/snippets/your-domain.mdx';
 import { PostmanButton } from '/snippets/download-button.jsx';
 
 <PostmanButton href="/openapi/sms.json" file="onextel-sms.openapi.json" label="Download for Postman" />
@@ -31,10 +30,8 @@ It shows what the API would reject, without sending anything.
 ## Endpoint
 
 ```
-POST https://YOUR_DOMAIN/send_sms
+POST https://api.onexaura.com/send_sms
 ```
-
-<YourDomain />
 
 ## Authentication
 
@@ -61,7 +58,7 @@ Messages that fail these checks are rejected before they reach an operator — s
 
 | | India | [International](/api-reference/sms-international/overview) |
 | --- | --- | --- |
-| Host | `YOUR_DOMAIN` | `api.int.onexglobal.io` |
+| Host | `api.onexaura.com` | `api.int.onexglobal.io` |
 | Path | `/send_sms` | `/api/jsmslist` |
 | Authentication | `apikey` header | `key` in the body |
 | Message array | `sms` | `listsms` |
