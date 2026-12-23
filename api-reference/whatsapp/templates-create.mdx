@@ -41,9 +41,6 @@ and the WhatsApp Business Account ID in a `waba_id` form field.
 <ParamField body="waba_id" type="string" required>
   WhatsApp Business Account ID the template is created under.
 </ParamField>
-<ParamField body="update_by" type="string">
-  Free-text string.
-</ParamField>
 
 ## Common fields inside `data`
 
@@ -107,8 +104,7 @@ curl --location 'https://api.onexaura.com/oapi/wa/templates' \
   ],
   \"parameter_format\": \"POSITIONAL\"
 }"' \
---form 'waba_id="YOUR_WABA_ID"' \
---form 'update_by="string"'
+--form 'waba_id="YOUR_WABA_ID"'
 ```
 
 <Note>

@@ -38,7 +38,6 @@ curl --location 'https://api.onexaura.com/oapi/rcs/templates' \
     \"textMessageContent\": \"<template_content>\"
 }"' \
 --form 'sender_profile_name="<sender_profile_name>"' \
---form 'update_by="<update_by>"' \
 --form 'message_type="<message_type>"' \
 --form 'multimedia_files=@"<Path of the media>"'
 ```
@@ -52,10 +51,6 @@ curl --location 'https://api.onexaura.com/oapi/rcs/templates' \
 
 <ParamField body="sender_profile_name" type="string" required>
   The RCS sender profile the template belongs to.
-</ParamField>
-
-<ParamField body="update_by" type="string" required>
-  Identifier of the user/system submitting the template.
 </ParamField>
 
 <ParamField body="message_type" type="string" required>

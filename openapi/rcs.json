@@ -644,9 +644,6 @@
                   "sender_profile_name": {
                     "type": "string"
                   },
-                  "update_by": {
-                    "type": "string"
-                  },
                   "message_type": {
                     "type": "string"
                   },
@@ -748,7 +745,6 @@
                 "required": [
                   "data",
                   "sender_profile_name",
-                  "update_by",
                   "message_type",
                   "name",
                   "type",
