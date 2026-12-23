@@ -11,19 +11,21 @@ make in the portal. Rows with a mistake are rejected with a reason and don't sto
 
 <Steps>
   <Step title="Open the upload window">
-    Go to **Channels > RCS > Asset Management > Templates** and click **Bulk Upload**.
+    Go to **Channels > RCS > Asset Management > Bulk Uploads** and click **Upload Template File**.
   </Step>
   <Step title="Download the sample">
-    Click **Download Sample File**. It has every column, with example rows for each template type.
+    Click **Download CSV File** or **Download XLSX File**. The sample has every column, with example rows for each template type.
   </Step>
   <Step title="Fill it in">
     Use one row for each text or stand-alone card template, and one row for each card of a carousel.
   </Step>
   <Step title="Upload it">
-    Upload the file as CSV or XLSX. Processing runs in the background.
+    Upload the file as CSV or XLSX, up to 10 MB, and click **Create Templates**. Processing runs in the
+    background.
   </Step>
   <Step title="Check the result">
-    Open the upload in the list and download its result file. See [Read the result](#read-the-result).
+    The **Bulk Uploads** list shows how many templates were created and rejected. Click the download icon
+    under **Actions** to get the result file. See [Read the result](#read-the-result).
   </Step>
 </Steps>
 
@@ -107,7 +109,7 @@ media link for every recipient, or that message fails.
 | --- | --- |
 | Processing | Still working |
 | Completed | Every template was created |
-| Partially Completed | Some were created and some rejected |
+| `PARTIAL_SUCCESS` | Some were created and some rejected |
 | Failed | None were created |
 
 The result file is your file with three more columns: `status`, `template_id` and `reason`.

@@ -1,6 +1,6 @@
 ---
 title: "WhatsApp Callback Events"
-description: "Overview of the WhatsApp callback payload formats delivered by the OneXtel platform: incoming messages, delivery notifications, button clicks, and URL clicks."
+description: "Overview of the WhatsApp callback payload formats delivered by the OneXtel platform: incoming messages, delivery notifications, button clicks, URL clicks, group events and account updates."
 ---
 
 import { PostmanButton } from '/snippets/download-button.jsx';
@@ -11,7 +11,8 @@ The OneXtel platform sends callback notifications to your system for WhatsApp ev
 This section defines the callback payload format for each supported event type.
 
 <Note>
-Contact OneXtel support to configure your callback endpoint.
+Register your endpoint in the OneXtel portal, once for each event type. See
+[Callback configuration](/guides/platform/callback-configuration).
 </Note>
 
 ## Callback event types
@@ -23,6 +24,22 @@ Contact OneXtel support to configure your callback endpoint.
 | [Button Clicks](/api-reference/whatsapp/callback-button-clicks) | Callback payload structure for inbound button interactions submitted under incoming message events. |
 | [URL Click](/api-reference/whatsapp/callback-url-click) | Callback payload structure for URL click tracking events, including browser, device, campaign, link, and recipient metadata. |
 | [Group Events](/api-reference/whatsapp/callback-group-events) | A WhatsApp group was created, changed, suspended or deleted, or someone joined, left or asked to join. |
+| [Account Update](/api-reference/whatsapp/business-verification#get-the-result-on-a-callback) | The result of a business verification request. |
+
+## BSUID and username fields
+
+A customer who uses a WhatsApp username can reach you without a phone number. Use these fields to
+identify them. See [Usernames and BSUID](/guides/whatsapp/usernames-and-bsuid) for when Meta sends them.
+
+| Callback | BSUID | Parent BSUID | Username |
+| --- | --- | --- | --- |
+| Incoming Messages, Button Clicks | `messages[].from_user_id`, `contacts[].user_id` | `messages[].from_parent_user_id`, `contacts[].parent_user_id` | `contacts[].profile.username` |
+| Delivery Notification | `statuses[].recipient_user_id`, `contacts[].user_id` | `statuses[].recipient_parent_user_id`, `contacts[].parent_user_id` | `contacts[].profile.username` |
+| URL Click | `bsuid` | Not sent | Not sent |
+| Group Events | `user_id` | `parent_user_id` | `username` |
+
+To reply to a BSUID, pass it in `recipient_bsuid`. See
+[Send to a BSUID](/api-reference/whatsapp/send-template-message#send-to-a-bsuid).
 
 ## Custom reference passthrough
 

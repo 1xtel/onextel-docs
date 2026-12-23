@@ -43,6 +43,8 @@ example value. All leaf fields are typed as `string`.
                   "from": "entry.changes.value.messages.context.from"
                 },
                 "from": "entry.changes.value.messages.from",
+                "from_user_id": "entry.changes.value.messages.from_user_id",
+                "from_parent_user_id": "entry.changes.value.messages.from_parent_user_id",
                 "button": {
                   "text": "entry.changes.value.messages.button.text",
                   "payload": "entry.changes.value.messages.button.payload"
@@ -57,9 +59,12 @@ example value. All leaf fields are typed as `string`.
             "contacts": [
               {
                 "profile": {
-                  "name": "entry.changes.value.contacts.profile.name"
+                  "name": "entry.changes.value.contacts.profile.name",
+                  "username": "entry.changes.value.contacts.profile.username"
                 },
-                "wa_id": "entry.changes.value.contacts.wa_id"
+                "wa_id": "entry.changes.value.contacts.wa_id",
+                "user_id": "entry.changes.value.contacts.user_id",
+                "parent_user_id": "entry.changes.value.contacts.parent_user_id"
               }
             ]
           },
@@ -117,6 +122,12 @@ example value. All leaf fields are typed as `string`.
                 <ResponseField name="from" type="string">
                   Sender of the inbound message.
                 </ResponseField>
+                <ResponseField name="from_user_id" type="string">
+                  The sender's [BSUID](/guides/whatsapp/usernames-and-bsuid), when Meta sends it.
+                </ResponseField>
+                <ResponseField name="from_parent_user_id" type="string">
+                  The sender's Parent BSUID, when Meta sends it.
+                </ResponseField>
                 <ResponseField name="context" type="object">
                   Context referencing the message that contained the button.
                   <Expandable title="context properties">
@@ -164,10 +175,19 @@ example value. All leaf fields are typed as `string`.
                     <ResponseField name="name" type="string">
                       Profile name of the contact.
                     </ResponseField>
+                    <ResponseField name="username" type="string">
+                      The customer's WhatsApp username, when Meta sends it.
+                    </ResponseField>
                   </Expandable>
                 </ResponseField>
                 <ResponseField name="wa_id" type="string">
                   WhatsApp ID of the contact.
+                </ResponseField>
+                <ResponseField name="user_id" type="string">
+                  The customer's BSUID.
+                </ResponseField>
+                <ResponseField name="parent_user_id" type="string">
+                  The customer's Parent BSUID.
                 </ResponseField>
               </Expandable>
             </ResponseField>

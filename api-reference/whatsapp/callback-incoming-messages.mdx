@@ -35,6 +35,14 @@ example value. All leaf fields are typed as `string`.
                 "id": "entry.changes.value.messages.id",
                 "timestamp": "entry.changes.value.messages.timestamp",
                 "type": "entry.changes.value.messages.type",
+                "interactive": {
+                  "type": "entry.changes.value.messages.interactive.type",
+                  "nfm_reply": {
+                    "name": "entry.changes.value.messages.interactive.nfm_reply.name",
+                    "body": "entry.changes.value.messages.interactive.nfm_reply.body",
+                    "response_json": "entry.changes.value.messages.interactive.nfm_reply.response_json"
+                  }
+                },
                 "context": {
                   "id": "entry.changes.value.messages.context.id",
                   "from": "entry.changes.value.messages.context.from"
@@ -55,6 +63,8 @@ example value. All leaf fields are typed as `string`.
                   "mime_type": "entry.changes.value.messages.image.mime_type"
                 },
                 "from": "entry.changes.value.messages.from",
+                "from_user_id": "entry.changes.value.messages.from_user_id",
+                "from_parent_user_id": "entry.changes.value.messages.from_parent_user_id",
                 "video": {
                   "id": "entry.changes.value.messages.video.id",
                   "sha256": "entry.changes.value.messages.video.sha256",
@@ -87,9 +97,12 @@ example value. All leaf fields are typed as `string`.
             "contacts": [
               {
                 "profile": {
-                  "name": "entry.changes.value.contacts.profile.name"
+                  "name": "entry.changes.value.contacts.profile.name",
+                  "username": "entry.changes.value.contacts.profile.username"
                 },
-                "wa_id": "entry.changes.value.contacts.wa_id"
+                "wa_id": "entry.changes.value.contacts.wa_id",
+                "user_id": "entry.changes.value.contacts.user_id",
+                "parent_user_id": "entry.changes.value.contacts.parent_user_id"
               }
             ]
           },
@@ -103,7 +116,7 @@ example value. All leaf fields are typed as `string`.
 
 <Note>
 The sample shows all content objects (`text`, `location`, `image`, `video`, `audio`,
-`document`) side by side. Read the `type` field to determine the message type, and
+`document`, `interactive`) side by side. Read the `type` field to determine the message type, and
 treat each content object as optional in your handler.
 </Note>
 
@@ -153,6 +166,12 @@ treat each content object as optional in your handler.
                 <ResponseField name="from" type="string">
                   Sender of the inbound message.
                 </ResponseField>
+                <ResponseField name="from_user_id" type="string">
+                  The sender's [BSUID](/guides/whatsapp/usernames-and-bsuid), when Meta sends it.
+                </ResponseField>
+                <ResponseField name="from_parent_user_id" type="string">
+                  The sender's Parent BSUID, when Meta sends it.
+                </ResponseField>
                 <ResponseField name="context" type="object">
                   Context of the message, present when the message references another
                   message.
@@ -190,6 +209,29 @@ treat each content object as optional in your handler.
                   <Expandable title="text properties">
                     <ResponseField name="body" type="string">
                       Body text of the message.
+                    </ResponseField>
+                  </Expandable>
+                </ResponseField>
+                <ResponseField name="interactive" type="object">
+                  The customer's reply to a WhatsApp Flow.
+                  <Expandable title="interactive properties">
+                    <ResponseField name="type" type="string">
+                      Type of the interactive reply.
+                    </ResponseField>
+                    <ResponseField name="nfm_reply" type="object">
+                      The Flow reply.
+                      <Expandable title="nfm_reply properties">
+                        <ResponseField name="name" type="string">
+                          Name of the reply.
+                        </ResponseField>
+                        <ResponseField name="body" type="string">
+                          Text of the reply.
+                        </ResponseField>
+                        <ResponseField name="response_json" type="string">
+                          What the customer entered in the Flow, as a JSON string. Parse it to read each
+                          answer.
+                        </ResponseField>
+                      </Expandable>
                     </ResponseField>
                   </Expandable>
                 </ResponseField>
@@ -295,10 +337,19 @@ treat each content object as optional in your handler.
                     <ResponseField name="name" type="string">
                       Profile name of the contact.
                     </ResponseField>
+                    <ResponseField name="username" type="string">
+                      The customer's WhatsApp username, when Meta sends it.
+                    </ResponseField>
                   </Expandable>
                 </ResponseField>
                 <ResponseField name="wa_id" type="string">
                   WhatsApp ID of the contact.
+                </ResponseField>
+                <ResponseField name="user_id" type="string">
+                  The customer's BSUID.
+                </ResponseField>
+                <ResponseField name="parent_user_id" type="string">
+                  The customer's Parent BSUID.
                 </ResponseField>
               </Expandable>
             </ResponseField>
