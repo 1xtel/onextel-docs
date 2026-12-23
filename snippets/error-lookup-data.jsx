@@ -2800,7 +2800,7 @@ export const ERROR_ROWS = [
    ],
    [
     "Details",
-    "Every template in the template pool was tried and failed."
+    "No template in the template pool could be sent, and failure-based routing is on. If the last template was sent and failed, you get Meta's error code instead."
    ],
    [
     "Retry Allowed",
@@ -2820,7 +2820,7 @@ export const ERROR_ROWS = [
    ],
    [
     "Details",
-    "Meta moved every template in the template pool out of the category the pool was created with."
+    "No template in the template pool could be sent, and only category-based routing is on."
    ],
    [
     "Retry Allowed",

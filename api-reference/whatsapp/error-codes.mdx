@@ -192,8 +192,8 @@ charged.
 | 900120 | Monthly Frequency Limit Reached | The account's monthly send limit was reached. | NO |
 | 900121 | Daily Frequency Limit Reached | The account's daily send limit was reached. | YES |
 | 900122 | Blacklisted | The recipient is on the account blacklist. | NO |
-| 900123 | All Templates In Pool Failed | Every template in the [template pool](/guides/whatsapp/template-pools) was tried and failed. | NO |
-| 900124 | No Template Available In Pool Category | Meta moved every template in the template pool out of the category the pool was created with. | NO |
+| 900123 | All Templates In Pool Failed | No template in the [template pool](/guides/whatsapp/template-pools) could be sent, and failure-based routing is on. If the last template was sent and failed, you get Meta's error code instead. | NO |
+| 900124 | No Template Available In Pool Category | No template in the template pool could be sent, and only category-based routing is on. | NO |
 | 900223 | Invalid Number Pool | The Pool ID sent as `sender` isn't valid, or [number pooling](/guides/whatsapp/phone-numbers#number-pools) is switched off for the account. | NO |
 | 900256 | Third-Party Message Failed | A message submitted through a third-party integration failed on the platform. | ONCE |
 

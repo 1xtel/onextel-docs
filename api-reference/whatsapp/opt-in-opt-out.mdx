@@ -9,7 +9,7 @@ import { PostmanButton } from '/snippets/download-button.jsx';
 
 Use these endpoints to manage recipient consent for WhatsApp messaging. Opt-out entries
 suppress messages of a given type to a number; opt-in entries record explicit consent.
-Each endpoint pair mirrors the same shape for `/oapi/opt/out/wa` and `/oapi/opt/in/wa`.
+Each endpoint pair mirrors the same shape for `/opt/out/wa` and `/opt/in/wa`.
 
 <ParamField header="apikey" type="string" required>
   API key generated for the TUC associated with the sending phone number. Required on
@@ -21,13 +21,13 @@ Each endpoint pair mirrors the same shape for `/oapi/opt/out/wa` and `/oapi/opt/
 Lists numbers currently opted out.
 
 ```
-GET /oapi/opt/out/wa
+GET /opt/out/wa
 ```
 
 ### Sample cURL request
 
 ```bash
-curl --location 'https://YOUR_DOMAIN/oapi/opt/out/wa' \
+curl --location 'https://YOUR_DOMAIN/opt/out/wa' \
 --header 'apikey: YOUR_API_KEY'
 ```
 
@@ -38,13 +38,13 @@ curl --location 'https://YOUR_DOMAIN/oapi/opt/out/wa' \
 Lists numbers currently opted in.
 
 ```
-GET /oapi/opt/in/wa
+GET /opt/in/wa
 ```
 
 ### Sample cURL request
 
 ```bash
-curl --location 'https://YOUR_DOMAIN/oapi/opt/in/wa' \
+curl --location 'https://YOUR_DOMAIN/opt/in/wa' \
 --header 'apikey: YOUR_API_KEY'
 ```
 
@@ -55,7 +55,7 @@ curl --location 'https://YOUR_DOMAIN/oapi/opt/in/wa' \
 Adds one or more numbers to the opt-out list for the given message type(s).
 
 ```
-POST /oapi/opt/out/wa
+POST /opt/out/wa
 ```
 
 <ParamField body="numbers" type="array" required>
@@ -81,7 +81,7 @@ POST /oapi/opt/out/wa
 ### Sample cURL request
 
 ```bash
-curl --location 'https://YOUR_DOMAIN/oapi/opt/out/wa' \
+curl --location 'https://YOUR_DOMAIN/opt/out/wa' \
 --header 'apikey: YOUR_API_KEY' \
 --header 'Content-Type: application/json' \
 --data '{
@@ -98,7 +98,7 @@ curl --location 'https://YOUR_DOMAIN/oapi/opt/out/wa' \
 Adds one or more numbers to the opt-in list for the given message type(s).
 
 ```
-POST /oapi/opt/in/wa
+POST /opt/in/wa
 ```
 
 <ParamField body="numbers" type="array" required>
@@ -124,7 +124,7 @@ POST /oapi/opt/in/wa
 ### Sample cURL request
 
 ```bash
-curl --location 'https://YOUR_DOMAIN/oapi/opt/in/wa' \
+curl --location 'https://YOUR_DOMAIN/opt/in/wa' \
 --header 'apikey: YOUR_API_KEY' \
 --header 'Content-Type: application/json' \
 --data '{
@@ -141,7 +141,7 @@ curl --location 'https://YOUR_DOMAIN/oapi/opt/in/wa' \
 Removes a number from the opt-out list for a given message type.
 
 ```
-DELETE /oapi/opt/out/wa
+DELETE /opt/out/wa
 ```
 
 ### Query parameters
@@ -159,7 +159,7 @@ DELETE /oapi/opt/out/wa
 ### Sample cURL request
 
 ```bash
-curl --location --request DELETE 'https://YOUR_DOMAIN/oapi/opt/out/wa?number=919999999991&sender=919888888888&message_type=marketing' \
+curl --location --request DELETE 'https://YOUR_DOMAIN/opt/out/wa?number=919999999991&sender=919888888888&message_type=marketing' \
 --header 'apikey: YOUR_API_KEY'
 ```
 
@@ -170,7 +170,7 @@ curl --location --request DELETE 'https://YOUR_DOMAIN/oapi/opt/out/wa?number=919
 Removes a number from the opt-in list for a given message type.
 
 ```
-DELETE /oapi/opt/in/wa
+DELETE /opt/in/wa
 ```
 
 ### Query parameters
@@ -188,6 +188,6 @@ DELETE /oapi/opt/in/wa
 ### Sample cURL request
 
 ```bash
-curl --location --request DELETE 'https://YOUR_DOMAIN/oapi/opt/in/wa?number=919999999991&sender=919888888888&message_type=marketing' \
+curl --location --request DELETE 'https://YOUR_DOMAIN/opt/in/wa?number=919999999991&sender=919888888888&message_type=marketing' \
 --header 'apikey: YOUR_API_KEY'
 ```

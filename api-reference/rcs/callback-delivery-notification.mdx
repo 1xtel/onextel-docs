@@ -46,7 +46,12 @@ are included in the payload.
 </ResponseField>
 
 <ResponseField name="entity.eventType" type="string">
-  Delivery status, for example `FAILED`.
+  Delivery status:
+
+  - `MESSAGE_SENT`: handed to the operator
+  - `MESSAGE_DELIVERED`: reached the customer's phone
+  - `MESSAGE_READ`: opened by the customer
+  - `SEND_MESSAGE_FAILURE`: not delivered. The `entity.error` fields say why
 </ResponseField>
 
 <ResponseField name="entity.sendTime" type="string">
@@ -58,14 +63,15 @@ are included in the payload.
 </ResponseField>
 
 <ResponseField name="entity.error.code" type="string">
-  HTTP status the operator returned.
+  Code the operator returned. It can be an HTTP status or the same value as `errCode`, so use
+  `errCode` to look up the error.
 </ResponseField>
 
 <ResponseField name="entity.error.message" type="string">
   What went wrong.
 </ResponseField>
 
-<ResponseField name="entity.error.errCode" type="string">
+<ResponseField name="entity.error.errCode" type="string | number">
   Error code. See [RCS error codes](/api-reference/rcs/error-codes) for what each value means and
   whether to retry.
 </ResponseField>
@@ -90,12 +96,12 @@ A message that failed because RCS is off on the customer's phone:
   "custref1": "order-48213",
   "entity": {
     "error": {
-      "code": "404",
+      "code": "5",
       "message": "RCS disabled",
-      "errCode": "5"
+      "errCode": 5
     },
     "eventId": "EVENT_ID",
-    "eventType": "FAILED",
+    "eventType": "SEND_MESSAGE_FAILURE",
     "messageId": "MESSAGE_ID",
     "sendTime": "2026-12-17T06:25:52Z",
     "senderPhoneNumber": "+919999999999"

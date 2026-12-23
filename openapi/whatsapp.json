@@ -3869,7 +3869,7 @@
         }
       }
     },
-    "/oapi/opt/out/wa": {
+    "/opt/out/wa": {
       "get": {
         "tags": [
           "Opt-in and opt-out"
@@ -4001,7 +4001,7 @@
         }
       }
     },
-    "/oapi/opt/in/wa": {
+    "/opt/in/wa": {
       "get": {
         "tags": [
           "Opt-in and opt-out"

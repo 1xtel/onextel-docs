@@ -991,7 +991,7 @@
         }
       }
     },
-    "/oapi/opt/out/rcs": {
+    "/opt/out/rcs": {
       "get": {
         "tags": [
           "Opt-in and opt-out"
@@ -1123,7 +1123,7 @@
         }
       }
     },
-    "/oapi/opt/in/rcs": {
+    "/opt/in/rcs": {
       "get": {
         "tags": [
           "Opt-in and opt-out"

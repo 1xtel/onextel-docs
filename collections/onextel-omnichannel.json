@@ -5279,12 +5279,11 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/oapi/opt/out/wa",
+                  "raw": "{{baseUrl}}/opt/out/wa",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
-                    "oapi",
                     "opt",
                     "out",
                     "wa"
@@ -5311,12 +5310,11 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/oapi/opt/out/wa",
+                  "raw": "{{baseUrl}}/opt/out/wa",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
-                    "oapi",
                     "opt",
                     "out",
                     "wa"
@@ -5347,12 +5345,11 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/oapi/opt/out/wa?number={{recipient1}}&sender={{wasender}}&message_type=marketing",
+                  "raw": "{{baseUrl}}/opt/out/wa?number={{recipient1}}&sender={{wasender}}&message_type=marketing",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
-                    "oapi",
                     "opt",
                     "out",
                     "wa"
@@ -5388,12 +5385,11 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/oapi/opt/in/wa",
+                  "raw": "{{baseUrl}}/opt/in/wa",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
-                    "oapi",
                     "opt",
                     "in",
                     "wa"
@@ -5420,12 +5416,11 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/oapi/opt/in/wa",
+                  "raw": "{{baseUrl}}/opt/in/wa",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
-                    "oapi",
                     "opt",
                     "in",
                     "wa"
@@ -5456,12 +5451,11 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/oapi/opt/in/wa?number={{recipient1}}&sender={{wasender}}&message_type=marketing",
+                  "raw": "{{baseUrl}}/opt/in/wa?number={{recipient1}}&sender={{wasender}}&message_type=marketing",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
-                    "oapi",
                     "opt",
                     "in",
                     "wa"
@@ -7424,12 +7418,11 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/oapi/opt/out/rcs",
+                  "raw": "{{baseUrl}}/opt/out/rcs",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
-                    "oapi",
                     "opt",
                     "out",
                     "rcs"
@@ -7450,12 +7443,11 @@
                       }
                     ],
                     "url": {
-                      "raw": "{{baseUrl}}/oapi/opt/out/rcs",
+                      "raw": "{{baseUrl}}/opt/out/rcs",
                       "host": [
                         "{{baseUrl}}"
                       ],
                       "path": [
-                        "oapi",
                         "opt",
                         "out",
                         "rcs"
@@ -7494,12 +7486,11 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/oapi/opt/out/rcs",
+                  "raw": "{{baseUrl}}/opt/out/rcs",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
-                    "oapi",
                     "opt",
                     "out",
                     "rcs"
@@ -7530,12 +7521,11 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/oapi/opt/out/rcs?number={{recipient1}}&sender={{rcssender}}&message_type=promotional",
+                  "raw": "{{baseUrl}}/opt/out/rcs?number={{recipient1}}&sender={{rcssender}}&message_type=promotional",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
-                    "oapi",
                     "opt",
                     "out",
                     "rcs"
@@ -7571,12 +7561,11 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/oapi/opt/in/rcs",
+                  "raw": "{{baseUrl}}/opt/in/rcs",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
-                    "oapi",
                     "opt",
                     "in",
                     "rcs"
@@ -7603,12 +7592,11 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/oapi/opt/in/rcs",
+                  "raw": "{{baseUrl}}/opt/in/rcs",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
-                    "oapi",
                     "opt",
                     "in",
                     "rcs"
@@ -7639,12 +7627,11 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/oapi/opt/in/rcs?number={{recipient1}}&sender={{rcssender}}&message_type=promotional",
+                  "raw": "{{baseUrl}}/opt/in/rcs?number={{recipient1}}&sender={{rcssender}}&message_type=promotional",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
-                    "oapi",
                     "opt",
                     "in",
                     "rcs"

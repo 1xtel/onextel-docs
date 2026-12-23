@@ -73,8 +73,11 @@ A pool needs at least one kind of routing. With both on, the category is checked
     | `132016` | Meta disabled the template |
 
     Failures that aren't about the template don't switch: a number that isn't on WhatsApp (`131026`),
-    a message Meta held back (`131049`) or a customer who opted out. If every template fails, the
-    message fails with `900123`.
+    a message Meta held back (`131049`) or a customer who opted out.
+
+    If the last template is sent and also fails, the message keeps Meta's error code, with the text
+    `All templates in pool failed`. If no template in the pool can be sent, the message fails with
+    `900123`.
   </Tab>
   <Tab title="Category-based">
     Before sending, OneXtel checks each template's current category. A template that Meta has moved,
@@ -85,7 +88,7 @@ A pool needs at least one kind of routing. With both on, the category is checked
 
     | Choice | Result |
     | --- | --- |
-    | Fail the message (default) | It fails with `900124`, and you pay nothing |
+    | Fail the message (default) | It fails with `900124`, or with `900123` if failure-based routing is on too. You pay nothing |
     | Send anyway | The highest-priority moved template is sent, and Meta charges its new category's rate |
 
     With category-based routing alone, a message that fails isn't sent again with another template.
@@ -111,8 +114,8 @@ You can view, edit and delete a pool. While a scheduled or running campaign uses
 it or change its primary.
 
 To hear about a problem early, switch on **Template Updates** under
-[Alerts](/guides/whatsapp/settings#alerts). OneXtel emails you when a template is paused, disabled or
-moved to another category.
+[Alerts](/guides/whatsapp/settings#alerts). OneXtel emails you when a template is paused or
+disabled.
 
 ## Read the reports
 
