@@ -297,7 +297,7 @@ const page = (body, extra = "") => `<!doctype html><html lang="en"><head><meta c
 // excellence"): wordmark and copy on the left, the photo with the curve and channel icons on the
 // right. The photo is cropped so both arms of the curve leave through the right edge, and its flat
 // navy background (#232d6b) is used for the whole page so the photo has no visible edge.
-const coverPhoto = fileUrl(HERE, "assets", "cover-photo.jpg");
+const coverPhoto = fileUrl(HERE, "assets", "cover-photo.png");
 const coverHtml = page(`<section style="position:relative;width:210mm;height:297mm;background:#232d6b;overflow:hidden;box-shadow:0 4mm 0 0 #232d6b">
   <img src="${coverPhoto}" alt="" style="position:absolute;right:0;bottom:0;width:190mm;max-width:none;max-height:none">
   <img src="${pathToFileURL(whiteLogo).href}" alt="OneXtel" style="position:absolute;top:20mm;left:22mm;width:52mm">
