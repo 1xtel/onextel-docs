@@ -49,7 +49,7 @@ callback is the first thing to check.
     | --- | --- |
     | HTTP Method | `GET` or `POST`. Some types [accept only `POST`](#api-key-and-method-by-type) |
     | Callback URL | The endpoint that receives the callback requests |
-    | Default Parameters | The parameters to include in the request. Shows for SMS, and for WhatsApp with the **Custom** format |
+    | Default Parameters | The parameters to include in the request. For WhatsApp, this shows only with the **Custom** format |
     | Request Preview | Click **Click here to generate Request Preview** to see every field your endpoint will get |
   </Step>
   <Step title="Set the throughput limit">
@@ -61,9 +61,8 @@ callback is the first thing to check.
     Enter a header **Key** and **Value**, then click **+** to add it. Use **Delete** to remove
     a header, or **Reset** to clear the form.
 
-    Some integrations require a specific header. See [Headers](#headers). For SMS, if your endpoint
-    needs a token that expires, fill in **Auth Configuration**: **URL**, **Header Key**, **Value** and
-    **Expiry Token (min)**.
+    Some integrations require a specific header. See [Headers](#headers). If your endpoint needs
+    a token that expires, also enter the **Token URL** and the **Expiry Token** time in minutes.
   </Step>
   <Step title="Create">
     Click **Create**. The callback appears in the Callback Configuration list with its title,
@@ -96,23 +95,23 @@ The payloads in the [API reference](/api-reference/whatsapp/callback-events) use
 
 ## API key and method by type
 
-These apply to the default formats.
+These apply to WhatsApp and RCS callbacks in their default formats.
 
 | Channel | Type | API key | Method |
 | --- | --- | --- | --- |
 | WhatsApp, RCS | Incoming | Not asked for | `POST` |
-| WhatsApp, RCS, SMS | Delivery Notification | Required | `GET` or `POST` |
-| WhatsApp, RCS, SMS | URL Click | Required | `GET` or `POST` |
+| WhatsApp, RCS | Delivery Notification | Required | `GET` or `POST` |
+| WhatsApp, RCS | URL Click | Required | `GET` or `POST` |
 | WhatsApp, RCS | Button Click | Optional | `GET` or `POST` |
 | WhatsApp | Account Update | Not asked for | `POST` |
 | WhatsApp | Group | Not asked for | `GET` or `POST` |
 
 ## Choosing default parameters
 
-SMS callbacks, and WhatsApp callbacks in the **Custom** format, send only the parameters you select. The
-other WhatsApp formats send a fixed payload, shown in **Request Preview**.
+WhatsApp callbacks in the **Custom** format send only the parameters you select. The other WhatsApp
+formats send a fixed payload, shown in **Request Preview**.
 
-Pick the ones your system actually needs — a smaller
+Where you choose the parameters, pick the ones your system actually needs — a smaller
 payload is faster to process and easier to parse — but include enough to correlate the callback
 with the original message.
 
