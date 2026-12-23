@@ -1,0 +1,70 @@
+---
+title: "Error codes and latency"
+description: "See which error codes your SMS traffic returns, and how long messages take to be delivered."
+---
+
+Two pages in the left pane of the OneXtel portal help you find out why messages fail and how fast they
+arrive: **Analytics** and **Latency Report**.
+
+## Error code summary
+
+Shows how many messages ended with each error code, by date and sender ID. Start here when more messages
+fail than usual.
+
+<Steps>
+  <Step title="Open Analytics">
+    In the left pane, click **Analytics**. The **Error Code Summary** tab opens.
+  </Step>
+  <Step title="Set the filters">
+    Select the **TUCs** and the **From** and **To** dates. You can narrow the result by **Source Type** (WEB,
+    API or SMPP) and **Error Code**.
+  </Step>
+  <Step title="Look at one hour (optional)">
+    Tick **Hourly report**, then pick the **Hour**.
+  </Step>
+  <Step title="Search and export">
+    Search, then click **Download CSV** or **Download XLSX**.
+  </Step>
+</Steps>
+
+Each row has the date, TUC name, header, channel, error code, its description and the count. If you see
+`Invalid Date Range`, choose a shorter period. See
+[SMS error codes](/api-reference/sms/error-codes) for what each code means.
+
+## Latency report
+
+Shows how long messages took to be delivered or to fail, grouped into time bands.
+
+<Steps>
+  <Step title="Open Latency Report">
+    In the left pane, click **Latency Report**.
+  </Step>
+  <Step title="Set the filters">
+    Select the **TUCs**, the dates and the **SMS Category**: OTP, Trans, Promo or International. The category
+    is required. You can also filter by **Source Type**.
+  </Step>
+  <Step title="Search and export">
+    Search, then click **Download CSV** or **Download XLSX**.
+  </Step>
+</Steps>
+
+**From** and **To** must be less than 31 days apart.
+
+The cards show how many messages were received, rejected, submitted, delivered, failed and awaited. The
+table has the same totals for each TUC and submission date, then a count and a percentage for each time
+band. Columns that start with **L** are delivered messages, and columns that start with **FL** are failed
+ones. For example, **L1(0-5) SEC** counts messages delivered within 5 seconds.
+
+OneXtel's onboarding or support team sets the time bands for your account.
+
+### Latency chart
+
+The **Latency Chart** tab shows the same data as bars, with one bar for delivered messages (**L**) and one
+for failed messages (**FL**) for each TUC. Point at a bar to see the percentage and count for each band. You
+can also download the chart as a PNG.
+
+## Related
+
+- [SMS reports](/guides/sms/reports)
+- [Telco reports](/guides/platform/telco-reports)
+- [SMS error codes](/api-reference/sms/error-codes)

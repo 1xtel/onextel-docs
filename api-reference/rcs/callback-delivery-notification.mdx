@@ -1,24 +1,25 @@
 ---
-title: "RCS Delivery Notification"
-description: "Receive RCS delivery status and user events on your own endpoint, with the full parameter list and sample payloads."
+title: "RCS callbacks"
+description: "Receive RCS delivery statuses, incoming messages, button clicks and link clicks on your own endpoint, with sample payloads."
 ---
 
 import { PostmanButton } from '/snippets/download-button.jsx';
 
 <PostmanButton href="/collections/onextel-omnichannel.json" file="onextel-omnichannel.postman_collection.json" />
 
-OneXtel pushes RCS delivery status and user events to an endpoint you host. Register the
-endpoint against your API key, and every message you send reports back its outcome — delivered,
-failed, or a user interaction such as a suggestion tap.
+OneXtel pushes RCS delivery status and user events to an endpoint you host. Register one
+callback for each type of event: delivery, incoming messages, button clicks and link clicks.
 
 ## Configure the callback
 
 Register your endpoint in the OneXtel portal under **Config → Callback Configuration → + Add New Callback**. Set
-the channel to `RCS`, choose the event type you want to receive, set the HTTP method to `POST`,
-and enter your endpoint URL. The callback is bound to the API key you select, so a key without
-a registered callback sends messages but reports no status.
+the channel to `RCS`, keep the callback format `RCS`, choose the event type you want to receive, set
+the HTTP method to `POST`, and enter your endpoint URL.
 
-## Parameters
+Delivery and link click callbacks need an API key, and report only on messages sent with that key.
+Incoming message callbacks don't ask for one, and it's optional for button clicks.
+
+## Delivery notifications
 
 None of the parameters are individually mandatory, but **at least one must be configured** for
 the callback to be valid. Select the fields you want in the callback configuration; only those
@@ -86,7 +87,7 @@ which makes them the simplest way to carry your own campaign or order identifier
 the callback. See [Send messages](/api-reference/rcs/send-messages).
 </Note>
 
-## Sample payload
+### Sample payload
 
 A message that failed because RCS is off on the customer's phone:
 
@@ -110,6 +111,109 @@ A message that failed because RCS is off on the customer's phone:
   "userPhoneNumber": "+919999999999"
 }
 ```
+
+## Incoming messages
+
+Sent when a customer writes to you. The sample shows every kind of content side by side. A message
+carries only what the customer sent, so treat `text`, `location`, `suggestionResponse` and `userFile` as
+optional.
+
+```json
+{
+  "sender": "YOUR_RCS_SENDER",
+  "custref1": "custref1",
+  "custref2": "custref2",
+  "custref3": "custref3",
+  "custref4": "custref4",
+  "custref5": "custref5",
+  "entity": {
+    "text": "Hello",
+    "location": {
+      "latitude": "28.6139",
+      "longitude": "77.2090"
+    },
+    "messageId": "MESSAGE_ID",
+    "sendTime": "2026-12-17T06:25:52Z",
+    "senderPhoneNumber": "+919999999999",
+    "suggestionResponse": {
+      "type": "REPLY",
+      "plainText": "Yes",
+      "postBack": {
+        "data": "YES"
+      }
+    },
+    "userFile": {
+      "payload": {
+        "fileName": "photo.jpg",
+        "fileSizeBytes": "20480",
+        "fileUri": "https://example.com/photo.jpg",
+        "mimeType": "image/jpeg"
+      },
+      "thumbnail": {
+        "fileSizeBytes": "2048",
+        "fileUri": "https://example.com/thumb.jpg",
+        "mimeType": "image/jpeg"
+      }
+    }
+  },
+  "entityType": "USER_MESSAGE",
+  "userPhoneNumber": "+919999999999"
+}
+```
+
+| Field | What it holds |
+| --- | --- |
+| `sender` | Your RCS sender |
+| `entity.text` | The text the customer typed |
+| `entity.location` | The location they shared |
+| `entity.suggestionResponse` | The suggestion they tapped: its label in `plainText`, and your own value in `postBack.data` |
+| `entity.userFile` | The file they sent, with a link in `payload.fileUri` and a small preview in `thumbnail` |
+
+## Button clicks
+
+Sent when a customer taps a button. `entity.metaData` tells you which message the button was on.
+
+```json
+{
+  "sender": "YOUR_RCS_SENDER",
+  "custref1": "custref1",
+  "custref2": "custref2",
+  "custref3": "custref3",
+  "custref4": "custref4",
+  "custref5": "custref5",
+  "entity": {
+    "text": "Yes",
+    "messageId": "MESSAGE_ID",
+    "sendTime": "2026-12-17T06:25:52Z",
+    "metaData": {
+      "orgMsgId": "ORIGINAL_MESSAGE_ID",
+      "orgMsgSendTime": "2026-12-17T06:25:52Z"
+    },
+    "suggestionResponse": {
+      "type": "REPLY",
+      "plainText": "Yes",
+      "postBack": {
+        "data": "YES"
+      }
+    }
+  },
+  "entityType": "USER_MESSAGE",
+  "userPhoneNumber": "+919999999999"
+}
+```
+
+| Field | What it holds |
+| --- | --- |
+| `entity.metaData.orgMsgId` | ID of the message with the button |
+| `entity.metaData.orgMsgSendTime` | When that message was sent |
+| `entity.suggestionResponse.plainText` | The button's label |
+| `entity.suggestionResponse.postBack.data` | The value you set for the button |
+
+## URL clicks
+
+Sent when a customer opens a tracked link. It has the same fields as the
+[WhatsApp URL click callback](/api-reference/whatsapp/callback-url-click#field-reference), without
+`bsuid`.
 
 ## Related
 

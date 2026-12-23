@@ -12,7 +12,8 @@ OneXtel posts a callback when something happens in one of your
 removing participants, report their results only here.
 
 <Note>
-Ask OneXtel support to turn on group events for your callback URL.
+In the OneXtel portal, add a WhatsApp callback with the type **Group** and the format **Meta**. See
+[Callback configuration](/guides/platform/callback-configuration).
 </Note>
 
 ## Event types
@@ -80,6 +81,20 @@ Every event has this outer structure. The samples below show only the object ins
 <ResponseField name="groups[].errors" type="array">
   Present when all or part of the request failed. Each error has `code`, `title`, `message` and
   `error_data.details`.
+</ResponseField>
+
+Events about a person can also identify them by [BSUID](/guides/whatsapp/usernames-and-bsuid). The
+fields are on `groups[]` for a join request, and on each entry of `added_participants` and
+`removed_participants`:
+
+<ResponseField name="user_id" type="string">
+  The person's BSUID. Entries of `failed_participants` can have it too.
+</ResponseField>
+<ResponseField name="parent_user_id" type="string">
+  The person's Parent BSUID.
+</ResponseField>
+<ResponseField name="username" type="string">
+  The person's WhatsApp username.
 </ResponseField>
 
 ## Group created

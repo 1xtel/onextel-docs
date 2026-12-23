@@ -21,6 +21,7 @@ All fields are typed as `string`.
 ```json
 {
   "to_number": "to_number",
+  "bsuid": "bsuid",
   "bot_id": "bot_id",
   "repush_count": "repush_count",
   "waba_id": "waba_id",
@@ -105,6 +106,9 @@ All fields are typed as `string`.
 </ResponseField>
 <ResponseField name="phone_number" type="string">
   Phone number field. Use `to_number` for the number the original message was sent to.
+</ResponseField>
+<ResponseField name="bsuid" type="string">
+  The customer's [BSUID](/guides/whatsapp/usernames-and-bsuid).
 </ResponseField>
 <ResponseField name="msg_type" type="string">
   Type of the original message.

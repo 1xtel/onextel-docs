@@ -11,7 +11,7 @@ OneXtel posts a Delivery Notification callback to your configured endpoint whene
 status of an outbound WhatsApp message changes. The events originate from Meta's webhooks and
 give you real-time visibility from submission through to outcome.
 
-Register your endpoint under **Configuration → Add New Callback** — see
+Register your endpoint under **Config → Callback Configuration → + Add New Callback** — see
 [Callback configuration](/guides/platform/callback-configuration).
 
 ## Status lifecycle
@@ -77,7 +77,21 @@ the message went unread, so never treat `delivered` without a subsequent `read` 
                   "billable": true,
                   "pricing_model": "..."
                 },
-                "recipient_id": "customer_phone_number"
+                "template_id": "...",
+                "recipient_id": "customer_phone_number",
+                "recipient_type": "...",
+                "recipient_participant_id": "...",
+                "recipient_user_id": "customer_bsuid",
+                "recipient_parent_user_id": "customer_parent_bsuid"
+              }
+            ],
+            "contacts": [
+              {
+                "profile": {
+                  "username": "customer_username"
+                },
+                "user_id": "customer_bsuid",
+                "parent_user_id": "customer_parent_bsuid"
               }
             ],
             "messaging_product": "whatsapp"
@@ -176,6 +190,40 @@ records — set them on the original send and they come straight back. See
 
 <ResponseField name="statuses[].recipient_id" type="string">
   Recipient's WhatsApp phone number.
+</ResponseField>
+
+<ResponseField name="statuses[].recipient_user_id" type="string">
+  Recipient's [BSUID](/guides/whatsapp/usernames-and-bsuid). It can be `null`.
+</ResponseField>
+
+<ResponseField name="statuses[].recipient_parent_user_id" type="string">
+  Recipient's Parent BSUID. It can be `null`.
+</ResponseField>
+
+<ResponseField name="statuses[].recipient_type" type="string">
+  `group` for a message sent to a [group](#group-delivery-statuses). It can be `null`.
+</ResponseField>
+
+<ResponseField name="statuses[].recipient_participant_id" type="string">
+  The group participant this status is for. It can be `null`.
+</ResponseField>
+
+<ResponseField name="statuses[].template_id" type="string">
+  ID of the template that was sent. It can be `null`.
+</ResponseField>
+
+### Contact
+
+<ResponseField name="contacts[].user_id" type="string">
+  Recipient's BSUID.
+</ResponseField>
+
+<ResponseField name="contacts[].parent_user_id" type="string">
+  Recipient's Parent BSUID.
+</ResponseField>
+
+<ResponseField name="contacts[].profile.username" type="string">
+  Recipient's WhatsApp username, when Meta sends it.
 </ResponseField>
 
 ### Errors

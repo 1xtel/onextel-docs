@@ -19,7 +19,7 @@ and each person decides whether to join.
 | --- | --- |
 | Official Business Account | Your WhatsApp number must have Meta's verified business badge |
 | Cloud API number | Numbers on the WhatsApp Business app, including [Coexistence](/guides/whatsapp/coexistence) numbers, can't use groups. Neither can numbers set up for Meta's Multi-solution Conversations |
-| Callback for group events | Results arrive on your callback URL. Ask OneXtel support to turn on [group events](/api-reference/whatsapp/callback-group-events) for it |
+| Callback for group events | Results arrive on your callback URL. Add a callback with the type **Group** for [group events](/api-reference/whatsapp/callback-group-events) |
 
 ## Limits
 
@@ -125,7 +125,7 @@ Errors use the same shape in responses and callbacks:
 | What you see | Likely cause | What to do |
 | --- | --- | --- |
 | Every group request is refused for a number | The number isn't an Official Business Account, or runs on the WhatsApp Business app | Check it against [Who can use groups](#who-can-use-groups) |
-| You have a `request_id` but no group | The group wasn't created, or group events aren't on for your callback | Look for a `group_create` event with `errors`, then ask OneXtel support to check your callback |
+| You have a `request_id` but no group | The group wasn't created, or you have no **Group** callback | Look for a `group_create` event with `errors`, then check [your callback](/guides/platform/callback-configuration) |
 | The invite template fails | The template isn't approved, or the `group_id` parameter is missing | Check the template's status, and that the body carries a `group_id` parameter |
 | Only part of an update was applied | One item failed, such as a picture that isn't square | Read `update_successful` for each item in the [settings callback](/api-reference/whatsapp/callback-group-events#group-settings-updated) |
 | Error `131201` | A request for several people worked for only some of them | Resend only the ones listed as failed |
