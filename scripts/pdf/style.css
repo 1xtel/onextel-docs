@@ -33,10 +33,18 @@ h4 { font-size: 10.8pt; margin: 1.3em 0 0.4em; }
 h5, h6 { font-size: 9.8pt; margin: 1.1em 0 0.3em; }
 h3 + *, h4 + *, h5 + * { break-before: avoid; }
 
-/* Section dividers are full-bleed navy pages with the website swirl, in sky blue, off the bottom right. */
-@page part { margin: 0; }
-.part { page: part; break-before: page; position: relative; width: 210mm; height: 296mm; background: var(--navy); overflow: hidden; }
+/* Section dividers are full-bleed navy pages; one without an image gets the website swirl, in sky blue, off the bottom right. */
+@page part { margin: 0; background: #252e6a; } /* navy to the paper edge; a shadow on .part would spill onto the next page */
+.part { page: part; break-before: page; position: relative; width: 210mm; height: 297mm; background: var(--navy); overflow: hidden; }
 .part h1 { position: absolute; left: 22mm; top: 96mm; margin: 0; font-size: 34pt; color: #fff; }
+/* Dividers with an image: title higher, a one-line summary, and the image (see DIVIDERS in build.mjs). */
+.part:has(.part-summary) h1 { top: 46mm; }
+.part .part-summary { position: absolute; left: 22mm; top: 72mm; width: 120mm; margin: 0; font-size: 12.5pt; line-height: 1.45; color: var(--sky); }
+.part .part-cutout { position: absolute; right: 0; bottom: 0; width: 170mm; max-width: none; max-height: none; }
+.part .part-photo { position: absolute; right: 0; bottom: 0; width: 140mm; height: 140mm; max-width: none; max-height: none; object-fit: cover; border-top-left-radius: 10mm; }
+/* Champagne Gold divider under the section title, as on the cover: a sparing decorative accent (guide p. 35). */
+.part h1::after { content: ""; display: block; width: 30mm; height: 1.2mm; background: var(--gold); margin-top: 6mm; }
+.part .part-summary { top: 76mm; } /* clears the Champagne line under the title */
 .part .part-logo { position: absolute; top: 20mm; right: 20mm; width: 46mm; }
 .part .part-swirl { position: absolute; right: 0; bottom: 0; width: 160mm; opacity: 0.18; }
 .page { break-before: page; }
@@ -130,3 +138,8 @@ figure.frame img { border: 1px solid var(--grey); border-radius: 4px; }
 .status.s2 { background: var(--sky); color: var(--navy); }
 .status.s4, .status.s5 { background: #fff; color: var(--red); border: 1px solid var(--red); }
 .api-response-desc { font-size: 9pt; }
+
+/* More Champagne Gold (version 4), within the guide's uses (p. 35: UI indicators, highlights):
+   step numbers and an accent edge on cards. */
+li.step::before { background: var(--gold); color: var(--navy); }
+.card { border-left: 1.2mm solid var(--gold); }
