@@ -179,12 +179,28 @@ let currentPage = "openapi";
 const md = (text) => render(String(text), { page: currentPage, mdx: false, headingOffset: 3 }).children;
 const renderOperation = createOpenapiRenderer({ md, code: codeBlock });
 
+// Divider pages: a line on what the section holds, and an image from the brand guidelines'
+// imagery pages. "cutout" is campaign artwork with its own curve and channel icons, set on the
+// page's navy like the cover; "photo" is a photograph framed in the bottom-right corner. A tab
+// without an entry keeps the plain divider with the swirl.
+const DIVIDERS = {
+  Guides: { kind: "cutout", image: "divider-guides.jpg",
+    summary: "Set up and run the OneXtel platform: WhatsApp, RCS, SMS, campaigns, fallback and compliance." },
+  "API Reference": { kind: "photo", image: "divider-api-reference.jpg",
+    summary: "Send and track WhatsApp, RCS, SMS, Verify and Truecaller messages through the OneXtel APIs." },
+  Plugins: { kind: "photo", image: "divider-plugins.jpg",
+    summary: "Send WhatsApp, RCS and SMS from MoEngage, CleverTap, WebEngage, Salesforce and other tools." },
+};
+
 const articles = [];
 for (const tab of tabs) {
+  const art = DIVIDERS[tab.title];
   articles.push(h("section.part", { id: anchorFor(`tab-${tab.title}`) }, [
-    h("img.part-swirl", { src: swirl, alt: "" }),
+    art ? null : h("img.part-swirl", { src: swirl, alt: "" }),
     h("img.part-logo", { src: pathToFileURL(whiteLogo).href, alt: "OneXtel" }),
     h("h1", tab.title),
+    art && h("p.part-summary", art.summary),
+    art && h(`img.part-${art.kind}`, { src: fileUrl(HERE, "assets", art.image), alt: "" }),
   ]));
   for (const page of tab.pages) {
     const file = [`${page.id}.mdx`, `${page.id}.md`].map((f) => join(ROOT, f)).find(existsSync);
@@ -277,18 +293,23 @@ const mermaid = hasMermaid
   : "<script>window.__mermaidDone = true</script>";
 const page = (body, extra = "") => `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${TITLE}</title>${fonts}<style>${css}</style>${extra}</head><body>${body}${mermaid}</body></html>`;
 
-// The cover follows the brand's navy stationery: white wordmark top right, copy on the left, and the
-// website's swirl in sky blue running off the bottom right. The swirl comes first so text sits on it.
-const coverHtml = page(`<section style="position:relative;width:210mm;height:296mm;background:${BRAND.navy};overflow:hidden">
-  <img src="${swirl}" alt="" style="position:absolute;right:0;bottom:0;width:160mm;opacity:0.18">
-  <img src="${pathToFileURL(whiteLogo).href}" alt="OneXtel" style="position:absolute;top:20mm;right:20mm;width:62mm">
-  <div style="position:absolute;left:22mm;top:88mm;width:150mm">
+// The cover follows the brand campaign artwork (Brand Guidelines, "Designed to deliver
+// excellence"): wordmark and copy on the left, the photo with the curve and channel icons on the
+// right. The photo is cropped so both arms of the curve leave through the right edge, and its flat
+// navy background (#232d6b) is used for the whole page so the photo has no visible edge.
+const coverPhoto = fileUrl(HERE, "assets", "cover-photo.jpg");
+const coverHtml = page(`<section style="position:relative;width:210mm;height:297mm;background:#232d6b;overflow:hidden;box-shadow:0 4mm 0 0 #232d6b">
+  <img src="${coverPhoto}" alt="" style="position:absolute;right:0;bottom:0;width:190mm;max-width:none;max-height:none">
+  <img src="${pathToFileURL(whiteLogo).href}" alt="OneXtel" style="position:absolute;top:20mm;left:22mm;width:52mm">
+  <div style="position:absolute;left:22mm;top:46mm;width:100mm">
     <div style="font-size:36pt;font-weight:700;color:#fff;line-height:1.1">${COVER_TITLE}</div>
+    <div style="width:30mm;height:1.2mm;background:${BRAND.gold};margin-top:5mm"></div>
     <div style="font-size:12.5pt;color:${BRAND.sky};margin-top:5mm;line-height:1.45">${COVER_SUBTITLE}</div>
-    <div style="font-size:11pt;font-weight:600;color:#fff;margin-top:9mm">Version ${VERSION}</div>
+    <div style="font-size:11pt;font-weight:600;color:#fff;margin-top:6mm">Version ${VERSION}</div>
+    <div style="font-size:8pt;color:${BRAND.sky};margin-top:4mm;line-height:1.6">Generated ${built}${sha ? ` from revision ${sha}` : ""}<br>
+    The latest version is always at <a href="${SITE}" style="color:#fff">${SITE.replace(/^https:\/\//, "")}</a></div>
   </div>
-  <div style="position:absolute;left:22mm;bottom:16mm;font-size:8.6pt;color:${BRAND.sky};line-height:1.7">Generated ${built}${sha ? ` from revision ${sha}` : ""}<br>
-  The latest version is always at <a href="${SITE}" style="color:#fff">${SITE.replace(/^https:\/\//, "")}</a></div></section>`);
+</section>`);
 
 // ---------- print ----------
 // Running header and footer are CSS page-margin boxes, so they use the document's fonts. The
