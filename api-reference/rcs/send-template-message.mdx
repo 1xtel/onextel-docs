@@ -253,7 +253,9 @@ public class Main {
 </ParamField>
 
 <ParamField body="sender" type="string" required>
-  Sender bot ID or sender phone number.
+  Sender bot ID or sender phone number. To send through a
+  [sender pool](/guides/rcs-platform/sender-profiles#sender-pools), pass its Pool ID instead. The
+  template must be approved for every profile in the pool.
 </ParamField>
 
 <ParamField body="contentMessage" type="object" required>
