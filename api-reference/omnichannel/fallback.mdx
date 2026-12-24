@@ -123,7 +123,8 @@ are used as sent.
 ### `rcs` — RCS channel (array of objects)
 
 <ParamField body="rcs[].sender" type="string" required>
-  RCS sender ID.
+  RCS sender ID. The Pool ID of a [sender pool](/guides/rcs-platform/sender-profiles#sender-pools)
+  can also be passed.
 </ParamField>
 
 <ParamField body="rcs[].messageType" type="string" required>
@@ -183,7 +184,8 @@ rejected with `API_Missing_wait_time`.
 <ParamField body="fallback.rcs" type="object">
   RCS fallback object: `sender`, `messageType`, `templateCode`, `customParams` (same
   payload structure as the RCS Template Message API) plus optional
-  `custref1`–`custref5`. Include as per your fallback configuration.
+  `custref1`–`custref5`. Include as per your fallback configuration. `sender` can be a Pool ID
+  here too.
 </ParamField>
 
 <Note>
