@@ -7,7 +7,7 @@ This guide walks you through installing the OneXtel app in Zoho CRM and configur
 
 Install the OneXtel application from the Zoho CRM Marketplace.
 
-![Image](/images/plugins/zoho-crm/image.png "Image")
+![Zoho CRM extension details for the installed OneXtel app, with the callback URLs and API endpoints listed under Extension Settings](/images/plugins/zoho-crm/image.png)
 
 ## **Step 2: Configure DLR and Inbound Callbacks**
 
@@ -27,7 +27,7 @@ Install the OneXtel application from the Zoho CRM Marketplace.
 
 **Note:** Incoming callbacks cannot be configured per API key — this is an account-level configuration. All callback formats must be set to **Meta**.
 
-![Image](/images/plugins/zoho-crm/image-1.png "Image")
+![Create Callback form in the OneXtel portal with WhatsApp as the channel, Meta as the callback format, and the Type list open on Incoming, Delivery Notification, URL Click and Button Click](/images/plugins/zoho-crm/image-1.png)
 
 ### **RCS Callback Configuration**
 
@@ -45,7 +45,7 @@ Install the OneXtel application from the Zoho CRM Marketplace.
 
 **Note:** Incoming callbacks cannot be configured per API key — this is an account-level configuration. All callback formats must be set to **RCS**.
 
-![Image](/images/plugins/zoho-crm/image-2.png "Image")
+![Create Callback form in the OneXtel portal with RCS as the channel and the callback format, and the Type list open on Incoming, Delivery Notification, URL Click and Button Click](/images/plugins/zoho-crm/image-2.png)
 
 **Step 3: Account Configuration**
 
@@ -66,7 +66,7 @@ Install the OneXtel application from the Zoho CRM Marketplace.
 
 Make sure the API key you add here has its callback URLs already configured as described in Step 2.
 
-![Image](/images/plugins/zoho-crm/image-5.png "Image")
+![Create OneXtel WhatsApp Account form in Zoho CRM, with fields for the account name, WhatsApp sender ID, WhatsApp API key, WABA ID and account type](/images/plugins/zoho-crm/image-5.png)
 
 ** RCS Account Setup**
 
@@ -88,7 +88,7 @@ Make sure the API key you add here has its callback URLs already configured as d
 
 Make sure the API key you add here has its callback URLs already configured as described in Step 2.
 
-![Image](/images/plugins/zoho-crm/image-6.png "Image")
+![Create OneXtel RCS Account form in Zoho CRM, with fields for the account name, RCS sender profile, RCS message type, RCS API key and account type](/images/plugins/zoho-crm/image-6.png)
 
 ## **Step 4: Send Messages**
 
@@ -110,11 +110,11 @@ Messages can be sent from the following supported modules: **Contacts**, **Accou
 
 4. Click **Send**.
 
-![Image](/images/plugins/zoho-crm/image-8.png "Image")
+![A lead record in Zoho CRM with the Send OneXtel WhatsApp button at the top right](/images/plugins/zoho-crm/image-8.png)
 
-![Image](/images/plugins/zoho-crm/image-9.png "Image")
+![Send OneXtel WhatsApp panel with a free-form text message and a phone preview of it](/images/plugins/zoho-crm/image-9.png)
 
-![Image](/images/plugins/zoho-crm/image-10.png "Image")
+![Send OneXtel WhatsApp panel with a templated message: a header image URL, variables mapped to lead fields with manual fallbacks, and a phone preview](/images/plugins/zoho-crm/image-10.png)
 
 ### <br />**Send WhatsApp Message (Workflow Basis)**
 
@@ -125,11 +125,11 @@ Messages can be sent from the following supported modules: **Contacts**, **Accou
 5. Configure the phone field, account, and Free Form/Template message — same as the record-basis setup — and add fallback values to prevent message failure if a mapped field is empty or undefined at execution.
 6. Click **Save**. The message will be sent automatically according to the workflow configuration.
 
-![Image](/images/plugins/zoho-crm/image-11.png "Image")
+![Zoho CRM workflow rule with Instant Actions open on the custom actions SendOnextelSMS, SendOnextelWhatsApp and SendOnextelRCS](/images/plugins/zoho-crm/image-11.png)
 
-![Image](/images/plugins/zoho-crm/image-12.png "Image")
+![SendOnextelWhatsApp workflow action with a free-form message that uses a lead field, and a phone preview](/images/plugins/zoho-crm/image-12.png)
 
-![Image](/images/plugins/zoho-crm/image-13.png "Image")
+![SendOnextelRCS workflow action with an RCS template whose variable is mapped to the Mobile field, and a phone preview](/images/plugins/zoho-crm/image-13.png)
 
 <br />**Send RCS Message (Record Basis)**
 
@@ -145,9 +145,9 @@ Messages can be sent from the following supported modules: **Contacts**, **Accou
 
 4. Click **Send**.
 
-![Image](/images/plugins/zoho-crm/image-14.png "Image")
+![A lead record in Zoho CRM with the Send OneXtel RCS button at the top right](/images/plugins/zoho-crm/image-14.png)
 
-![Image](/images/plugins/zoho-crm/image-15.png "Image")
+![Send OneXtel RCS panel with an RCS template selected and the list of lead fields open to map its variable, with a phone preview](/images/plugins/zoho-crm/image-15.png)
 
 **Send RCS Message (Workflow Basis)**
 
@@ -160,11 +160,11 @@ Messages can be sent from the following supported modules: **Contacts**, **Accou
 
 The message will be sent automatically according to the workflow configuration.
 
-![Image](/images/plugins/zoho-crm/image-16.png "Image")
+![Create New Rule dialog in Zoho CRM workflow rules, with Leads as the module and a rule name and description filled in](/images/plugins/zoho-crm/image-16.png)
 
-![Image](/images/plugins/zoho-crm/image-17.png "Image")
+![Zoho CRM workflow rule with Instant Actions open on the custom actions SendOnextelSMS, SendOnextelWhatsApp and SendOnextelRCS](/images/plugins/zoho-crm/image-17.png)
 
-![Image](/images/plugins/zoho-crm/image-18.png "Image")
+![SendOnextelRCS workflow action with an RCS template whose variable is mapped to the Mobile field, and a phone preview](/images/plugins/zoho-crm/image-18.png)
 
  **Step 5: DLR Reports**
 
@@ -172,18 +172,18 @@ All messages sent via RCS and WhatsApp — whether triggered on a record basis o
 
 Each entry can be previewed using the **Preview Message** button at the top right of the report.
 
-![Image](/images/plugins/zoho-crm/image-21.png "Image")
+![A sent message in the OneXtel WhatsApp Report module, with its message ID, sender, Read status and template components](/images/plugins/zoho-crm/image-21.png)
 
-![Image](/images/plugins/zoho-crm/image-20.png "Image")
+![Preview Message window for an RCS report entry, with the message ID, template name, status and a phone preview of the rich card](/images/plugins/zoho-crm/image-20.png)
 
-![Image](/images/plugins/zoho-crm/image-19.png "Image")
+![A sent message in the OneXtel RCS Report module, with its message ID, sender, template name and Read status](/images/plugins/zoho-crm/image-19.png)
 
-![Image](/images/plugins/zoho-crm/image-22.png "Image")
+![Preview Message window for a WhatsApp report entry, with the message ID, sender, Read status and a phone preview](/images/plugins/zoho-crm/image-22.png)
 
 ## **Step 6: Inbound Message Reports**
 
 Inbound messages received via RCS and WhatsApp are also logged in the **OneXtel RCS Report** and **OneXtel WhatsApp Report** modules, with a preview option available for each message.<br />
 
-![Image](/images/plugins/zoho-crm/image-23.png "Image")
+![Preview Message window for an inbound WhatsApp message, with the message ID, the sender's number and a phone preview](/images/plugins/zoho-crm/image-23.png)
 
  
