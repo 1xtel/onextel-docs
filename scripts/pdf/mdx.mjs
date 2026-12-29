@@ -119,6 +119,8 @@ export function createRenderer({ highlighter, theme, resolveLink, resolveImage, 
         case "Icon": return null;
         // Partner logos on the plugin pages are decoration; the text beside them names the partner.
         case "PartnerGrid": case "PartnerMark": return null;
+        // The PDF is read by people: print what the site shows them and skip what only AI tools get.
+        case "Visibility": return a.for === "agents" ? null : h("div", kids());
       }
       const source = imported.get(name);
       if (source && /\.mdx?$/.test(source) && !inlining.has(source)) {
