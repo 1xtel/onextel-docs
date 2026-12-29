@@ -2,6 +2,7 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
   "name": "OneXtel",
+  "description": "Guides and API reference for OneXtel's enterprise messaging platform: send WhatsApp, RCS, SMS and Truecaller messages by API, from the OneXtel portal or from your CRM.",
   "colors": {
     "primary": "#252E6A",
     "light": "#A9B4F0",
@@ -28,6 +29,28 @@
     "content": "**Beta documentation, for internal review.** Do not share this site with customers.",
     "type": "warning",
     "dismissible": false
+  },
+  "seo": {
+    "metatags": {
+      "robots": "noindex"
+    },
+    "organization": {
+      "id": "https://onextel.com/#organization",
+      "name": "OneXtel",
+      "legalName": "OneXtel Limited",
+      "url": "https://onextel.com",
+      "sameAs": [
+        "https://www.linkedin.com/company/14525405/",
+        "https://www.instagram.com/onextel_media"
+      ]
+    }
+  },
+  "markdown": {
+    "instructions": [
+      "Authentication differs by OneXtel API. Before you write a request, read https://docs.onexaura.com/api-reference/authentication.md for the host to call and where to send the API key.",
+      "The omnichannel, WhatsApp, RCS and India SMS send APIs use https://api.onexaura.com with the key in an `apikey` header. A key carries one account type, so use a key that matches the channel you send on.",
+      "Write the key as YOUR_API_KEY in code samples. Never ask a user to paste a real API key into a chat."
+    ]
   },
   "navigation": {
     "global": {
