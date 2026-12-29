@@ -204,6 +204,7 @@ def parse_page(rel):
             "method": method, "path": url, "server": server, "summary": name,
             "page": rel, "params": params, "requests": requests,
             "responses": responses, "curl_query": curl_query,
+            "form_keys": set(re.findall(r"--form(?:-string)? '(\w+)=", section)),
         })
     return ops
 
@@ -254,8 +255,12 @@ def build_operation(ops):
     examples = [ex for op in ops for ex in op["requests"]]
     if multipart:
         props, required = {}, []
+        # Only the fields the cURL sends as form fields: the page also lists the keys inside `data`.
+        form_keys = set().union(*(op["form_keys"] for op in ops))
         for p in body_params:
             _, pname, ptype, attrs, desc = p.groups()
+            if form_keys and pname not in form_keys:
+                continue
             props[pname] = {"type": "string", "description": clean(desc)}
             if ptype == "file":
                 props[pname]["format"] = "binary"

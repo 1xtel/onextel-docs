@@ -119,26 +119,40 @@ remote file.
 
 ## Response
 
-```json
+OneXtel accepts the template with a `202`, and it stays `Pending` until Meta approves or rejects it.
+Check the result with [Fetch WhatsApp Templates](/api-reference/whatsapp/templates-fetch).
+
+<CodeGroup>
+
+```json Accepted
 {
-  "status": 200,
-  "description": {
-    "message": "success"
-  }
+  "success": true,
+  "status_code": 202,
+  "status": "Pending"
 }
 ```
 
-<ResponseField name="status" type="integer">
-  HTTP-style status code. `200` on success.
+```json Missing field
+{
+  "status": 400,
+  "description": "Missing required form attribute: waba_id"
+}
+```
+
+</CodeGroup>
+
+<ResponseField name="success" type="boolean">
+  `true` when the template was accepted.
 </ResponseField>
-<ResponseField name="description" type="object">
-  Wrapper object for the result message.
-  <Expandable title="description">
-    <ResponseField name="description.message" type="string">
-      `"success"` on success, or an error description on failure, such as
-      `"Required fields are missing, or the template does not exist."` on a 400 response.
-    </ResponseField>
-  </Expandable>
+<ResponseField name="status_code" type="integer">
+  `202` when the template was accepted. Matches the HTTP status.
+</ResponseField>
+<ResponseField name="status" type="string">
+  Approval status of the new template, for example `Pending`. When a form field is missing, `status`
+  is the error code instead, as an integer.
+</ResponseField>
+<ResponseField name="description" type="string">
+  Error responses only. Says which form field is missing.
 </ResponseField>
 
 ## Template types

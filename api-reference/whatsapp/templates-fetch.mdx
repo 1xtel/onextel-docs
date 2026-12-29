@@ -40,7 +40,7 @@ POST /oapi/templates/fetch
   WhatsApp Business Account (WABA) identifier.
 </ParamField>
 <ParamField body="pageNo" type="integer" required>
-  Page number for pagination. Must be a non-negative integer.
+  Page number, starting at `1`.
 </ParamField>
 <ParamField body="limit" type="integer" required>
   Number of records to return per page.
@@ -81,7 +81,7 @@ curl --location 'https://api.onexaura.com/oapi/templates/fetch' \
     "templateName": "lto_00012",
     "language": "en_US",
     "status": "pending",
-    "pageNo": 0,
+    "pageNo": 1,
     "limit": 5
 }'
 ```
@@ -91,8 +91,9 @@ curl --location 'https://api.onexaura.com/oapi/templates/fetch' \
 ```json
 {
   "page_details": {
-    "pageNo": 0,
-    "limit": 5
+    "pageNo": 1,
+    "limit": 5,
+    "total_count": 1
   },
   "data": [
     {
@@ -137,20 +138,28 @@ curl --location 'https://api.onexaura.com/oapi/templates/fetch' \
       "created_on": "2025-10-22T12:02:28.963",
       "updated_on": "2025-10-31T06:21:05.142",
       "previous_category": null,
-      "quality_score": null
+      "quality_score": null,
+      "rejected_reason": null,
+      "cta_url_link_tracking_opted_out": false,
+      "meta_template_id": "1521226662554788",
+      "template_type": "TEMPLATE",
+      "waba_id": "YOUR_WABA_ID"
     }
   ]
 }
 ```
 
 <ResponseField name="page_details" type="object">
-  Echoes back the pagination request.
+  The page you asked for, and how many templates match in total.
   <Expandable title="page_details">
     <ResponseField name="page_details.pageNo" type="integer">
       Page number returned.
     </ResponseField>
     <ResponseField name="page_details.limit" type="integer">
       Page size returned.
+    </ResponseField>
+    <ResponseField name="page_details.total_count" type="integer">
+      Number of templates that match the filter, across all pages.
     </ResponseField>
   </Expandable>
 </ResponseField>
@@ -190,6 +199,25 @@ curl --location 'https://api.onexaura.com/oapi/templates/fetch' \
     </ResponseField>
     <ResponseField name="quality_score" type="string | null">
       Meta quality rating; `null` if not yet scored.
+    </ResponseField>
+    <ResponseField name="rejected_reason" type="string | null">
+      Meta's reason for rejecting the template, when it gives one.
+    </ResponseField>
+    <ResponseField name="cta_url_link_tracking_opted_out" type="boolean | null">
+      `true` when Meta doesn't track taps on the template's URL button.
+    </ResponseField>
+    <ResponseField name="meta_template_id" type="string">
+      Meta template ID. The same value as `id`.
+    </ResponseField>
+    <ResponseField name="template_type" type="string">
+      `MEDIA_TEMPLATE` when the template, or the first card of its carousel, has a header.
+      `TEMPLATE` when it doesn't.
+    </ResponseField>
+    <ResponseField name="media_type" type="string">
+      Format of that header, for example `IMAGE`. Returned only for `MEDIA_TEMPLATE`.
+    </ResponseField>
+    <ResponseField name="waba_id" type="string">
+      WhatsApp Business Account the template belongs to.
     </ResponseField>
   </Expandable>
 </ResponseField>
