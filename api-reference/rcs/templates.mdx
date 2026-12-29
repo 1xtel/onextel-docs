@@ -594,7 +594,7 @@ curl --location 'https://api.onexaura.com/oapi/templates/fetch' \
 </ParamField>
 
 <ParamField body="pageNo" type="integer" required>
-  Page number for pagination. Must be a non-negative integer.
+  Page number, starting at `1`.
 </ParamField>
 
 <ParamField body="limit" type="integer" required>
@@ -611,7 +611,7 @@ curl --location 'https://api.onexaura.com/oapi/templates/fetch' \
   "status": "approved",
   "createdDate": "2025-06-23 12:02:28",
   "templateName": "store_carousel",
-  "pageNo": 0,
+  "pageNo": 1,
   "limit": 1
 }
 ```
@@ -621,8 +621,9 @@ curl --location 'https://api.onexaura.com/oapi/templates/fetch' \
 ```json
 {
   "page_details": {
-    "pageNo": 0,
-    "limit": 1
+    "pageNo": 1,
+    "limit": 1,
+    "total_count": 1
   },
   "data": [
     {
@@ -680,7 +681,8 @@ curl --location 'https://api.onexaura.com/oapi/templates/fetch' \
 ```
 
 <ResponseField name="page_details" type="object">
-  Pagination metadata echoing the requested `pageNo` and `limit`.
+  The `pageNo` and `limit` you asked for, and `total_count`: the number of templates that match,
+  across all pages.
 </ResponseField>
 
 <ResponseField name="data" type="array">

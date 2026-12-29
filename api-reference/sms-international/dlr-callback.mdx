@@ -10,6 +10,8 @@ import { PostmanButton } from '/snippets/download-button.jsx';
 
 After delivery, OneXtel sends a callback (DLR) as a `POST` request to your configured URL, with the final delivery state of the message.
 
+This is a request OneXtel sends to you, not an endpoint you call. Your URL must accept `POST`: one that allows only `GET` answers `405 Method Not Allowed`.
+
 <Note>
   This receipt uses **UPPERCASE** field names. SMS sent to India produces a different receipt. See the [India DLR callback](/api-reference/sms/dlr-callback).
 </Note>
@@ -26,7 +28,7 @@ After delivery, OneXtel sends a callback (DLR) as a `POST` request to your confi
   "ERRORCODE": "000",
   "ERRORDESP": "DELIVRD",
   "CLIENTMSID": "123456789",
-  "MOBILENUMBER": "971502829916"
+  "MOBILENUMBER": "971500000000"
 }
 ```
 

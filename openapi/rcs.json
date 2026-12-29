@@ -653,132 +653,13 @@
                   "multimedia_files": {
                     "type": "string",
                     "format": "binary"
-                  },
-                  "name": {
-                    "type": "string"
-                  },
-                  "type": {
-                    "type": "string"
-                  },
-                  "suggestions": {
-                    "type": "string"
-                  },
-                  "suggestionType": {
-                    "type": "string"
-                  },
-                  "displayText": {
-                    "type": "string"
-                  },
-                  "postback": {
-                    "type": "string"
-                  },
-                  "url": {
-                    "type": "string"
-                  },
-                  "phoneNumber": {
-                    "type": "string"
-                  },
-                  "label": {
-                    "type": "string"
-                  },
-                  "latitude": {
-                    "type": "string"
-                  },
-                  "longitude": {
-                    "type": "string"
-                  },
-                  "query": {
-                    "type": "string"
-                  },
-                  "title": {
-                    "type": "string"
-                  },
-                  "startTime": {
-                    "type": "string"
-                  },
-                  "endTime": {
-                    "type": "string"
-                  },
-                  "timeZone": {
-                    "type": "string"
-                  },
-                  "textMessageContent": {
-                    "type": "string"
-                  },
-                  "documentUrl": {
-                    "type": "string"
-                  },
-                  "messageOrder": {
-                    "type": "string"
-                  },
-                  "orientation": {
-                    "type": "string"
-                  },
-                  "height": {
-                    "type": "string"
-                  },
-                  "alignment": {
-                    "type": "string"
-                  },
-                  "standAlone": {
-                    "type": "string"
-                  },
-                  "mediaUrl": {
-                    "type": "string"
-                  },
-                  "fileName": {
-                    "type": "string"
-                  },
-                  "cardTitle": {
-                    "type": "string"
-                  },
-                  "cardDescription": {
-                    "type": "string"
-                  },
-                  "width": {
-                    "type": "string"
-                  },
-                  "carouselList": {
-                    "type": "string"
-                  },
-                  "templateState": {
-                    "type": "string"
                   }
                 },
                 "required": [
                   "data",
                   "sender_profile_name",
                   "update_by",
-                  "message_type",
-                  "name",
-                  "type",
-                  "suggestionType",
-                  "displayText",
-                  "postback",
-                  "name",
-                  "type",
-                  "textMessageContent",
-                  "type",
-                  "documentUrl",
-                  "messageOrder",
-                  "textMessageContent",
-                  "name",
-                  "type",
-                  "orientation",
-                  "height",
-                  "alignment",
-                  "standAlone",
-                  "mediaUrl",
-                  "cardTitle",
-                  "cardDescription",
-                  "name",
-                  "type",
-                  "width",
-                  "height",
-                  "carouselList",
-                  "mediaUrl",
-                  "cardTitle",
-                  "cardDescription"
+                  "message_type"
                 ]
               }
             }
@@ -853,7 +734,7 @@
                     "status": "approved",
                     "createdDate": "2025-06-23 12:02:28",
                     "templateName": "store_carousel",
-                    "pageNo": 0,
+                    "pageNo": 1,
                     "limit": 1
                   }
                 }

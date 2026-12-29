@@ -41,38 +41,28 @@
                         "clientsmsid": {
                           "type": "string"
                         }
-                      }
+                      },
+                      "required": [
+                        "from",
+                        "to",
+                        "body"
+                      ]
                     }
-                  },
-                  "from": {
-                    "type": "string"
-                  },
-                  "to": {
-                    "type": "string"
-                  },
-                  "body": {
-                    "type": "string"
-                  },
-                  "clientsmsid": {
-                    "type": "string"
                   }
                 },
                 "required": [
-                  "key",
-                  "from",
-                  "to",
-                  "body"
+                  "key"
                 ]
               },
               "examples": {
                 "single-submission": {
                   "summary": "Single submission",
                   "value": {
-                    "key": "XXXXXX",
+                    "key": "YOUR_API_KEY",
                     "listsms": [
                       {
                         "from": "Verify",
-                        "to": "mobile number",
+                        "to": "971500000000",
                         "body": "Your verification code is 1234",
                         "clientsmsid": "123456789"
                       }
@@ -82,31 +72,31 @@
                 "multiple-submission": {
                   "summary": "Multiple submission",
                   "value": {
-                    "key": "XXXXXX",
+                    "key": "YOUR_API_KEY",
                     "listsms": [
                       {
                         "from": "ONEXTL",
-                        "to": "9898989898",
+                        "to": "971500000001",
                         "body": "Your verification otp is 192031",
-                        "clientsmsid": "123456789"
+                        "clientsmsid": "123456781"
                       },
                       {
                         "from": "ONEXTL",
-                        "to": "9898989898",
+                        "to": "971500000002",
                         "body": "Your verification otp is 192031",
-                        "clientsmsid": "123456789"
+                        "clientsmsid": "123456782"
                       },
                       {
                         "from": "ONEXTL",
-                        "to": "9898989898",
+                        "to": "971500000003",
                         "body": "Your verification otp is 192031",
-                        "clientsmsid": "123456789"
+                        "clientsmsid": "123456783"
                       },
                       {
                         "from": "ONEXTL",
-                        "to": "9898989898",
+                        "to": "971500000004",
                         "body": "Your verification otp is 192031",
-                        "clientsmsid": "123456789"
+                        "clientsmsid": "123456784"
                       }
                     ]
                   }
@@ -146,10 +136,10 @@
                               "mobileno": {
                                 "type": "string"
                               },
-                              "status": {
+                              "clientsmsid": {
                                 "type": "string"
                               },
-                              "clientsmsid": {
+                              "status": {
                                 "type": "string"
                               }
                             }
@@ -170,7 +160,8 @@
                             "code": 0,
                             "messageid": "36NHM9t0WzRM9VtK4n7iI7Yd2Da",
                             "messagepartids": [],
-                            "mobileno": "971502829916",
+                            "mobileno": "971500000000",
+                            "clientsmsid": "123456789",
                             "status": "success"
                           }
                         ]

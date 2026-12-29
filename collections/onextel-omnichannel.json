@@ -2712,6 +2712,12 @@
                       "type": "text",
                       "value": "{\n  \"name\": \"{{wa_tpl_order_update}}\",\n  \"category\": \"UTILITY\",\n  \"language\": \"en_US\",\n  \"parameter_format\": \"POSITIONAL\",\n  \"components\": [\n    {\n      \"type\": \"BODY\",\n      \"text\": \"Hi {{1}}, your order {{2}} has shipped.\",\n      \"example\": {\n        \"body_text\": [\n          [\n            \"Asha\",\n            \"48213\"\n          ]\n        ]\n      }\n    },\n    {\n      \"type\": \"FOOTER\",\n      \"text\": \"Thank you for shopping with us\"\n    }\n  ]\n}",
                       "description": "The template, as JSON text"
+                    },
+                    {
+                      "key": "waba_id",
+                      "type": "text",
+                      "value": "{{wabaId}}",
+                      "description": "WhatsApp Business Account ID the template is created under"
                     }
                   ]
                 }
@@ -2753,12 +2759,18 @@
                           "type": "text",
                           "value": "{\n  \"name\": \"{{wa_tpl_order_update}}\",\n  \"category\": \"UTILITY\",\n  \"language\": \"en_US\",\n  \"parameter_format\": \"POSITIONAL\",\n  \"components\": [\n    {\n      \"type\": \"BODY\",\n      \"text\": \"Hi {{1}}, your order {{2}} has shipped.\",\n      \"example\": {\n        \"body_text\": [\n          [\n            \"Asha\",\n            \"48213\"\n          ]\n        ]\n      }\n    },\n    {\n      \"type\": \"FOOTER\",\n      \"text\": \"Thank you for shopping with us\"\n    }\n  ]\n}",
                           "description": "The template, as JSON text"
+                        },
+                        {
+                          "key": "waba_id",
+                          "type": "text",
+                          "value": "{{wabaId}}",
+                          "description": "WhatsApp Business Account ID the template is created under"
                         }
                       ]
                     }
                   },
-                  "status": "OK",
-                  "code": 200,
+                  "status": "Accepted",
+                  "code": 202,
                   "_postman_previewlanguage": "json",
                   "header": [
                     {
@@ -2767,7 +2779,7 @@
                     }
                   ],
                   "cookie": [],
-                  "body": "{\n  \"status\": 200,\n  \"description\": {\n    \"message\": \"success\"\n  }\n}"
+                  "body": "{\n  \"success\": true,\n  \"status_code\": 202,\n  \"status\": \"Pending\"\n}"
                 }
               ]
             },
@@ -2807,6 +2819,12 @@
                       "type": "text",
                       "value": "{\n  \"name\": \"{{wa_tpl_order_update_named}}\",\n  \"category\": \"UTILITY\",\n  \"language\": \"en_US\",\n  \"parameter_format\": \"NAMED\",\n  \"components\": [\n    {\n      \"type\": \"BODY\",\n      \"text\": \"Hi {{customer_name}}, your order {{order_id}} has shipped.\",\n      \"example\": {\n        \"body_text_named_params\": [\n          {\n            \"param_name\": \"customer_name\",\n            \"example\": \"Asha\"\n          },\n          {\n            \"param_name\": \"order_id\",\n            \"example\": \"48213\"\n          }\n        ]\n      }\n    }\n  ]\n}",
                       "description": "The template, as JSON text"
+                    },
+                    {
+                      "key": "waba_id",
+                      "type": "text",
+                      "value": "{{wabaId}}",
+                      "description": "WhatsApp Business Account ID the template is created under"
                     }
                   ]
                 }
@@ -2849,6 +2867,12 @@
                       "type": "text",
                       "value": "{\n  \"name\": \"{{wa_tpl_sale_text_header}}\",\n  \"category\": \"MARKETING\",\n  \"language\": \"en_US\",\n  \"parameter_format\": \"POSITIONAL\",\n  \"components\": [\n    {\n      \"type\": \"HEADER\",\n      \"format\": \"TEXT\",\n      \"text\": \"Hello {{1}}\",\n      \"example\": {\n        \"header_text\": [\n          \"Asha\"\n        ]\n      }\n    },\n    {\n      \"type\": \"BODY\",\n      \"text\": \"Our sale starts on {{1}}. See you there.\",\n      \"example\": {\n        \"body_text\": [\n          [\n            \"Friday\"\n          ]\n        ]\n      }\n    }\n  ]\n}",
                       "description": "The template, as JSON text"
+                    },
+                    {
+                      "key": "waba_id",
+                      "type": "text",
+                      "value": "{{wabaId}}",
+                      "description": "WhatsApp Business Account ID the template is created under"
                     }
                   ]
                 }
@@ -2891,6 +2915,12 @@
                       "type": "text",
                       "value": "{\n  \"name\": \"{{wa_tpl_offer_image}}\",\n  \"category\": \"MARKETING\",\n  \"language\": \"en_US\",\n  \"parameter_format\": \"POSITIONAL\",\n  \"components\": [\n    {\n      \"type\": \"HEADER\",\n      \"format\": \"IMAGE\",\n      \"example\": {\n        \"url\": \"{{imageUrl}}\"\n      }\n    },\n    {\n      \"type\": \"BODY\",\n      \"text\": \"Hi {{1}}, enjoy {{2}} off this week.\",\n      \"example\": {\n        \"body_text\": [\n          [\n            \"Asha\",\n            \"20%\"\n          ]\n        ]\n      }\n    },\n    {\n      \"type\": \"FOOTER\",\n      \"text\": \"Reply STOP to opt out\"\n    }\n  ]\n}",
                       "description": "The template, as JSON text"
+                    },
+                    {
+                      "key": "waba_id",
+                      "type": "text",
+                      "value": "{{wabaId}}",
+                      "description": "WhatsApp Business Account ID the template is created under"
                     },
                     {
                       "key": "file",
@@ -2942,6 +2972,12 @@
                       "description": "The template, as JSON text"
                     },
                     {
+                      "key": "waba_id",
+                      "type": "text",
+                      "value": "{{wabaId}}",
+                      "description": "WhatsApp Business Account ID the template is created under"
+                    },
+                    {
                       "key": "file",
                       "type": "file",
                       "src": [],
@@ -2991,6 +3027,12 @@
                       "description": "The template, as JSON text"
                     },
                     {
+                      "key": "waba_id",
+                      "type": "text",
+                      "value": "{{wabaId}}",
+                      "description": "WhatsApp Business Account ID the template is created under"
+                    },
+                    {
                       "key": "file",
                       "type": "file",
                       "src": [],
@@ -3038,6 +3080,12 @@
                       "type": "text",
                       "value": "{\n  \"name\": \"{{wa_tpl_delivery_location}}\",\n  \"category\": \"UTILITY\",\n  \"language\": \"en_US\",\n  \"parameter_format\": \"POSITIONAL\",\n  \"components\": [\n    {\n      \"type\": \"HEADER\",\n      \"format\": \"LOCATION\"\n    },\n    {\n      \"type\": \"BODY\",\n      \"text\": \"Hi {{1}}, your order is ready to collect here.\",\n      \"example\": {\n        \"body_text\": [\n          [\n            \"Asha\"\n          ]\n        ]\n      }\n    }\n  ]\n}",
                       "description": "The template, as JSON text"
+                    },
+                    {
+                      "key": "waba_id",
+                      "type": "text",
+                      "value": "{{wabaId}}",
+                      "description": "WhatsApp Business Account ID the template is created under"
                     }
                   ]
                 }
@@ -3080,6 +3128,12 @@
                       "type": "text",
                       "value": "{\n  \"name\": \"{{wa_tpl_confirm_slot}}\",\n  \"category\": \"UTILITY\",\n  \"language\": \"en_US\",\n  \"parameter_format\": \"POSITIONAL\",\n  \"components\": [\n    {\n      \"type\": \"BODY\",\n      \"text\": \"Hi {{1}}, is {{2}} fine for delivery?\",\n      \"example\": {\n        \"body_text\": [\n          [\n            \"Asha\",\n            \"10 am tomorrow\"\n          ]\n        ]\n      }\n    },\n    {\n      \"type\": \"BUTTONS\",\n      \"buttons\": [\n        {\n          \"type\": \"QUICK_REPLY\",\n          \"text\": \"Yes\"\n        },\n        {\n          \"type\": \"QUICK_REPLY\",\n          \"text\": \"No\"\n        }\n      ]\n    }\n  ]\n}",
                       "description": "The template, as JSON text"
+                    },
+                    {
+                      "key": "waba_id",
+                      "type": "text",
+                      "value": "{{wabaId}}",
+                      "description": "WhatsApp Business Account ID the template is created under"
                     }
                   ]
                 }
@@ -3122,6 +3176,12 @@
                       "type": "text",
                       "value": "{\n  \"name\": \"{{wa_tpl_track_order}}\",\n  \"category\": \"UTILITY\",\n  \"language\": \"en_US\",\n  \"parameter_format\": \"POSITIONAL\",\n  \"cta_url_link_tracking_opted_out\": true,\n  \"components\": [\n    {\n      \"type\": \"BODY\",\n      \"text\": \"Hi {{1}}, your order is on its way.\",\n      \"example\": {\n        \"body_text\": [\n          [\n            \"Asha\"\n          ]\n        ]\n      }\n    },\n    {\n      \"type\": \"BUTTONS\",\n      \"buttons\": [\n        {\n          \"type\": \"URL\",\n          \"text\": \"Track order\",\n          \"url\": \"https://example.com/track/{{1}}\",\n          \"example\": [\n            \"https://example.com/track/48213\"\n          ]\n        },\n        {\n          \"type\": \"PHONE_NUMBER\",\n          \"text\": \"Call us\",\n          \"phone_number\": \"+{{recipient1}}\"\n        }\n      ]\n    }\n  ]\n}",
                       "description": "The template, as JSON text"
+                    },
+                    {
+                      "key": "waba_id",
+                      "type": "text",
+                      "value": "{{wabaId}}",
+                      "description": "WhatsApp Business Account ID the template is created under"
                     }
                   ]
                 }
@@ -3164,6 +3224,12 @@
                       "type": "text",
                       "value": "{\n  \"name\": \"{{wa_tpl_coupon_offer}}\",\n  \"category\": \"MARKETING\",\n  \"language\": \"en_US\",\n  \"parameter_format\": \"POSITIONAL\",\n  \"components\": [\n    {\n      \"type\": \"BODY\",\n      \"text\": \"Hi {{1}}, use code {{2}} for {{3}} off.\",\n      \"example\": {\n        \"body_text\": [\n          [\n            \"Asha\",\n            \"OFFER20\",\n            \"20%\"\n          ]\n        ]\n      }\n    },\n    {\n      \"type\": \"BUTTONS\",\n      \"buttons\": [\n        {\n          \"type\": \"COPY_CODE\",\n          \"example\": \"OFFER20\"\n        }\n      ]\n    }\n  ]\n}",
                       "description": "The template, as JSON text"
+                    },
+                    {
+                      "key": "waba_id",
+                      "type": "text",
+                      "value": "{{wabaId}}",
+                      "description": "WhatsApp Business Account ID the template is created under"
                     }
                   ]
                 }
@@ -3206,6 +3272,12 @@
                       "type": "text",
                       "value": "{\n  \"name\": \"{{wa_tpl_otp_copy_code}}\",\n  \"category\": \"AUTHENTICATION\",\n  \"language\": \"en_US\",\n  \"message_send_ttl_seconds\": 600,\n  \"components\": [\n    {\n      \"type\": \"BODY\",\n      \"add_security_recommendation\": true\n    },\n    {\n      \"type\": \"FOOTER\",\n      \"code_expiration_minutes\": 10\n    },\n    {\n      \"type\": \"BUTTONS\",\n      \"buttons\": [\n        {\n          \"type\": \"OTP\",\n          \"otp_type\": \"COPY_CODE\",\n          \"text\": \"Copy code\"\n        }\n      ]\n    }\n  ]\n}",
                       "description": "The template, as JSON text"
+                    },
+                    {
+                      "key": "waba_id",
+                      "type": "text",
+                      "value": "{{wabaId}}",
+                      "description": "WhatsApp Business Account ID the template is created under"
                     }
                   ]
                 }
@@ -3248,6 +3320,12 @@
                       "type": "text",
                       "value": "{\n  \"name\": \"{{wa_tpl_otp_one_tap}}\",\n  \"category\": \"AUTHENTICATION\",\n  \"language\": \"en_US\",\n  \"message_send_ttl_seconds\": 600,\n  \"components\": [\n    {\n      \"type\": \"BODY\",\n      \"add_security_recommendation\": true\n    },\n    {\n      \"type\": \"FOOTER\",\n      \"code_expiration_minutes\": 10\n    },\n    {\n      \"type\": \"BUTTONS\",\n      \"buttons\": [\n        {\n          \"type\": \"OTP\",\n          \"otp_type\": \"ONE_TAP\",\n          \"text\": \"Copy code\",\n          \"autofill_text\": \"Autofill\",\n          \"package_name\": \"com.example.app\",\n          \"signature_hash\": \"K8a/AINcGX7\"\n        }\n      ]\n    }\n  ]\n}",
                       "description": "The template, as JSON text"
+                    },
+                    {
+                      "key": "waba_id",
+                      "type": "text",
+                      "value": "{{wabaId}}",
+                      "description": "WhatsApp Business Account ID the template is created under"
                     }
                   ]
                 }
@@ -3290,6 +3368,12 @@
                       "type": "text",
                       "value": "{\n  \"name\": \"{{wa_tpl_otp_zero_tap}}\",\n  \"category\": \"AUTHENTICATION\",\n  \"language\": \"en_US\",\n  \"message_send_ttl_seconds\": 600,\n  \"components\": [\n    {\n      \"type\": \"BODY\",\n      \"add_security_recommendation\": true\n    },\n    {\n      \"type\": \"FOOTER\",\n      \"code_expiration_minutes\": 10\n    },\n    {\n      \"type\": \"BUTTONS\",\n      \"buttons\": [\n        {\n          \"type\": \"OTP\",\n          \"otp_type\": \"ZERO_TAP\",\n          \"text\": \"Copy code\",\n          \"autofill_text\": \"Autofill\",\n          \"zero_tap_terms_accepted\": true,\n          \"package_name\": \"com.example.app\",\n          \"signature_hash\": \"K8a/AINcGX7\"\n        }\n      ]\n    }\n  ]\n}",
                       "description": "The template, as JSON text"
+                    },
+                    {
+                      "key": "waba_id",
+                      "type": "text",
+                      "value": "{{wabaId}}",
+                      "description": "WhatsApp Business Account ID the template is created under"
                     }
                   ]
                 }
@@ -3332,6 +3416,12 @@
                       "type": "text",
                       "value": "{\n  \"name\": \"{{wa_tpl_limited_time_offer}}\",\n  \"category\": \"MARKETING\",\n  \"language\": \"en_US\",\n  \"parameter_format\": \"POSITIONAL\",\n  \"message_send_ttl_seconds\": 43200,\n  \"components\": [\n    {\n      \"type\": \"HEADER\",\n      \"format\": \"IMAGE\",\n      \"example\": {\n        \"url\": \"{{imageUrl}}\"\n      }\n    },\n    {\n      \"type\": \"LIMITED_TIME_OFFER\",\n      \"limited_time_offer\": {\n        \"text\": \"Ends tonight\",\n        \"has_expiration\": true\n      }\n    },\n    {\n      \"type\": \"BODY\",\n      \"text\": \"Hi {{1}}, get 20% off with code OFFER20.\",\n      \"example\": {\n        \"body_text\": [\n          [\n            \"Asha\"\n          ]\n        ]\n      }\n    },\n    {\n      \"type\": \"BUTTONS\",\n      \"buttons\": [\n        {\n          \"type\": \"COPY_CODE\",\n          \"example\": \"OFFER20\"\n        },\n        {\n          \"type\": \"URL\",\n          \"text\": \"Shop now\",\n          \"url\": \"https://example.com/shop?offer={{1}}\",\n          \"example\": [\n            \"https://example.com/shop?offer=OFFER20\"\n          ]\n        }\n      ]\n    }\n  ]\n}",
                       "description": "The template, as JSON text"
+                    },
+                    {
+                      "key": "waba_id",
+                      "type": "text",
+                      "value": "{{wabaId}}",
+                      "description": "WhatsApp Business Account ID the template is created under"
                     },
                     {
                       "key": "file",
@@ -3383,6 +3473,12 @@
                       "description": "The template, as JSON text"
                     },
                     {
+                      "key": "waba_id",
+                      "type": "text",
+                      "value": "{{wabaId}}",
+                      "description": "WhatsApp Business Account ID the template is created under"
+                    },
+                    {
                       "key": "file",
                       "type": "file",
                       "src": [],
@@ -3430,6 +3526,12 @@
                       "type": "text",
                       "value": "{\n  \"name\": \"{{wa_tpl_product_carousel}}\",\n  \"category\": \"MARKETING\",\n  \"language\": \"en_US\",\n  \"parameter_format\": \"POSITIONAL\",\n  \"components\": [\n    {\n      \"type\": \"BODY\",\n      \"text\": \"Hi {{1}}, back in stock.\",\n      \"example\": {\n        \"body_text\": [\n          [\n            \"Asha\"\n          ]\n        ]\n      }\n    },\n    {\n      \"type\": \"CAROUSEL\",\n      \"cards\": [\n        {\n          \"components\": [\n            {\n              \"type\": \"HEADER\",\n              \"format\": \"PRODUCT\"\n            },\n            {\n              \"type\": \"BUTTONS\",\n              \"buttons\": [\n                {\n                  \"type\": \"SPM\",\n                  \"text\": \"View\"\n                }\n              ]\n            }\n          ]\n        },\n        {\n          \"components\": [\n            {\n              \"type\": \"HEADER\",\n              \"format\": \"PRODUCT\"\n            },\n            {\n              \"type\": \"BUTTONS\",\n              \"buttons\": [\n                {\n                  \"type\": \"SPM\",\n                  \"text\": \"View\"\n                }\n              ]\n            }\n          ]\n        }\n      ]\n    }\n  ]\n}",
                       "description": "The template, as JSON text"
+                    },
+                    {
+                      "key": "waba_id",
+                      "type": "text",
+                      "value": "{{wabaId}}",
+                      "description": "WhatsApp Business Account ID the template is created under"
                     }
                   ]
                 }
@@ -3472,6 +3574,12 @@
                       "type": "text",
                       "value": "{\n  \"name\": \"{{wa_tpl_multi_product}}\",\n  \"category\": \"MARKETING\",\n  \"language\": \"en_US\",\n  \"parameter_format\": \"POSITIONAL\",\n  \"components\": [\n    {\n      \"type\": \"HEADER\",\n      \"format\": \"TEXT\",\n      \"text\": \"Our collection\"\n    },\n    {\n      \"type\": \"BODY\",\n      \"text\": \"Hi {{1}}, see our best sellers.\",\n      \"example\": {\n        \"body_text\": [\n          [\n            \"Asha\"\n          ]\n        ]\n      }\n    },\n    {\n      \"type\": \"BUTTONS\",\n      \"buttons\": [\n        {\n          \"type\": \"MPM\",\n          \"text\": \"View items\"\n        }\n      ]\n    }\n  ]\n}",
                       "description": "The template, as JSON text"
+                    },
+                    {
+                      "key": "waba_id",
+                      "type": "text",
+                      "value": "{{wabaId}}",
+                      "description": "WhatsApp Business Account ID the template is created under"
                     }
                   ]
                 }
@@ -3514,6 +3622,12 @@
                       "type": "text",
                       "value": "{\n  \"name\": \"{{wa_tpl_registration_flow}}\",\n  \"category\": \"UTILITY\",\n  \"language\": \"en_US\",\n  \"parameter_format\": \"POSITIONAL\",\n  \"components\": [\n    {\n      \"type\": \"BODY\",\n      \"text\": \"Hi {{1}}, please complete your registration.\",\n      \"example\": {\n        \"body_text\": [\n          [\n            \"Asha\"\n          ]\n        ]\n      }\n    },\n    {\n      \"type\": \"BUTTONS\",\n      \"buttons\": [\n        {\n          \"type\": \"FLOW\",\n          \"text\": \"Register\",\n          \"flow_id\": \"{{flow_id}}\",\n          \"flow_action\": \"NAVIGATE\",\n          \"navigate_screen\": \"JOIN_NOW\"\n        }\n      ]\n    }\n  ]\n}",
                       "description": "The template, as JSON text"
+                    },
+                    {
+                      "key": "waba_id",
+                      "type": "text",
+                      "value": "{{wabaId}}",
+                      "description": "WhatsApp Business Account ID the template is created under"
                     }
                   ]
                 }
@@ -3556,6 +3670,12 @@
                       "type": "text",
                       "value": "{\n  \"name\": \"{{wa_tpl_order_status}}\",\n  \"category\": \"UTILITY\",\n  \"language\": \"en_US\",\n  \"parameter_format\": \"POSITIONAL\",\n  \"sub_category\": \"ORDER_STATUS\",\n  \"components\": [\n    {\n      \"type\": \"BODY\",\n      \"text\": \"Hi {{1}}, your order {{2}} is now {{3}}.\",\n      \"example\": {\n        \"body_text\": [\n          [\n            \"Asha\",\n            \"48213\",\n            \"shipped\"\n          ]\n        ]\n      }\n    }\n  ]\n}",
                       "description": "The template, as JSON text"
+                    },
+                    {
+                      "key": "waba_id",
+                      "type": "text",
+                      "value": "{{wabaId}}",
+                      "description": "WhatsApp Business Account ID the template is created under"
                     }
                   ]
                 }
@@ -3598,6 +3718,12 @@
                       "type": "text",
                       "value": "{\n  \"name\": \"{{wa_tpl_order_details}}\",\n  \"category\": \"UTILITY\",\n  \"language\": \"en_US\",\n  \"parameter_format\": \"POSITIONAL\",\n  \"sub_category\": \"ORDER_DETAILS\",\n  \"components\": [\n    {\n      \"type\": \"BODY\",\n      \"text\": \"Hi {{1}}, please pay for order {{2}}.\",\n      \"example\": {\n        \"body_text\": [\n          [\n            \"Asha\",\n            \"48213\"\n          ]\n        ]\n      }\n    },\n    {\n      \"type\": \"BUTTONS\",\n      \"buttons\": [\n        {\n          \"type\": \"ORDER_DETAILS\",\n          \"text\": \"Review and Pay\"\n        }\n      ]\n    }\n  ]\n}",
                       "description": "The template, as JSON text"
+                    },
+                    {
+                      "key": "waba_id",
+                      "type": "text",
+                      "value": "{{wabaId}}",
+                      "description": "WhatsApp Business Account ID the template is created under"
                     }
                   ]
                 }
@@ -3640,7 +3766,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"channel\": \"WhatsApp\",\n  \"wabaId\": \"{{wabaId}}\",\n  \"pageNo\": 0,\n  \"limit\": 10,\n  \"status\": \"Approved\"\n}",
+                  "raw": "{\n  \"channel\": \"WhatsApp\",\n  \"wabaId\": \"{{wabaId}}\",\n  \"pageNo\": 1,\n  \"limit\": 10,\n  \"status\": \"Approved\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -3679,7 +3805,7 @@
                     },
                     "body": {
                       "mode": "raw",
-                      "raw": "{\n  \"channel\": \"WhatsApp\",\n  \"wabaId\": \"{{wabaId}}\",\n  \"pageNo\": 0,\n  \"limit\": 10,\n  \"status\": \"Approved\"\n}",
+                      "raw": "{\n  \"channel\": \"WhatsApp\",\n  \"wabaId\": \"{{wabaId}}\",\n  \"pageNo\": 1,\n  \"limit\": 10,\n  \"status\": \"Approved\"\n}",
                       "options": {
                         "raw": {
                           "language": "json"
@@ -3697,7 +3823,7 @@
                     }
                   ],
                   "cookie": [],
-                  "body": "{\n  \"page_details\": {\n    \"pageNo\": 0,\n    \"limit\": 5\n  },\n  \"data\": [\n    {\n      \"id\": \"1521226662554788\",\n      \"name\": \"lto_00012\",\n      \"status\": \"Pending\",\n      \"category\": \"MARKETING\",\n      \"language\": \"en_US\",\n      \"components\": [\n        {\n          \"text\": \"Hi {{1}},\\n\\nYour new order with id - {{2}} has been placed successfully. \\n\\nPlease check below to see the status of your updates.\",\n          \"type\": \"BODY\",\n          \"example\": {\n            \"body_text\": [\n              [\n                \"sarthak\",\n                \"23432\"\n              ]\n            ]\n          }\n        },\n        {\n          \"type\": \"LIMITED_TIME_OFFER\",\n          \"limited_time_offer\": {\n            \"text\": \"Expiring offer!\",\n            \"has_expiration\": true\n          }\n        },\n        {\n          \"type\": \"BUTTONS\",\n          \"buttons\": [\n            {\n              \"text\": \"Copy offer code\",\n              \"type\": \"COPY_CODE\",\n              \"example\": [\n                \"50OFF\"\n              ]\n            },\n            {\n              \"url\": \"https://bitly.com/{{1}}\",\n              \"text\": \"Visit website\",\n              \"type\": \"URL\",\n              \"example\": [\n                \"EXAMPLE\"\n              ]\n            }\n          ]\n        }\n      ],\n      \"parameter_format\": \"POSITIONAL\",\n      \"created_on\": \"2025-10-22T12:02:28.963\",\n      \"updated_on\": \"2025-10-31T06:21:05.142\",\n      \"previous_category\": null,\n      \"quality_score\": null\n    }\n  ]\n}"
+                  "body": "{\n  \"page_details\": {\n    \"pageNo\": 1,\n    \"limit\": 5,\n    \"total_count\": 1\n  },\n  \"data\": [\n    {\n      \"id\": \"1521226662554788\",\n      \"name\": \"lto_00012\",\n      \"status\": \"Pending\",\n      \"category\": \"MARKETING\",\n      \"language\": \"en_US\",\n      \"components\": [\n        {\n          \"text\": \"Hi {{1}},\\n\\nYour new order with id - {{2}} has been placed successfully. \\n\\nPlease check below to see the status of your updates.\",\n          \"type\": \"BODY\",\n          \"example\": {\n            \"body_text\": [\n              [\n                \"sarthak\",\n                \"23432\"\n              ]\n            ]\n          }\n        },\n        {\n          \"type\": \"LIMITED_TIME_OFFER\",\n          \"limited_time_offer\": {\n            \"text\": \"Expiring offer!\",\n            \"has_expiration\": true\n          }\n        },\n        {\n          \"type\": \"BUTTONS\",\n          \"buttons\": [\n            {\n              \"text\": \"Copy offer code\",\n              \"type\": \"COPY_CODE\",\n              \"example\": [\n                \"50OFF\"\n              ]\n            },\n            {\n              \"url\": \"https://bitly.com/{{1}}\",\n              \"text\": \"Visit website\",\n              \"type\": \"URL\",\n              \"example\": [\n                \"EXAMPLE\"\n              ]\n            }\n          ]\n        }\n      ],\n      \"parameter_format\": \"POSITIONAL\",\n      \"created_on\": \"2025-10-22T12:02:28.963\",\n      \"updated_on\": \"2025-10-31T06:21:05.142\",\n      \"previous_category\": null,\n      \"quality_score\": null,\n      \"rejected_reason\": null,\n      \"cta_url_link_tracking_opted_out\": false,\n      \"meta_template_id\": \"1521226662554788\",\n      \"template_type\": \"TEMPLATE\",\n      \"waba_id\": \"YOUR_WABA_ID\"\n    }\n  ]\n}"
                 }
               ]
             },
@@ -6648,6 +6774,24 @@
                       "type": "text",
                       "value": "{\n  \"name\": \"{{rcs_tpl_text}}\",\n  \"type\": \"text_message\",\n  \"textMessageContent\": \"Hi [name], your order has shipped.\"\n}",
                       "description": "The template, as JSON text"
+                    },
+                    {
+                      "key": "sender_profile_name",
+                      "type": "text",
+                      "value": "{{rcssender}}",
+                      "description": "RCS sender profile the template belongs to"
+                    },
+                    {
+                      "key": "message_type",
+                      "type": "text",
+                      "value": "promotional",
+                      "description": "transactional or promotional. Match the type of your sender profile"
+                    },
+                    {
+                      "key": "update_by",
+                      "type": "text",
+                      "value": "api",
+                      "description": "Who is submitting the template"
                     }
                   ]
                 }
@@ -6690,6 +6834,24 @@
                       "type": "text",
                       "value": "{\n  \"name\": \"{{rcs_tpl_reply}}\",\n  \"type\": \"text_message\",\n  \"textMessageContent\": \"Hi [name], your order has shipped.\",\n  \"suggestions\": [\n    {\n      \"suggestionType\": \"reply\",\n      \"displayText\": \"Yes\",\n      \"postback\": \"YES\"\n    }\n  ]\n}",
                       "description": "The template, as JSON text"
+                    },
+                    {
+                      "key": "sender_profile_name",
+                      "type": "text",
+                      "value": "{{rcssender}}",
+                      "description": "RCS sender profile the template belongs to"
+                    },
+                    {
+                      "key": "message_type",
+                      "type": "text",
+                      "value": "promotional",
+                      "description": "transactional or promotional. Match the type of your sender profile"
+                    },
+                    {
+                      "key": "update_by",
+                      "type": "text",
+                      "value": "api",
+                      "description": "Who is submitting the template"
                     }
                   ]
                 }
@@ -6732,6 +6894,24 @@
                       "type": "text",
                       "value": "{\n  \"name\": \"{{rcs_tpl_url}}\",\n  \"type\": \"text_message\",\n  \"textMessageContent\": \"Hi [name], your order has shipped.\",\n  \"suggestions\": [\n    {\n      \"suggestionType\": \"url_action\",\n      \"displayText\": \"Shop now\",\n      \"postback\": \"SHOP\",\n      \"url\": \"https://example.com/shop\"\n    }\n  ]\n}",
                       "description": "The template, as JSON text"
+                    },
+                    {
+                      "key": "sender_profile_name",
+                      "type": "text",
+                      "value": "{{rcssender}}",
+                      "description": "RCS sender profile the template belongs to"
+                    },
+                    {
+                      "key": "message_type",
+                      "type": "text",
+                      "value": "promotional",
+                      "description": "transactional or promotional. Match the type of your sender profile"
+                    },
+                    {
+                      "key": "update_by",
+                      "type": "text",
+                      "value": "api",
+                      "description": "Who is submitting the template"
                     }
                   ]
                 }
@@ -6774,6 +6954,24 @@
                       "type": "text",
                       "value": "{\n  \"name\": \"{{rcs_tpl_dial}}\",\n  \"type\": \"text_message\",\n  \"textMessageContent\": \"Hi [name], your order has shipped.\",\n  \"suggestions\": [\n    {\n      \"suggestionType\": \"dialer_action\",\n      \"displayText\": \"Call us\",\n      \"postback\": \"CALL\",\n      \"phoneNumber\": \"+{{recipient1}}\"\n    }\n  ]\n}",
                       "description": "The template, as JSON text"
+                    },
+                    {
+                      "key": "sender_profile_name",
+                      "type": "text",
+                      "value": "{{rcssender}}",
+                      "description": "RCS sender profile the template belongs to"
+                    },
+                    {
+                      "key": "message_type",
+                      "type": "text",
+                      "value": "promotional",
+                      "description": "transactional or promotional. Match the type of your sender profile"
+                    },
+                    {
+                      "key": "update_by",
+                      "type": "text",
+                      "value": "api",
+                      "description": "Who is submitting the template"
                     }
                   ]
                 }
@@ -6816,6 +7014,24 @@
                       "type": "text",
                       "value": "{\n  \"name\": \"{{rcs_tpl_location}}\",\n  \"type\": \"text_message\",\n  \"textMessageContent\": \"Hi [name], your order has shipped.\",\n  \"suggestions\": [\n    {\n      \"suggestionType\": \"view_location_latlong\",\n      \"displayText\": \"See the store\",\n      \"postback\": \"STORE\",\n      \"label\": \"Main store\",\n      \"latitude\": \"28.6139\",\n      \"longitude\": \"77.2090\"\n    }\n  ]\n}",
                       "description": "The template, as JSON text"
+                    },
+                    {
+                      "key": "sender_profile_name",
+                      "type": "text",
+                      "value": "{{rcssender}}",
+                      "description": "RCS sender profile the template belongs to"
+                    },
+                    {
+                      "key": "message_type",
+                      "type": "text",
+                      "value": "promotional",
+                      "description": "transactional or promotional. Match the type of your sender profile"
+                    },
+                    {
+                      "key": "update_by",
+                      "type": "text",
+                      "value": "api",
+                      "description": "Who is submitting the template"
                     }
                   ]
                 }
@@ -6858,6 +7074,24 @@
                       "type": "text",
                       "value": "{\n  \"name\": \"{{rcs_tpl_find}}\",\n  \"type\": \"text_message\",\n  \"textMessageContent\": \"Hi [name], your order has shipped.\",\n  \"suggestions\": [\n    {\n      \"suggestionType\": \"view_location_query\",\n      \"displayText\": \"Find an ATM\",\n      \"postback\": \"ATM\",\n      \"query\": \"nearest ATM\"\n    }\n  ]\n}",
                       "description": "The template, as JSON text"
+                    },
+                    {
+                      "key": "sender_profile_name",
+                      "type": "text",
+                      "value": "{{rcssender}}",
+                      "description": "RCS sender profile the template belongs to"
+                    },
+                    {
+                      "key": "message_type",
+                      "type": "text",
+                      "value": "promotional",
+                      "description": "transactional or promotional. Match the type of your sender profile"
+                    },
+                    {
+                      "key": "update_by",
+                      "type": "text",
+                      "value": "api",
+                      "description": "Who is submitting the template"
                     }
                   ]
                 }
@@ -6900,6 +7134,24 @@
                       "type": "text",
                       "value": "{\n  \"name\": \"{{rcs_tpl_share}}\",\n  \"type\": \"text_message\",\n  \"textMessageContent\": \"Hi [name], your order has shipped.\",\n  \"suggestions\": [\n    {\n      \"suggestionType\": \"share_location\",\n      \"displayText\": \"Share location\",\n      \"postback\": \"SHARED\"\n    }\n  ]\n}",
                       "description": "The template, as JSON text"
+                    },
+                    {
+                      "key": "sender_profile_name",
+                      "type": "text",
+                      "value": "{{rcssender}}",
+                      "description": "RCS sender profile the template belongs to"
+                    },
+                    {
+                      "key": "message_type",
+                      "type": "text",
+                      "value": "promotional",
+                      "description": "transactional or promotional. Match the type of your sender profile"
+                    },
+                    {
+                      "key": "update_by",
+                      "type": "text",
+                      "value": "api",
+                      "description": "Who is submitting the template"
                     }
                   ]
                 }
@@ -6942,6 +7194,24 @@
                       "type": "text",
                       "value": "{\n  \"name\": \"{{rcs_tpl_calendar}}\",\n  \"type\": \"text_message\",\n  \"textMessageContent\": \"Hi [name], your order has shipped.\",\n  \"suggestions\": [\n    {\n      \"suggestionType\": \"calendar_event\",\n      \"displayText\": \"Add to calendar\",\n      \"postback\": \"CAL\",\n      \"title\": \"Store opening\",\n      \"description\": \"Visit our new store\",\n      \"startTime\": \"2027-01-05 10:00:00\",\n      \"endTime\": \"2027-01-05 11:00:00\",\n      \"timeZone\": \"Asia/Kolkata\"\n    }\n  ]\n}",
                       "description": "The template, as JSON text"
+                    },
+                    {
+                      "key": "sender_profile_name",
+                      "type": "text",
+                      "value": "{{rcssender}}",
+                      "description": "RCS sender profile the template belongs to"
+                    },
+                    {
+                      "key": "message_type",
+                      "type": "text",
+                      "value": "promotional",
+                      "description": "transactional or promotional. Match the type of your sender profile"
+                    },
+                    {
+                      "key": "update_by",
+                      "type": "text",
+                      "value": "api",
+                      "description": "Who is submitting the template"
                     }
                   ]
                 }
@@ -6984,6 +7254,31 @@
                       "type": "text",
                       "value": "{\n  \"name\": \"{{rcs_tpl_media}}\",\n  \"type\": \"text_message_with_media\",\n  \"documentUrl\": \"{{documentUrl}}\",\n  \"messageOrder\": \"media_at_top\",\n  \"textMessageContent\": \"Hi [name], your guide is attached.\"\n}",
                       "description": "The template, as JSON text"
+                    },
+                    {
+                      "key": "sender_profile_name",
+                      "type": "text",
+                      "value": "{{rcssender}}",
+                      "description": "RCS sender profile the template belongs to"
+                    },
+                    {
+                      "key": "message_type",
+                      "type": "text",
+                      "value": "promotional",
+                      "description": "transactional or promotional. Match the type of your sender profile"
+                    },
+                    {
+                      "key": "update_by",
+                      "type": "text",
+                      "value": "api",
+                      "description": "Who is submitting the template"
+                    },
+                    {
+                      "key": "multimedia_files",
+                      "type": "file",
+                      "src": [],
+                      "disabled": true,
+                      "description": "Turn on to upload the media file with the template. The file name must match the one in data"
                     }
                   ]
                 }
@@ -7026,6 +7321,31 @@
                       "type": "text",
                       "value": "{\n  \"name\": \"{{rcs_tpl_card_v}}\",\n  \"type\": \"rich_card\",\n  \"orientation\": \"VERTICAL\",\n  \"height\": \"MEDIUM_HEIGHT\",\n  \"standAlone\": {\n    \"mediaUrl\": \"{{imageUrl}}\",\n    \"fileName\": \"image.jpg\",\n    \"cardTitle\": \"New store\",\n    \"cardDescription\": \"Hi [name], visit us this week.\",\n    \"suggestions\": [\n      {\n        \"suggestionType\": \"reply\",\n        \"displayText\": \"I am coming\",\n        \"postback\": \"YES\"\n      }\n    ]\n  }\n}",
                       "description": "The template, as JSON text"
+                    },
+                    {
+                      "key": "sender_profile_name",
+                      "type": "text",
+                      "value": "{{rcssender}}",
+                      "description": "RCS sender profile the template belongs to"
+                    },
+                    {
+                      "key": "message_type",
+                      "type": "text",
+                      "value": "promotional",
+                      "description": "transactional or promotional. Match the type of your sender profile"
+                    },
+                    {
+                      "key": "update_by",
+                      "type": "text",
+                      "value": "api",
+                      "description": "Who is submitting the template"
+                    },
+                    {
+                      "key": "multimedia_files",
+                      "type": "file",
+                      "src": [],
+                      "disabled": true,
+                      "description": "Turn on to upload the media file with the template. The file name must match the one in data"
                     }
                   ]
                 }
@@ -7068,6 +7388,31 @@
                       "type": "text",
                       "value": "{\n  \"name\": \"{{rcs_tpl_card_h}}\",\n  \"type\": \"rich_card\",\n  \"orientation\": \"HORIZONTAL\",\n  \"alignment\": \"LEFT\",\n  \"standAlone\": {\n    \"mediaUrl\": \"{{imageUrl}}\",\n    \"fileName\": \"image.jpg\",\n    \"cardTitle\": \"New store\",\n    \"cardDescription\": \"Hi [name], visit us this week.\",\n    \"suggestions\": [\n      {\n        \"suggestionType\": \"reply\",\n        \"displayText\": \"I am coming\",\n        \"postback\": \"YES\"\n      }\n    ]\n  }\n}",
                       "description": "The template, as JSON text"
+                    },
+                    {
+                      "key": "sender_profile_name",
+                      "type": "text",
+                      "value": "{{rcssender}}",
+                      "description": "RCS sender profile the template belongs to"
+                    },
+                    {
+                      "key": "message_type",
+                      "type": "text",
+                      "value": "promotional",
+                      "description": "transactional or promotional. Match the type of your sender profile"
+                    },
+                    {
+                      "key": "update_by",
+                      "type": "text",
+                      "value": "api",
+                      "description": "Who is submitting the template"
+                    },
+                    {
+                      "key": "multimedia_files",
+                      "type": "file",
+                      "src": [],
+                      "disabled": true,
+                      "description": "Turn on to upload the media file with the template. The file name must match the one in data"
                     }
                   ]
                 }
@@ -7110,6 +7455,31 @@
                       "type": "text",
                       "value": "{\n  \"name\": \"{{rcs_tpl_carousel}}\",\n  \"type\": \"carousel\",\n  \"width\": \"MEDIUM_WIDTH\",\n  \"height\": \"SHORT_HEIGHT\",\n  \"templateState\": \"Submit\",\n  \"carouselList\": [\n    {\n      \"mediaUrl\": \"{{imageUrl}}\",\n      \"fileName\": \"image.jpg\",\n      \"cardTitle\": \"New store\",\n      \"cardDescription\": \"Hi [name], visit us this week.\",\n      \"suggestions\": [\n        {\n          \"suggestionType\": \"reply\",\n          \"displayText\": \"I am coming\",\n          \"postback\": \"YES\"\n        }\n      ]\n    },\n    {\n      \"mediaUrl\": \"{{imageUrl}}\",\n      \"fileName\": \"image.jpg\",\n      \"cardTitle\": \"New range\",\n      \"cardDescription\": \"Hi [name], visit us this week.\",\n      \"suggestions\": [\n        {\n          \"suggestionType\": \"reply\",\n          \"displayText\": \"I am coming\",\n          \"postback\": \"YES\"\n        }\n      ]\n    }\n  ]\n}",
                       "description": "The template, as JSON text"
+                    },
+                    {
+                      "key": "sender_profile_name",
+                      "type": "text",
+                      "value": "{{rcssender}}",
+                      "description": "RCS sender profile the template belongs to"
+                    },
+                    {
+                      "key": "message_type",
+                      "type": "text",
+                      "value": "promotional",
+                      "description": "transactional or promotional. Match the type of your sender profile"
+                    },
+                    {
+                      "key": "update_by",
+                      "type": "text",
+                      "value": "api",
+                      "description": "Who is submitting the template"
+                    },
+                    {
+                      "key": "multimedia_files",
+                      "type": "file",
+                      "src": [],
+                      "disabled": true,
+                      "description": "Turn on to upload the media file with the template. The file name must match the one in data"
                     }
                   ]
                 }
@@ -7152,7 +7522,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"channel\": \"rcs\",\n  \"senderProfile\": \"Rcssenderprofile\",\n  \"messageType\": \"Promotional\",\n  \"status\": \"approved\",\n  \"createdDate\": \"2025-06-23 12:02:28\",\n  \"templateName\": \"store_carousel\",\n  \"pageNo\": 0,\n  \"limit\": 1\n}",
+                  "raw": "{\n  \"channel\": \"rcs\",\n  \"senderProfile\": \"Rcssenderprofile\",\n  \"messageType\": \"Promotional\",\n  \"status\": \"approved\",\n  \"createdDate\": \"2025-06-23 12:02:28\",\n  \"templateName\": \"store_carousel\",\n  \"pageNo\": 1,\n  \"limit\": 1\n}",
                   "options": {
                     "raw": {
                       "language": "json"

@@ -29,11 +29,11 @@ Send one SMS by putting one object in the `listsms` array.
 curl --location 'https://api.int.onexglobal.io/api/jsmslist' \
 --header 'Content-Type: application/json' \
 --data '{
-  "key": "XXXXXX",
+  "key": "YOUR_API_KEY",
   "listsms": [
     {
       "from": "Verify",
-      "to": "mobile number",
+      "to": "971500000000",
       "body": "Your verification code is 1234",
       "clientsmsid": "123456789"
     }
@@ -49,11 +49,11 @@ const options = {
     "Content-Type": "application/json"
   },
   body: JSON.stringify({
-    "key": "XXXXXX",
+    "key": "YOUR_API_KEY",
     "listsms": [
       {
         "from": "Verify",
-        "to": "mobile number",
+        "to": "971500000000",
         "body": "Your verification code is 1234",
         "clientsmsid": "123456789"
       }
@@ -75,11 +75,11 @@ headers = {
     "Content-Type": "application/json"
 }
 payload = {
-    "key": "XXXXXX",
+    "key": "YOUR_API_KEY",
     "listsms": [
         {
             "from": "Verify",
-            "to": "mobile number",
+            "to": "971500000000",
             "body": "Your verification code is 1234",
             "clientsmsid": "123456789"
         }
@@ -95,11 +95,11 @@ print(response.text)
 
 $payload = <<<'JSON'
 {
-    "key": "XXXXXX",
+    "key": "YOUR_API_KEY",
     "listsms": [
         {
             "from": "Verify",
-            "to": "mobile number",
+            "to": "971500000000",
             "body": "Your verification code is 1234",
             "clientsmsid": "123456789"
         }
@@ -135,11 +135,11 @@ import java.net.http.HttpResponse;
 public class Main {
     public static void main(String[] args) throws Exception {
         String body = "{\n"
-            + "  \"key\": \"XXXXXX\",\n"
+            + "  \"key\": \"YOUR_API_KEY\",\n"
             + "  \"listsms\": [\n"
             + "    {\n"
             + "      \"from\": \"Verify\",\n"
-            + "      \"to\": \"mobile number\",\n"
+            + "      \"to\": \"971500000000\",\n"
             + "      \"body\": \"Your verification code is 1234\",\n"
             + "      \"clientsmsid\": \"123456789\"\n"
             + "    }\n"
@@ -172,31 +172,31 @@ Send several SMS in one request by adding one object per message to the `listsms
 curl --location 'https://api.int.onexglobal.io/api/jsmslist' \
 --header 'Content-Type: application/json' \
 --data '{
-  "key": "XXXXXX",
+  "key": "YOUR_API_KEY",
   "listsms": [
     {
       "from": "ONEXTL",
-      "to": "9898989898",
+      "to": "971500000001",
       "body": "Your verification otp is 192031",
-      "clientsmsid": "123456789"
+      "clientsmsid": "123456781"
     },
     {
       "from": "ONEXTL",
-      "to": "9898989898",
+      "to": "971500000002",
       "body": "Your verification otp is 192031",
-      "clientsmsid": "123456789"
+      "clientsmsid": "123456782"
     },
     {
       "from": "ONEXTL",
-      "to": "9898989898",
+      "to": "971500000003",
       "body": "Your verification otp is 192031",
-      "clientsmsid": "123456789"
+      "clientsmsid": "123456783"
     },
     {
       "from": "ONEXTL",
-      "to": "9898989898",
+      "to": "971500000004",
       "body": "Your verification otp is 192031",
-      "clientsmsid": "123456789"
+      "clientsmsid": "123456784"
     }
   ]
 }'
@@ -218,19 +218,19 @@ The request body must be JSON and include the parameters below.
 
 Each object in the `listsms` array is one SMS message.
 
-<ParamField body="from" type="string" required>
+<ParamField body="listsms[].from" type="string" required>
   The sender ID or name that appears as the message originator.
 </ParamField>
 
-<ParamField body="to" type="string" required>
-  The recipient's mobile number, including the country code. For example, `918872725225`.
+<ParamField body="listsms[].to" type="string" required>
+  The recipient's mobile number, including the country code. For example, `971500000000`.
 </ParamField>
 
-<ParamField body="body" type="string" required>
+<ParamField body="listsms[].body" type="string" required>
   The text content of the SMS.
 </ParamField>
 
-<ParamField body="clientsmsid" type="string">
+<ParamField body="listsms[].clientsmsid" type="string">
   Your own unique identifier for tracking the message. Returned as `CLIENTMSID` on the [delivery receipt](/api-reference/sms-international/dlr-callback).
 </ParamField>
 
@@ -249,7 +249,8 @@ The API returns a JSON response under `smslist` → `sms`, with one record per s
         "code": 0,
         "messageid": "36NHM9t0WzRM9VtK4n7iI7Yd2Da",
         "messagepartids": [],
-        "mobileno": "971502829916",
+        "mobileno": "971500000000",
+        "clientsmsid": "123456789",
         "status": "success"
       }
     ]
@@ -295,6 +296,10 @@ The API returns a JSON response under `smslist` → `sms`, with one record per s
 
 <ResponseField name="mobileno" type="string">
   Destination mobile number.
+</ResponseField>
+
+<ResponseField name="clientsmsid" type="string">
+  The `clientsmsid` you passed, for reference.
 </ResponseField>
 
 <ResponseField name="status" type="string">
