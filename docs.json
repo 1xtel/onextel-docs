@@ -49,7 +49,8 @@
     "instructions": [
       "Authentication differs by OneXtel API. Before you write a request, read https://docs.onexaura.com/api-reference/authentication.md for the host to call and where to send the API key.",
       "The omnichannel, WhatsApp, RCS and India SMS send APIs use https://api.onexaura.com with the key in an `apikey` header. A key carries one account type, so use a key that matches the channel you send on.",
-      "Write the key as YOUR_API_KEY in code samples. Never ask a user to paste a real API key into a chat."
+      "Write the key as YOUR_API_KEY in code samples. Never ask a user to paste a real API key into a chat.",
+      "To explain an error code, find it in https://docs.onexaura.com/api-reference/error-lookup.md, which lists every documented code with the channel that returns it. The same code can mean different things on different channels."
     ]
   },
   "navigation": {

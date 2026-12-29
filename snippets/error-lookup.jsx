@@ -1,12 +1,12 @@
 // Error code lookup for the API reference. Searches the rows that scripts/build-error-lookup.py
 // reads from the channel error pages. Runs in the reader's browser; nothing is sent.
 // Mintlify snippets must use arrow functions; hooks are provided by the platform.
-
-const EL_MAX = 50;
-
-const elNorm = (s) => String(s || "").toLowerCase().replace(/\s+/g, " ").trim();
+// Helpers live inside the component: the local preview (mint dev) only brings a snippet's exports
+// into the page, so a top-level helper is undefined there and the lookup fails to render.
 
 export const ErrorLookup = ({ rows = [] }) => {
+  const EL_MAX = 50;
+  const elNorm = (s) => String(s || "").toLowerCase().replace(/\s+/g, " ").trim();
   const [query, setQuery] = useState("");
   const [channel, setChannel] = useState("All channels");
 
