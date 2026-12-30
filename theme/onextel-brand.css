@@ -253,7 +253,16 @@ html #content .card [data-component-part="card-icon"] svg{ color: var(--ox-red-6
 .ox-el-card { border: 1px solid #dfe3ec; border-radius: 12px; padding: 16px 18px; background: #ffffff; }
 .ox-el-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; margin-bottom: 8px; }
 .ox-el-code { font-size: 16px; font-weight: 700; color: var(--ox-navy-900); background: #eef1f8; padding: 2px 8px; border-radius: 6px; }
-.ox-el-channel { font-size: 13px; font-weight: 700; color: var(--ox-red-700); }
+/* Channel labels use the design system's channel colours (--ox-color-channel-<name>-bg / -icon),
+   so the lookup shows a channel the way the product does. WhatsApp text uses the design system's
+   text-safe green (--ox-green-700): its channel icon green is too light for 13px text.
+   Verify is not one channel, so it takes the neutral status colours. */
+.ox-el-channel { font-size: 13px; font-weight: 700; line-height: 20px; padding: 0 8px; border-radius: 999px; }
+.ox-el-channel--sms { background: #eef2f8; color: #252e6a; }
+.ox-el-channel--whatsapp { background: #e6f6ec; color: #17663f; }
+.ox-el-channel--rcs { background: #e8f0fe; color: #1a56db; }
+.ox-el-channel--truecaller { background: #e5f2ff; color: #0b63c4; }
+.ox-el-channel--neutral { background: #edf3f9; color: #555c7c; }
 .ox-el-section { font-size: 13px; color: #4a5068; }
 .ox-el-fields { margin: 0; display: grid; gap: 4px; }
 .ox-el-fields > div { display: grid; grid-template-columns: minmax(110px, 160px) 1fr; gap: 12px; font-size: 14px; line-height: 22px; }
@@ -325,7 +334,11 @@ html.dark .ox-el-field input:focus-visible, html.dark .ox-el-field select:focus-
 html.dark .ox-el-count, html.dark .ox-el-section, html.dark .ox-el-fields dt { color: #aab1c8; }
 html.dark .ox-el-card { background: #121730; border-color: #2a3152; }
 html.dark .ox-el-code { background: #232b52; color: #f1f3f8; }
-html.dark .ox-el-channel { color: #f37a7e; }
+html.dark .ox-el-channel--sms { background: #191f44; color: #a9b4f0; }
+html.dark .ox-el-channel--whatsapp { background: #133c39; color: #7fd6a4; }
+html.dark .ox-el-channel--rcs { background: #152d6c; color: #a6c1ff; }
+html.dark .ox-el-channel--truecaller { background: #103264; color: #8cc4ff; }
+html.dark .ox-el-channel--neutral { background: #292f4b; color: #aab1c8; }
 html.dark .ox-el-fields dd { color: #e4e7f0; }
 html.dark .ox-el-link { color: #a9b4f0; }
 html.dark .ox-live-notice { background: #2e1214; border-color: #5e2226; color: #f7d4d5; }

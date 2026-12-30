@@ -7,6 +7,16 @@
 export const ErrorLookup = ({ rows = [] }) => {
   const EL_MAX = 50;
   const elNorm = (s) => String(s || "").toLowerCase().replace(/\s+/g, " ").trim();
+  // Each channel label takes that channel's colours from the design system, as in the product.
+  // Verify sends over several channels, so it gets the neutral colours.
+  const EL_CHANNEL_CLASS = {
+    "SMS, India": "ox-el-channel ox-el-channel--sms",
+    "SMS, international": "ox-el-channel ox-el-channel--sms",
+    "WhatsApp": "ox-el-channel ox-el-channel--whatsapp",
+    "RCS": "ox-el-channel ox-el-channel--rcs",
+    "Truecaller": "ox-el-channel ox-el-channel--truecaller",
+  };
+  const elChannelClass = (c) => EL_CHANNEL_CLASS[c] || "ox-el-channel ox-el-channel--neutral";
   const [query, setQuery] = useState("");
   const [channel, setChannel] = useState("All channels");
 
@@ -68,7 +78,7 @@ export const ErrorLookup = ({ rows = [] }) => {
           <li key={`${r.page}-${r.code}-${i}`} className="ox-el-card">
             <div className="ox-el-head">
               <code className="ox-el-code">{r.code}</code>
-              <span className="ox-el-channel">{r.channel}</span>
+              <span className={elChannelClass(r.channel)}>{r.channel}</span>
               <span className="ox-el-section">{r.section}</span>
             </div>
             <dl className="ox-el-fields">
